@@ -95,6 +95,19 @@ app:
 mysql:
   create: false
 
+  # Datadog Database Monitoring of this database: creates a monitoring user, datadog, with its password in the
+  # <release>-mysql-datadog Secret, sets the server settings it needs, and adds the check of the Datadog Agent. The
+  # chart lets the Datadog Agent read this Secret, with a Role and a RoleBinding. The services that query the
+  # database also need DD_DBM_PROPAGATION_MODE to link the queries to their traces. The Datadog Agent needs its secrets
+  # backend, for example spec.global.secretBackend.command: /readsecret_multiple_providers.sh in the DatadogAgent.
+  datadog:
+    databaseMonitoring:
+      enabled: false
+      # The ServiceAccount of the Datadog Agent DaemonSet, which reads the password of the monitoring user
+      agentServiceAccount:
+        name: datadog-agent
+        namespace: datadog
+
   image:
     repository: public.ecr.aws/docker/library/mysql
     pullPolicy: IfNotPresent

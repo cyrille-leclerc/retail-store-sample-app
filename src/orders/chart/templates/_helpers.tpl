@@ -192,3 +192,24 @@ orders
     {{- include "getOrGeneratePass" (dict "Namespace" .Release.Namespace "Kind" "Secret" "Name" .Values.app.messaging.rabbitmq.secret.name "Key" "RETAIL_ORDERS_MESSAGING_RABBITMQ_PASSWORD") -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+The PostgreSQL check of the Datadog Agent, with Database Monitoring: https://docs.datadoghq.com/database_monitoring/setup_postgres/selfhosted/
+*/}}
+{{- define "orders.postgresql.datadogCheck" -}}
+{{- $secret := printf "%s-datadog" (include "orders.postgresql.fullname" .) -}}
+{"postgres": {"instances": [{"dbm": true, "host": "%%host%%", "port": 5432, "dbname": "{{ .Values.app.persistence.database }}", "username": "datadog", "password": "ENC[k8s_secret@{{ .Release.Namespace }}/{{ $secret }}/password]"}]}}
+{{- end -}}
+
+{{- define "orders.postgresql.datadogArgs" -}}
+- -c
+- shared_preload_libraries=pg_stat_statements
+- -c
+- track_activity_query_size=4096
+- -c
+- pg_stat_statements.track=ALL
+- -c
+- pg_stat_statements.max=10000
+- -c
+- track_io_timing=on
+{{- end -}}
