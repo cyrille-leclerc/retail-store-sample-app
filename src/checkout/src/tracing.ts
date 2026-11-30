@@ -22,6 +22,8 @@ const ddTraceLoaded = Boolean(ddTrace);
 // application registers its TracerProvider, so that the spans and the active span of the OpenTelemetry API, such as
 // the ones of nestjs-otel and of the JSON logger, are the ones of the DDOT SDK.
 // https://docs.datadoghq.com/opentelemetry/instrument/dd_sdks/api_support/
+// Workaround: remove this registration once the DDOT SDK for Node.js registers its TracerProvider automatically
+// (https://datadoghq.atlassian.net/browse/OTEL-3490).
 ddTrace && new ddTrace.TracerProvider().register();
 
 const otelSDK = ddTraceLoaded
