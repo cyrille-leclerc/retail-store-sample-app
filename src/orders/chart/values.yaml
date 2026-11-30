@@ -108,7 +108,9 @@ postgresql:
     type: ClusterIP
     port: 5432
 
-  podAnnotations: {}
+  podAnnotations:
+    # The source tag of the logs in Datadog, which selects the log integration pipeline
+    resource.opentelemetry.io/datadog.log.source: postgresql
 
   nodeSelector: {}
 
@@ -140,7 +142,9 @@ rabbitmq:
     http:
       port: 15672
 
-  podAnnotations: {}
+  podAnnotations:
+    # The source tag of the logs in Datadog, which selects the log integration pipeline
+    resource.opentelemetry.io/datadog.log.source: rabbitmq
 
   nodeSelector: {}
 
@@ -164,7 +168,20 @@ securityGroups:
 
 opentelemetry:
   enabled: false
+  # <namespace>/<name> of the Instrumentation of the OpenTelemetry Operator
   instrumentation: ""
+  # The annotation of the OpenTelemetry Operator is instrumentation.opentelemetry.io/inject-<injection>:
+  # - sdk: the image contains the OpenTelemetry SDK, and the OpenTelemetry Operator only injects its configuration;
+  # - java or nodejs: the OpenTelemetry Operator injects the SDK of the Instrumentation, for example a DDOT SDK, and
+  #   its configuration. The SDK of the image must then not start: the OpenTelemetry Spring Boot starter of the Java
+  #   services stays disabled unless OTEL_SDK_DISABLED=false, and checkout doesn't start its SDK when the DDOT SDK
+  #   for Node.js is loaded (src/tracing.ts).
+  injection: sdk
+  # The service.namespace resource attribute, which groups the services of the application
+  serviceNamespace: retail-store-sample
+  # Extra environment variables of the container, when enabled: for example, the optional Datadog features of the
+  # DDOT SDKs, such as DD_DATA_STREAMS_ENABLED
+  env: []
 
 podDisruptionBudget:
   enabled: false
