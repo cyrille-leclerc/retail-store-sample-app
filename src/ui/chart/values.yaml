@@ -134,6 +134,10 @@ istio:
   enabled: false
   hosts: []
 
+# Log one JSON object per line, with the trace and span IDs of the request, so that the logs link to their traces
+logging:
+  json: false
+
 opentelemetry:
   enabled: false
   # <namespace>/<name> of the Instrumentation of the OpenTelemetry Operator

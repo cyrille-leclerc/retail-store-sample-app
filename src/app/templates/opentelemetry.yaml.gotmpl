@@ -6,4 +6,7 @@
 opentelemetry:
   enabled: true
   instrumentation: {{ env "OPENTELEMETRY_INSTRUMENTATION" }}
+# JSON log lines with the trace and span IDs, which link the logs to their traces
+logging:
+  json: true
 {{ end }}

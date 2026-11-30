@@ -13,7 +13,16 @@ import process from 'node:process';
 // application and implements the OpenTelemetry API: don't create the OpenTelemetry SDK of the application, so that
 // only one SDK instruments the same libraries. The instrumentations patch the modules as soon as they're created,
 // so the check also covers them.
-const ddTraceLoaded = Boolean((globalThis as { _ddtrace?: unknown })._ddtrace);
+const ddTrace = (
+  globalThis as { _ddtrace?: { TracerProvider: new () => { register(): void } } }
+)._ddtrace;
+const ddTraceLoaded = Boolean(ddTrace);
+
+// The DDOT SDK for Node.js registers the OpenTelemetry metrics and logs APIs by itself, but not the tracing API: the
+// application registers its TracerProvider, so that the spans and the active span of the OpenTelemetry API, such as
+// the ones of nestjs-otel and of the JSON logger, are the ones of the DDOT SDK.
+// https://docs.datadoghq.com/opentelemetry/instrument/dd_sdks/api_support/
+ddTrace && new ddTrace.TracerProvider().register();
 
 const otelSDK = ddTraceLoaded
   ? undefined
