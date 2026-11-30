@@ -17,15 +17,27 @@ spec:
       {{- include "ui.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- if or .Values.podAnnotations .Values.metrics.enabled }}
       annotations:
         {{- include "ui.podAnnotations" . | nindent 8 }}
+        # OpenTelemetry service identity of the pod, following
+        # https://opentelemetry.io/docs/specs/semconv/non-normative/k8s-attributes/. The OpenTelemetry Operator injects
+        # it in the SDK configuration, and the k8s_attributes processor of the OpenTelemetry Collector
+        # (extract.otel_annotations) adds it to the telemetry it collects about the pod, such as its logs. The service
+        # version comes from the image tag.
+        resource.opentelemetry.io/service.name: {{ include "ui.fullname" . }}
+        resource.opentelemetry.io/service.namespace: {{ .Values.opentelemetry.serviceNamespace }}
+        # The source tag of the logs in Datadog, which selects the log integration pipeline.
+        resource.opentelemetry.io/datadog.log.source: java
         {{- if and .Values.opentelemetry.enabled .Values.opentelemetry.instrumentation }}
-        instrumentation.opentelemetry.io/inject-sdk: {{ .Values.opentelemetry.instrumentation }}
+        # See opentelemetry.injection in values.yaml
+        instrumentation.opentelemetry.io/inject-{{ .Values.opentelemetry.injection }}: {{ .Values.opentelemetry.instrumentation }}
         {{- end }}
-      {{- end }}
       labels:
         {{- include "ui.selectorLabels" . | nindent 8 }}
+        {{- if .Values.opentelemetry.enabled }}
+        # Stops the Datadog Cluster Agent's Admission Controller from also instrumenting or configuring the pod.
+        admission.datadoghq.com/enabled: "false"
+        {{- end }}
     spec:
       {{- with .Values.topologySpreadConstraints }}
       topologySpreadConstraints:
@@ -55,6 +67,11 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: spec.nodeName
+            {{- if .Values.opentelemetry.enabled }}
+            {{- with .Values.opentelemetry.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ include "ui.configMapName" . }}

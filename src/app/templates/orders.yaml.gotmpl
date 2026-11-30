@@ -4,8 +4,62 @@ image:
   tag: dev
 {{end}}
 
-{{if env "RANDOM_PASSWORD" }}
+{{ $otel := env "OPENTELEMETRY_INSTRUMENTATION" }}
+{{ $dsm := env "DATADOG_DATA_STREAMS_MONITORING" }}
+{{ $dbm := env "DATADOG_DATABASE_MONITORING" }}
+
+{{ if or (env "RANDOM_PASSWORD") $dbm }}
 postgresql:
+  {{- if env "RANDOM_PASSWORD" }}
   secret:
     password: {{ env "RANDOM_PASSWORD" | default "" }}
-{{end}}
+  {{- end }}
+  {{- if $dbm }}
+  # Datadog Database Monitoring of PostgreSQL, with the check of the Datadog Agent
+  datadog:
+    databaseMonitoring:
+      enabled: true
+  {{- end }}
+{{ end }}
+
+{{ if or $otel $dsm $dbm }}
+opentelemetry:
+  {{- if $otel }}
+  injection: {{ env "OPENTELEMETRY_INJECTION" | default "java" }}
+  {{- end }}
+  {{- if or $dsm $dbm }}
+  # Optional Datadog features of the DDOT SDK Java agent
+  env:
+    {{- if $dsm }}
+    # Data Streams Monitoring of the orders messages
+    - name: DD_DATA_STREAMS_ENABLED
+      value: "true"
+    - name: DD_TRACE_REMOVE_INTEGRATION_SERVICE_NAMES_ENABLED
+      value: "true"
+    {{- end }}
+    {{- if $dbm }}
+    # Database Monitoring: links the PostgreSQL queries to their traces
+    - name: DD_DBM_PROPAGATION_MODE
+      value: service
+    - name: DD_DBM_TRACE_PREPARED_STATEMENTS
+      value: "true"
+    {{- end }}
+  {{- end }}
+{{ end }}
+
+{{ if $dsm }}
+# Data Streams Monitoring of the orders messages, on both sides:
+# - the DDOT SDK Java agent of orders tracks the pathways of the messages it publishes and consumes;
+# - the Datadog Agent monitors RabbitMQ with its integration, through the Prometheus plugin of RabbitMQ;
+# - orders consumes the events it publishes, which completes the pathway from the producer to the consumer.
+app:
+  messaging:
+    rabbitmq:
+      consumer:
+        enabled: true
+rabbitmq:
+  podAnnotations:
+    resource.opentelemetry.io/datadog.log.source: rabbitmq
+    ad.datadoghq.com/rabbitmq.checks: |
+      {"rabbitmq": {"instances": [{"prometheus_plugin": {"url": "http://%%host%%:15692"}}]}}
+{{ end }}

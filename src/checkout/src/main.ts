@@ -17,6 +17,7 @@
  */
 
 import otelSDK from './tracing';
+import { JsonLogger } from './json-logger';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
@@ -24,10 +25,15 @@ import { AppModule } from './app.module';
 import { CheckoutModule } from './checkout/checkout.module';
 
 async function bootstrap() {
-  // Start SDK before nestjs factory create
-  await otelSDK.start();
+  // Start SDK before nestjs factory create, unless the DDOT SDK for Node.js instruments the application (tracing.ts)
+  await otelSDK?.start();
 
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    // JSON log lines with the trace and span IDs, when RETAIL_CHECKOUT_LOGGING_JSON is true
+    ...(process.env.RETAIL_CHECKOUT_LOGGING_JSON === 'true' && {
+      logger: new JsonLogger(),
+    }),
+  });
   app.useGlobalPipes(new ValidationPipe());
 
   const config = new DocumentBuilder()

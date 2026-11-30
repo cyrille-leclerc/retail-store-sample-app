@@ -4,8 +4,17 @@ image:
   tag: dev
 {{end}}
 
-{{if env "RANDOM_PASSWORD" }}
+{{ if or (env "RANDOM_PASSWORD") (env "DATADOG_DATABASE_MONITORING") }}
 mysql:
+  {{- if env "RANDOM_PASSWORD" }}
   secret:
     password: {{ env "RANDOM_PASSWORD" | default "" }}
-{{end}}
+  {{- end }}
+  {{- if env "DATADOG_DATABASE_MONITORING" }}
+  # Datadog Database Monitoring of MySQL, with the check of the Datadog Agent. catalog uses the upstream
+  # OpenTelemetry SDK for Go, which doesn't link the queries to the traces.
+  datadog:
+    databaseMonitoring:
+      enabled: true
+  {{- end }}
+{{ end }}

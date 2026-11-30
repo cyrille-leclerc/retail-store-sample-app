@@ -4,6 +4,10 @@ kind: ConfigMap
 metadata:
   name: {{ include "ui.configMapName" . }}
 data:
+  {{- if .Values.logging.json }}
+  # Spring Boot structured logging, in the Logstash JSON format, with the MDC, which has the trace and span IDs
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+  {{- end }}
   {{- if .Values.app.theme }}
   RETAIL_UI_THEME: {{ .Values.app.theme }}
   {{- end }}

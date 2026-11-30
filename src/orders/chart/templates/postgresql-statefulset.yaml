@@ -13,9 +13,17 @@ spec:
       {{- include "orders.postgresql.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.postgresql.podAnnotations }}
+      {{- if or .Values.postgresql.podAnnotations .Values.postgresql.datadog.databaseMonitoring.enabled }}
       annotations:
+        {{- with .Values.postgresql.podAnnotations }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if .Values.postgresql.datadog.databaseMonitoring.enabled }}
+        # Datadog Database Monitoring: the check of the Datadog Agent, which reads the password of its monitoring user
+        # from the Secret with the secrets backend of the Datadog Agent
+        ad.datadoghq.com/postgresql.checks: |
+          {{- include "orders.postgresql.datadogCheck" . | nindent 10 }}
+        {{- end }}
       {{- end }}
       labels:
         {{- include "orders.postgresql.selectorLabels" . | nindent 8 }}
@@ -28,6 +36,11 @@ spec:
         - name: postgresql
           image: "{{ .Values.postgresql.image.repository }}:{{ .Values.postgresql.image.tag }}"
           imagePullPolicy: {{ .Values.postgresql.image.pullPolicy }}
+          {{- if .Values.postgresql.datadog.databaseMonitoring.enabled }}
+          # Server settings of Datadog Database Monitoring
+          args:
+            {{- include "orders.postgresql.datadogArgs" . | nindent 12 }}
+          {{- end }}
           env:
             - name: POSTGRES_DB
               value: {{ .Values.app.persistence.database }}
@@ -43,9 +56,23 @@ spec:
                   key: RETAIL_ORDERS_PERSISTENCE_PASSWORD
             - name: PGDATA
               value: /data/pgdata
+            {{- if .Values.postgresql.datadog.databaseMonitoring.enabled }}
+            # The password of the monitoring user of Datadog Database Monitoring, for the init script
+            - name: DATADOG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "orders.postgresql.fullname" . }}-datadog
+                  key: password
+            {{- end }}
           volumeMounts:
             - name: data
               mountPath: /data
+            {{- if .Values.postgresql.datadog.databaseMonitoring.enabled }}
+            # Creates the monitoring user of Datadog Database Monitoring at the first start of the database
+            - name: datadog-initdb
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+            {{- end }}
           ports:
             - name: postgresql
               containerPort: 5432
@@ -61,6 +88,18 @@ spec:
       {{- with .Values.postgresql.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if or (not .Values.postgresql.persistentVolume.enabled) .Values.postgresql.datadog.databaseMonitoring.enabled }}
+      volumes:
+      {{- if not .Values.postgresql.persistentVolume.enabled }}
+      - name: data
+        emptyDir: {}
+      {{- end }}
+      {{- if .Values.postgresql.datadog.databaseMonitoring.enabled }}
+      - name: datadog-initdb
+        configMap:
+          name: {{ include "orders.postgresql.fullname" . }}-datadog-initdb
+      {{- end }}
       {{- end }}
 {{- if .Values.postgresql.persistentVolume.enabled }}
   volumeClaimTemplates:
@@ -87,9 +126,5 @@ spec:
         storageClassName: "{{ .Values.postgresql.persistentVolume.storageClass }}"
       {{- end }}
       {{- end }}
-{{- else }}
-      volumes:
-      - name: data
-        emptyDir: {}
 {{- end }}
 {{- end }}

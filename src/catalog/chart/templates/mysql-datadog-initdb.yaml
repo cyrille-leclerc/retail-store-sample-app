@@ -1,0 +1,49 @@
+{{- if and .Values.mysql.create .Values.mysql.datadog.databaseMonitoring.enabled }}
+# Creates the monitoring user of Datadog Database Monitoring and its procedures at the first start of MySQL:
+# https://docs.datadoghq.com/database_monitoring/setup_mysql/selfhosted/. The entrypoint of the MySQL image sources this
+# script, which uses its docker_process_sql function.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "catalog.mysql.fullname" . }}-datadog-initdb
+  labels:
+    {{- include "catalog.mysql.labels" . | nindent 4 }}
+data:
+  10-datadog-database-monitoring.sh: |
+    docker_process_sql <<EOSQL
+    CREATE USER 'datadog'@'%' IDENTIFIED BY '${DATADOG_PASSWORD}';
+    ALTER USER 'datadog'@'%' WITH MAX_USER_CONNECTIONS 5;
+    GRANT REPLICATION CLIENT ON *.* TO 'datadog'@'%';
+    GRANT PROCESS ON *.* TO 'datadog'@'%';
+    GRANT SELECT ON performance_schema.* TO 'datadog'@'%';
+    CREATE SCHEMA IF NOT EXISTS datadog;
+    GRANT EXECUTE ON datadog.* TO 'datadog'@'%';
+    GRANT CREATE TEMPORARY TABLES ON datadog.* TO 'datadog'@'%';
+    DELIMITER //
+    CREATE PROCEDURE datadog.explain_statement(IN query TEXT)
+        SQL SECURITY DEFINER
+    BEGIN
+        SET @explain := CONCAT('EXPLAIN FORMAT=json ', query);
+        PREPARE stmt FROM @explain;
+        EXECUTE stmt;
+        DEALLOCATE PREPARE stmt;
+    END //
+    CREATE PROCEDURE {{ .Values.app.persistence.database }}.explain_statement(IN query TEXT)
+        SQL SECURITY DEFINER
+    BEGIN
+        SET @explain := CONCAT('EXPLAIN FORMAT=json ', query);
+        PREPARE stmt FROM @explain;
+        EXECUTE stmt;
+        DEALLOCATE PREPARE stmt;
+    END //
+    CREATE PROCEDURE datadog.enable_events_statements_consumers()
+        SQL SECURITY DEFINER
+    BEGIN
+        UPDATE performance_schema.setup_consumers SET enabled='YES' WHERE name LIKE 'events_statements_%';
+        UPDATE performance_schema.setup_consumers SET enabled='YES' WHERE name = 'events_waits_current';
+    END //
+    DELIMITER ;
+    GRANT EXECUTE ON PROCEDURE {{ .Values.app.persistence.database }}.explain_statement TO 'datadog'@'%';
+    GRANT EXECUTE ON PROCEDURE datadog.enable_events_statements_consumers TO 'datadog'@'%';
+    EOSQL
+{{- end }}

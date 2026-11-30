@@ -18,6 +18,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
@@ -46,6 +47,7 @@ import (
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp"
 	"go.opentelemetry.io/otel/propagation"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/trace"
 )
 
 // @title Catalog API
@@ -106,9 +108,14 @@ func main() {
 	}
 
 	r := gin.New()
-	r.Use(gin.LoggerWithConfig(gin.LoggerConfig{
+	loggerConfig := gin.LoggerConfig{
 		SkipPaths: []string{"/health"},
-	}))
+	}
+	// JSON access log lines with the trace and span IDs, when RETAIL_CATALOG_LOGGING_JSON is true
+	if os.Getenv("RETAIL_CATALOG_LOGGING_JSON") == "true" {
+		loggerConfig.Formatter = jsonLogFormatter
+	}
+	r.Use(gin.LoggerWithConfig(loggerConfig))
 
 	p := ginprometheus.NewPrometheus("gin")
 	p.Use(r)
@@ -126,6 +133,7 @@ func main() {
 
 	catalog.Use(chaosController.ChaosMiddleware())
 	catalog.Use(otelgin.Middleware("catalog-server"))
+	catalog.Use(traceIDsForLogs)
 
 	catalog.GET("/products", c.GetProducts)
 
@@ -208,4 +216,43 @@ func initTracer(ctx context.Context) (*sdktrace.TracerProvider, error) {
 	otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(propagation.TraceContext{}, propagation.Baggage{}))
 	otel.SetTracerProvider(tp)
 	return tp, nil
+}
+
+// traceIDsForLogs keeps the trace and span IDs of the request span in the Gin context, for the access log, which
+// otelgin's request context doesn't reach: otelgin restores the original request when the handler returns.
+func traceIDsForLogs(c *gin.Context) {
+	spanContext := trace.SpanContextFromContext(c.Request.Context())
+	if spanContext.IsValid() {
+		c.Set("trace_id", spanContext.TraceID().String())
+		c.Set("span_id", spanContext.SpanID().String())
+	}
+	c.Next()
+}
+
+// jsonLogFormatter writes the access log as one JSON object per line, with the trace and span IDs when the request
+// has a span, so that the log lines link to their traces.
+func jsonLogFormatter(param gin.LogFormatterParams) string {
+	entry := map[string]any{
+		"timestamp":   param.TimeStamp.UTC().Format(time.RFC3339Nano),
+		"level":       "info",
+		"message":     fmt.Sprintf("%s %s %d", param.Method, param.Path, param.StatusCode),
+		"http.method": param.Method,
+		"http.path":   param.Path,
+		"http.status": param.StatusCode,
+		"duration_ms": float64(param.Latency.Microseconds()) / 1000,
+		"client_ip":   param.ClientIP,
+	}
+	if param.ErrorMessage != "" {
+		entry["level"] = "error"
+		entry["error"] = param.ErrorMessage
+	}
+	if traceID, ok := param.Keys["trace_id"]; ok {
+		entry["trace_id"] = traceID
+		entry["span_id"] = param.Keys["span_id"]
+	}
+	line, err := json.Marshal(entry)
+	if err != nil {
+		return fmt.Sprintf("%v\n", entry)
+	}
+	return string(line) + "\n"
 }
