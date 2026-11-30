@@ -90,6 +90,10 @@ app:
     rabbitmq:
       addresses: []
 
+      # Consumes the order events of the orders-orders-queue queue in orders, and logs them
+      consumer:
+        enabled: false
+
       secret:
         create: true
         name: orders-rabbitmq

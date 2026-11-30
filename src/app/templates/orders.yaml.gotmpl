@@ -18,7 +18,13 @@ opentelemetry:
 {{ if env "DATADOG_DATA_STREAMS_MONITORING" }}
 # Data Streams Monitoring of the orders messages, on both sides:
 # - the DDOT SDK Java agent of orders tracks the pathways of the messages it publishes and consumes;
-# - the Datadog Agent monitors RabbitMQ with its integration, through the Prometheus plugin of RabbitMQ.
+# - the Datadog Agent monitors RabbitMQ with its integration, through the Prometheus plugin of RabbitMQ;
+# - orders consumes the events it publishes, which completes the pathway from the producer to the consumer.
+app:
+  messaging:
+    rabbitmq:
+      consumer:
+        enabled: true
 opentelemetry:
   env:
     - name: DD_DATA_STREAMS_ENABLED
