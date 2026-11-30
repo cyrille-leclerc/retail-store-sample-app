@@ -24,8 +24,8 @@ import { AppModule } from './app.module';
 import { CheckoutModule } from './checkout/checkout.module';
 
 async function bootstrap() {
-  // Start SDK before nestjs factory create
-  await otelSDK.start();
+  // Start SDK before nestjs factory create, unless the DDOT SDK for Node.js instruments the application (tracing.ts)
+  await otelSDK?.start();
 
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(new ValidationPipe());
