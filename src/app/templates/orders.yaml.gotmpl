@@ -14,3 +14,20 @@ postgresql:
 opentelemetry:
   injection: {{ env "OPENTELEMETRY_INJECTION" | default "java" }}
 {{ end }}
+
+{{ if env "DATADOG_DATA_STREAMS_MONITORING" }}
+# Data Streams Monitoring of the orders messages, on both sides:
+# - the DDOT SDK Java agent of orders tracks the pathways of the messages it publishes and consumes;
+# - the Datadog Agent monitors RabbitMQ with its integration, through the Prometheus plugin of RabbitMQ.
+opentelemetry:
+  env:
+    - name: DD_DATA_STREAMS_ENABLED
+      value: "true"
+    - name: DD_TRACE_REMOVE_INTEGRATION_SERVICE_NAMES_ENABLED
+      value: "true"
+rabbitmq:
+  podAnnotations:
+    resource.opentelemetry.io/datadog.log.source: rabbitmq
+    ad.datadoghq.com/rabbitmq.checks: |
+      {"rabbitmq": {"instances": [{"prometheus_plugin": {"url": "http://%%host%%:15692"}}]}}
+{{ end }}

@@ -173,3 +173,22 @@ app.kubernetes.io/owner: retail-store-sample
 {{- join "," .Values.app.messaging.rabbitmq.addresses }}
 {{- end -}}
 {{- end -}}
+{{/*
+The RabbitMQ user of orders: the configured one, or "orders" when the chart creates RabbitMQ, which then creates this
+user with the generated password. Without it, orders connects with a blank user, which RabbitMQ refuses.
+*/}}
+{{- define "orders.rabbitmq.username" -}}
+{{- if .Values.app.messaging.rabbitmq.secret.username -}}
+{{- .Values.app.messaging.rabbitmq.secret.username -}}
+{{- else if .Values.rabbitmq.create -}}
+orders
+{{- end -}}
+{{- end -}}
+
+{{- define "orders.rabbitmq.password" -}}
+{{- if not (empty .Values.app.messaging.rabbitmq.secret.password) -}}
+    {{- .Values.app.messaging.rabbitmq.secret.password | b64enc -}}
+{{- else -}}
+    {{- include "getOrGeneratePass" (dict "Namespace" .Release.Namespace "Kind" "Secret" "Name" .Values.app.messaging.rabbitmq.secret.name "Key" "RETAIL_ORDERS_MESSAGING_RABBITMQ_PASSWORD") -}}
+{{- end -}}
+{{- end -}}
