@@ -1,0 +1,77 @@
+# DatadogAgent of the rancher-desktop cluster, as the OpenTelemetry Kube Stack DDOT installer (v0.1.0, guide revision
+# 03c7e2f39086ff43924a8d2658383416cfbfaedf) deployed it, read with `kubectl get datadogagent datadog -n datadog`, with
+# one change. The Datadog Agent only acts as an enabler of the DDOT SDKs (Live Debugger, Dynamic Instrumentation,
+# Remote Configuration, Continuous Profiler): the OpenTelemetry Collectors collect the traces, metrics, and logs.
+# Apply it with: kubectl apply -f src/app/ddot/datadog-agent.yaml
+#
+# Change: spec.features.eventCollection.collectKubernetesEvents: true (A-01 of Datadog's guide for coding agents).
+# The installer disables it, but no OpenTelemetry Collector collects the Kubernetes events: the kubernetesEvents
+# preset of the opentelemetry-kube-stack chart is disabled. Keep them in the Datadog Agent until the `cluster`
+# OpenTelemetry Collector collects them, then disable them here.
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+  namespace: datadog
+  labels:
+    install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+  annotations:
+    install.datadoghq.com/install-flow: ddot
+    install.datadoghq.com/installed-at: "2026-12-09T22:06:40Z"
+    install.datadoghq.com/installer-version: v0.1.0
+spec:
+  features:
+    apm:
+      instrumentation:
+        enabled: false
+    clusterChecks:
+      enabled: false
+    dynamicInstrumentation:
+      enabled: true
+    eventCollection:
+      collectKubernetesEvents: true
+    kubeStateMetricsCore:
+      enabled: false
+    liveProcessCollection:
+      enabled: false
+    logCollection:
+      enabled: false
+    orchestratorExplorer:
+      enabled: false
+    processDiscovery:
+      enabled: false
+  global:
+    clusterName: rancher-desktop
+    commonLabels:
+      install.datadoghq.com/install-flow: ddot
+      install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+      install.datadoghq.com/installer-version: v0.1.0
+    credentials:
+      apiSecret:
+        keyName: api-key
+        secretName: datadog-secret
+    site: datadoghq.eu
+    tags:
+    - env:production
+  override:
+    clusterAgent:
+      env:
+      - name: DD_LOG_FORMAT_JSON
+        value: 'true'
+    nodeAgent:
+      containers:
+        agent:
+          env:
+          - name: DD_ORCHESTRATOR_EXPLORER_KUBELET_CONFIG_CHECK_ENABLED
+            value: 'false'
+          - name: DD_DISCOVERY_ENABLED
+            value: 'false'
+          - name: DD_APM_DEBUGGER_LOGS_ENABLED_OVERRIDE
+            value: 'true'
+          - name: DD_IGNORE_AUTOCONF
+            value: kubernetes_state
+      env:
+      - name: DD_LOG_FORMAT_JSON
+        value: 'true'
+      image:
+        tag: 7.86.0-jmx

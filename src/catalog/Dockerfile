@@ -30,7 +30,9 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o main main.go
+# O-06: the DDOT SDK for Go (dd-trace-go v2), compiled into the binary with Orchestrion, pinned in go.mod and
+# orchestrion.tool.go. The binary only starts it when the deployment selects it (telemetry/telemetry.go)
+RUN go tool orchestrion go build -o main .
 
 # Final stage
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023

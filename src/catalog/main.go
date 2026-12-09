@@ -32,6 +32,7 @@ import (
 	"github.com/aws-containers/retail-store-sample-app/catalog/controller"
 	"github.com/aws-containers/retail-store-sample-app/catalog/middleware"
 	"github.com/aws-containers/retail-store-sample-app/catalog/repository"
+	"github.com/aws-containers/retail-store-sample-app/catalog/telemetry"
 	"github.com/gin-gonic/gin"
 	_ "github.com/go-sql-driver/mysql"
 	"github.com/sethvargo/go-envconfig/pkg/envconfig"
@@ -61,9 +62,13 @@ import (
 func main() {
 	ctx := context.Background()
 
+	telemetry.StopDDOTUnlessEnabled()
+
 	_, otelPresent := os.LookupEnv("OTEL_SERVICE_NAME")
 
-	if otelPresent {
+	// With the DDOT SDK, the OpenTelemetry Operator also injects OTEL_SERVICE_NAME: don't register the upstream
+	// OpenTelemetry SDK's TracerProvider next to it
+	if otelPresent && !telemetry.DDOTEnabled() {
 		_, err := initTracer(ctx)
 		if err != nil {
 			log.Fatal(err)
@@ -106,9 +111,13 @@ func main() {
 	}
 
 	r := gin.New()
-	r.Use(gin.LoggerWithConfig(gin.LoggerConfig{
+	loggerConfig := gin.LoggerConfig{
 		SkipPaths: []string{"/health"},
-	}))
+	}
+	if os.Getenv("LOG_FORMAT") == "json" {
+		loggerConfig.Formatter = telemetry.JSONLogFormatter
+	}
+	r.Use(gin.LoggerWithConfig(loggerConfig))
 
 	p := ginprometheus.NewPrometheus("gin")
 	p.Use(r)
@@ -125,7 +134,10 @@ func main() {
 	catalog := r.Group("/catalog")
 
 	catalog.Use(chaosController.ChaosMiddleware())
-	catalog.Use(otelgin.Middleware("catalog-server"))
+	// With the DDOT SDK, Orchestrion instruments Gin itself
+	if !telemetry.DDOTEnabled() {
+		catalog.Use(otelgin.Middleware("catalog-server"))
+	}
 
 	catalog.GET("/products", c.GetProducts)
 

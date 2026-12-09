@@ -16,7 +16,8 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import otelSDK from './tracing';
+import { startTracing } from './tracing';
+import { JsonLogger } from './logger';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
@@ -25,9 +26,12 @@ import { CheckoutModule } from './checkout/checkout.module';
 
 async function bootstrap() {
   // Start SDK before nestjs factory create
-  await otelSDK.start();
+  await startTracing();
 
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(
+    AppModule,
+    process.env.LOG_FORMAT === 'json' ? { logger: new JsonLogger() } : {},
+  );
   app.useGlobalPipes(new ValidationPipe());
 
   const config = new DocumentBuilder()

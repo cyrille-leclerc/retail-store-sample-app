@@ -1,0 +1,32 @@
+{{/*
+  DDOT (Datadog OpenTelemetry) values of the ui release, selected with the DDOT environment variable, for example:
+    DDOT=1 LOAD_BALANCER=yes helmfile template -f src/app/helmfile.yaml --skip-tests | kubectl apply -f -
+  The OpenTelemetry Operator injects the DDOT SDK with the Instrumentation that the OpenTelemetry Kube Stack DDOT
+  installer creates. Rule IDs, such as O-05, refer to Datadog's guide for coding agents:
+  https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
+*/}}
+{{ if env "DDOT" }}
+opentelemetry:
+  enabled: true
+  instrumentation: opentelemetry-operator-system/opentelemetry-kube-stack
+  # O-05, O-06: inject-java instead of the default inject-sdk of the other deployments, such as ADOT on EKS
+  injectLanguage: java
+
+podLabels:
+  # O-05: stops the Datadog Cluster Agent's Admission Controller from also instrumenting the pod.
+  # Label values are strings: keep the quotes
+  admission.datadoghq.com/enabled: "false"
+
+# C-03: the service identity of all the telemetry of the pod, read by the OpenTelemetry Operator and by the
+# k8s_attributes processor of the OpenTelemetry Collectors
+podAnnotations:
+  resource.opentelemetry.io/service.name: ui
+  resource.opentelemetry.io/service.namespace: retail-store
+  resource.opentelemetry.io/datadog.log.source: java
+
+env:
+  # S-10: JSON log lines with the MDC, where the DDOT SDK Java agent puts the trace and span IDs, so that Datadog links
+  # the logs that the daemon OpenTelemetry Collector tails to their traces
+  - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+    value: logstash
+{{ end }}

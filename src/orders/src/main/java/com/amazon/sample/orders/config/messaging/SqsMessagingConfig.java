@@ -23,12 +23,15 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.autoconfigure.sqs.SqsAutoConfiguration;
 import io.awspring.cloud.autoconfigure.sqs.SqsProperties;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import software.amazon.awssdk.services.sqs.SqsAsyncClient;
+import software.amazon.awssdk.services.sqs.SqsAsyncClientBuilder;
 
 @Configuration
 @ConditionalOnProperty(
@@ -47,8 +50,22 @@ public class SqsMessagingConfig extends SqsAutoConfiguration {
   private String messageQueueTopic;
 
   @Bean
-  public SqsAsyncClient sqsQueue() {
-    return SqsAsyncClient.builder().build();
+  public SqsAsyncClient sqsQueue(
+    OpenTelemetry openTelemetry,
+    @Value("${otel.sdk.disabled:false}") boolean otelSdkDisabled
+  ) {
+    SqsAsyncClientBuilder builder = SqsAsyncClient.builder();
+    // The upstream OpenTelemetry AWS SDK instrumentation, only when the OpenTelemetry SDK of the Spring Boot starter
+    // runs. Otherwise, an injected Java agent, such as the DDOT SDK Java agent, instruments the AWS SDK itself, and this
+    // interceptor, which calls the OpenTelemetry API that the agent implements, would create a second span per call.
+    if (!otelSdkDisabled) {
+      builder.overrideConfiguration(c ->
+        c.addExecutionInterceptor(
+          AwsSdkTelemetry.create(openTelemetry).newExecutionInterceptor()
+        )
+      );
+    }
+    return builder.build();
   }
 
   @Bean
