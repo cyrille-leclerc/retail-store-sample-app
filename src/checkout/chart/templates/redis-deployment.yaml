@@ -12,9 +12,17 @@ spec:
       {{- include "checkout.redis.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.redis.podAnnotations }}
+      {{- $otel := and .Values.opentelemetry.enabled .Values.opentelemetry.instrumentation }}
+      {{- if or .Values.redis.podAnnotations $otel }}
       annotations:
+        {{- with .Values.redis.podAnnotations }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if $otel }}
+        # Otherwise the OpenTelemetry Collector derives service.name from the app.kubernetes.io/name label,
+        # which is the one of the application, and the middleware telemetry shows under its service (C-03)
+        resource.opentelemetry.io/service.name: {{ include "checkout.redis.fullname" . }}
+        {{- end }}
       {{- end }}
       labels:
         {{- include "checkout.redis.selectorLabels" . | nindent 8 }}

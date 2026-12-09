@@ -13,9 +13,17 @@ spec:
       {{- include "orders.postgresql.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.postgresql.podAnnotations }}
+      {{- $otel := and .Values.opentelemetry.enabled .Values.opentelemetry.instrumentation }}
+      {{- if or .Values.postgresql.podAnnotations $otel }}
       annotations:
+        {{- with .Values.postgresql.podAnnotations }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if $otel }}
+        # Otherwise the OpenTelemetry Collector derives service.name from the app.kubernetes.io/name label,
+        # which is the one of the application, and the middleware telemetry shows under its service (C-03)
+        resource.opentelemetry.io/service.name: {{ include "orders.postgresql.fullname" . }}
+        {{- end }}
       {{- end }}
       labels:
         {{- include "orders.postgresql.selectorLabels" . | nindent 8 }}

@@ -1,0 +1,5 @@
+# DDOT on the rancher-desktop cluster: the OpenTelemetry Operator of the OpenTelemetry Kube Stack configures the workload
+opentelemetry:
+  enabled: true
+  instrumentation: opentelemetry-operator-system/opentelemetry-kube-stack
+  injection: nodejs
