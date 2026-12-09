@@ -1,0 +1,17 @@
+# Values of the orders release on the rancher-desktop cluster, with orders.values.yaml:
+# - the values of src/app/helmfile.yaml, rendered with LOAD_BALANCER=yes, like the release manifest kubernetes.yaml
+# - the image built locally from src/orders, which the cluster's Docker runtime finds without a registry:
+#   docker build -t retail-store-sample-orders:1.6.3-ddot src/orders
+# helm upgrade --install orders src/orders/chart -n default -f src/app/ddot/orders.release.values.yaml -f src/app/ddot/orders.values.yaml
+image:
+  repository: retail-store-sample-orders
+  tag: 1.6.3-ddot
+app:
+  persistence:
+    provider: postgres
+  messaging:
+    provider: rabbitmq
+postgresql:
+  create: true
+rabbitmq:
+  create: true

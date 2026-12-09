@@ -1,0 +1,13 @@
+# Values of the catalog release on the rancher-desktop cluster, with catalog.values.yaml:
+# - the values of src/app/helmfile.yaml, rendered with LOAD_BALANCER=yes, like the release manifest kubernetes.yaml
+# - the image built locally from src/catalog, which the cluster's Docker runtime finds without a registry:
+#   docker build -t retail-store-sample-catalog:1.6.3-ddot src/catalog
+# helm upgrade --install catalog src/catalog/chart -n default -f src/app/ddot/catalog.release.values.yaml -f src/app/ddot/catalog.values.yaml
+image:
+  repository: retail-store-sample-catalog
+  tag: 1.6.3-ddot
+app:
+  persistence:
+    provider: mysql
+mysql:
+  create: true

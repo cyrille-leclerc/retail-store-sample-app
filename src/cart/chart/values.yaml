@@ -102,6 +102,10 @@ dynamodb:
 opentelemetry:
   enabled: false
   instrumentation: ""
+  # Type of the injection annotation, instrumentation.opentelemetry.io/inject-<injection>:
+  # sdk injects only the configuration, for an SDK in the image (the default, as with ADOT);
+  # java or nodejs injects the SDK of the Instrumentation, such as a DDOT SDK
+  injection: sdk
 
 podDisruptionBudget:
   enabled: false

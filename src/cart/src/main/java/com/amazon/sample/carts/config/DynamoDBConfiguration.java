@@ -20,8 +20,12 @@ package com.amazon.sample.carts.config;
 
 import com.amazon.sample.carts.services.CartService;
 import com.amazon.sample.carts.services.DynamoDBCartService;
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
 import java.net.URI;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,11 +45,26 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClientBuilder;
 public class DynamoDBConfiguration {
 
   @Bean
-  DynamoDbClient dynamoDbClient(DynamoDBProperties properties) {
+  DynamoDbClient dynamoDbClient(
+    DynamoDBProperties properties,
+    ObjectProvider<OpenTelemetry> openTelemetry,
+    @Value("${otel.sdk.disabled:true}") boolean otelSdkDisabled
+  ) {
     log.info("Using DynamoDB persistence");
     log.info("DynamoDB table: {}", properties.getTableName());
 
     DynamoDbClientBuilder builder = DynamoDbClient.builder();
+
+    // Instruments the AWS SDK only when the OpenTelemetry Spring Boot starter runs. With the DDOT SDK Java agent,
+    // the starter stays disabled, the agent instruments the AWS SDK itself, and this interceptor would create a
+    // second client span for each call.
+    if (!otelSdkDisabled) {
+      builder.overrideConfiguration(c ->
+        c.addExecutionInterceptor(
+          AwsSdkTelemetry.create(openTelemetry.getObject()).newExecutionInterceptor()
+        )
+      );
+    }
 
     if (StringUtils.hasLength(properties.getEndpoint())) {
       log.info("DynamoDB endpoint: {}", properties.getEndpoint());

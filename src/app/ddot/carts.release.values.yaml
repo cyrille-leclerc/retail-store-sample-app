@@ -1,0 +1,13 @@
+# Values of the carts release on the rancher-desktop cluster, with carts.values.yaml:
+# - the values of src/app/helmfile.yaml, rendered with LOAD_BALANCER=yes, like the release manifest kubernetes.yaml
+# - the image built locally from src/cart, which the cluster's Docker runtime finds without a registry:
+#   docker build -t retail-store-sample-cart:1.6.3-ddot src/cart
+# helm upgrade --install carts src/cart/chart -n default -f src/app/ddot/carts.release.values.yaml -f src/app/ddot/carts.values.yaml
+image:
+  repository: retail-store-sample-cart
+  tag: 1.6.3-ddot
+app:
+  persistence:
+    provider: dynamodb
+dynamodb:
+  create: true

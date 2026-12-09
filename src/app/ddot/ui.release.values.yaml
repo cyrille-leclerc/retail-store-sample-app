@@ -1,0 +1,16 @@
+# Values of the ui release on the rancher-desktop cluster, with ui.values.yaml:
+# - the values of src/app/helmfile.yaml, rendered with LOAD_BALANCER=yes, like the release manifest kubernetes.yaml
+# - the image built locally from src/ui, which the cluster's Docker runtime finds without a registry:
+#   docker build -t retail-store-sample-ui:1.6.3-ddot src/ui
+# helm upgrade --install ui src/ui/chart -n default -f src/app/ddot/ui.release.values.yaml -f src/app/ddot/ui.values.yaml
+image:
+  repository: retail-store-sample-ui
+  tag: 1.6.3-ddot
+service:
+  type: LoadBalancer
+app:
+  endpoints:
+    catalog: http://catalog
+    carts: http://carts
+    checkout: http://checkout
+    orders: http://orders

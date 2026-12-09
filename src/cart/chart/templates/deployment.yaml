@@ -17,15 +17,22 @@ spec:
       {{- include "carts.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- if or .Values.podAnnotations .Values.metrics.enabled }}
+      {{- $otel := and .Values.opentelemetry.enabled .Values.opentelemetry.instrumentation }}
+      {{- if or .Values.podAnnotations .Values.metrics.enabled $otel }}
       annotations:
         {{- include "carts.podAnnotations" . | nindent 8 }}
-        {{- if and .Values.opentelemetry.enabled .Values.opentelemetry.instrumentation }}
-        instrumentation.opentelemetry.io/inject-sdk: {{ .Values.opentelemetry.instrumentation }}
+        {{- if $otel }}
+        instrumentation.opentelemetry.io/inject-{{ .Values.opentelemetry.injection | default "sdk" }}: {{ .Values.opentelemetry.instrumentation }}
+        resource.opentelemetry.io/service.name: {{ include "carts.fullname" . }}
+        resource.opentelemetry.io/service.version: {{ .Values.image.tag | default .Chart.Version | quote }}
         {{- end }}
       {{- end }}
       labels:
         {{- include "carts.selectorLabels" . | nindent 8 }}
+        {{- if $otel }}
+        # The Datadog Cluster Agent's Admission Controller must not also instrument the pod (O-05)
+        admission.datadoghq.com/enabled: "false"
+        {{- end }}
     spec:
       {{- with .Values.topologySpreadConstraints }}
       topologySpreadConstraints:

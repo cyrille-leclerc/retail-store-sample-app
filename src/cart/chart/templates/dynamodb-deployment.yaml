@@ -12,9 +12,17 @@ spec:
       {{- include "carts.dynamodb.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.dynamodb.podAnnotations }}
+      {{- $otel := and .Values.opentelemetry.enabled .Values.opentelemetry.instrumentation }}
+      {{- if or .Values.dynamodb.podAnnotations $otel }}
       annotations:
+        {{- with .Values.dynamodb.podAnnotations }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if $otel }}
+        # Otherwise the OpenTelemetry Collector derives service.name from the app.kubernetes.io/name label,
+        # which is the one of the application, and the middleware telemetry shows under its service (C-03)
+        resource.opentelemetry.io/service.name: {{ include "carts.dynamodb.fullname" . }}
+        {{- end }}
       {{- end }}
       labels:
         {{- include "carts.dynamodb.selectorLabels" . | nindent 8 }}

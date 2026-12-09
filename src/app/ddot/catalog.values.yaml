@@ -1,0 +1,6 @@
+# DDOT on the rancher-desktop cluster: the OpenTelemetry Operator of the OpenTelemetry Kube Stack configures the workload
+opentelemetry:
+  enabled: true
+  instrumentation: opentelemetry-operator-system/opentelemetry-kube-stack
+  # The binary bundles the upstream OpenTelemetry SDK for Go: inject only its configuration (O-06)
+  injection: sdk

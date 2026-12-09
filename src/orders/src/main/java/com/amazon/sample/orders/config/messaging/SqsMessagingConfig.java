@@ -23,7 +23,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.autoconfigure.sqs.SqsAutoConfiguration;
 import io.awspring.cloud.autoconfigure.sqs.SqsProperties;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -46,9 +49,27 @@ public class SqsMessagingConfig extends SqsAutoConfiguration {
   @Value("${retail.orders.messaging.sqs.topic}")
   private String messageQueueTopic;
 
+  /**
+   * Instruments the AWS SDK only when the OpenTelemetry Spring Boot starter runs. With the DDOT SDK Java agent, the
+   * starter stays disabled, the agent instruments the AWS SDK itself, and this interceptor would create a second
+   * client span for each call.
+   */
   @Bean
-  public SqsAsyncClient sqsQueue() {
-    return SqsAsyncClient.builder().build();
+  public SqsAsyncClient sqsQueue(
+    ObjectProvider<OpenTelemetry> openTelemetry,
+    @Value("${otel.sdk.disabled:true}") boolean otelSdkDisabled
+  ) {
+    var builder = SqsAsyncClient.builder();
+
+    if (!otelSdkDisabled) {
+      builder.overrideConfiguration(c ->
+        c.addExecutionInterceptor(
+          AwsSdkTelemetry.create(openTelemetry.getObject()).newExecutionInterceptor()
+        )
+      );
+    }
+
+    return builder.build();
   }
 
   @Bean

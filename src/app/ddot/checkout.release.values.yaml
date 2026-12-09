@@ -1,0 +1,15 @@
+# Values of the checkout release on the rancher-desktop cluster, with checkout.values.yaml:
+# - the values of src/app/helmfile.yaml, rendered with LOAD_BALANCER=yes, like the release manifest kubernetes.yaml
+# - the image built locally from src/checkout, which the cluster's Docker runtime finds without a registry:
+#   docker build -t retail-store-sample-checkout:1.6.3-ddot src/checkout
+# helm upgrade --install checkout src/checkout/chart -n default -f src/app/ddot/checkout.release.values.yaml -f src/app/ddot/checkout.values.yaml
+image:
+  repository: retail-store-sample-checkout
+  tag: 1.6.3-ddot
+app:
+  persistence:
+    provider: redis
+  endpoints:
+    orders: http://orders:80
+redis:
+  create: true
