@@ -1,0 +1,41 @@
+{{/*
+  DDOT (Datadog OpenTelemetry) values of the checkout release, selected with the DDOT environment variable, for example:
+    DDOT=1 LOAD_BALANCER=yes helmfile template -f src/app/helmfile.yaml --skip-tests | kubectl apply -f -
+  The OpenTelemetry Operator injects the DDOT SDK with the Instrumentation that the OpenTelemetry Kube Stack DDOT
+  installer creates. Rule IDs, such as O-05, refer to Datadog's guide for coding agents:
+  https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
+*/}}
+{{ if env "DDOT" }}
+opentelemetry:
+  enabled: true
+  instrumentation: opentelemetry-operator-system/opentelemetry-kube-stack
+  # O-05, O-06: inject-nodejs instead of the default inject-sdk of the other deployments, such as ADOT on EKS
+  injectLanguage: nodejs
+
+podLabels:
+  # O-05: stops the Datadog Cluster Agent's Admission Controller from also instrumenting the pod.
+  # Label values are strings: keep the quotes
+  admission.datadoghq.com/enabled: "false"
+
+# C-03: the service identity of all the telemetry of the pod, read by the OpenTelemetry Operator and by the
+# k8s_attributes processor of the OpenTelemetry Collectors
+podAnnotations:
+  resource.opentelemetry.io/service.name: checkout
+  resource.opentelemetry.io/service.namespace: retail-store
+  resource.opentelemetry.io/datadog.log.source: nodejs
+
+env:
+  # S-10: JSON log lines with the trace and span IDs of the active span (src/logger.ts)
+  - name: LOG_FORMAT
+    value: json
+  # S-07: Node.js runtime metrics over OTLP, with DD_METRICS_OTEL_ENABLED=true of the Instrumentation
+  - name: DD_RUNTIME_METRICS_ENABLED
+    value: "true"
+
+# C-03: the middleware has the app.kubernetes.io/name label of the application: give it its own identity
+redis:
+  podAnnotations:
+    resource.opentelemetry.io/service.name: checkout-redis
+    resource.opentelemetry.io/service.namespace: retail-store
+    resource.opentelemetry.io/datadog.log.source: redis
+{{ end }}

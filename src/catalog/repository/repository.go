@@ -7,6 +7,7 @@ import (
 
 	"github.com/aws-containers/retail-store-sample-app/catalog/config"
 	"github.com/aws-containers/retail-store-sample-app/catalog/model"
+	"github.com/aws-containers/retail-store-sample-app/catalog/telemetry"
 	"gorm.io/driver/mysql"
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
@@ -58,8 +59,11 @@ func NewRepository(config config.DatabaseConfiguration) (CatalogRepository, erro
 		return nil, fmt.Errorf("failed to connect database: %w", err)
 	}
 
-	if err := db.Use(tracing.NewPlugin(tracing.WithoutMetrics())); err != nil {
-		panic(err)
+	// With the DDOT SDK, Orchestrion instruments GORM and database/sql itself
+	if !telemetry.DDOTEnabled() {
+		if err := db.Use(tracing.NewPlugin(tracing.WithoutMetrics())); err != nil {
+			panic(err)
+		}
 	}
 
 	fmt.Println("Running database migration...")

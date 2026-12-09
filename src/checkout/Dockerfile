@@ -1,4 +1,6 @@
-FROM node:20-alpine AS build
+# Node.js 22: the DDOT SDK for Node.js 6.x, which the OpenTelemetry Operator injects, requires Node.js 22 or later,
+# and doesn't load on Node.js 20, without logging it. Node.js 20 is also end-of-life since April 2026.
+FROM node:22-alpine AS build
 WORKDIR /usr/src/app
 COPY --chown=node:node package*.json ./
 COPY --chown=node:node . .
@@ -23,12 +25,12 @@ FROM public.ecr.aws/amazonlinux/amazonlinux:2023
 RUN dnf --releasever=latest upgrade -q -y \
     && \
     dnf --setopt=install_weak_deps=False install -q -y \
-    nodejs20 \
+    nodejs22 \
     shadow-utils \
     && \
     dnf clean all
 
-RUN alternatives --install /usr/bin/node node /usr/bin/node-20 90
+RUN alternatives --install /usr/bin/node node /usr/bin/node-22 90
 
 ENV APPUSER=appuser
 ENV APPUID=1000

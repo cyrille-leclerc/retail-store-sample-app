@@ -180,9 +180,11 @@
         </dependency>
         <dependency>
             <groupId>io.opentelemetry.instrumentation</groupId>
-            <artifactId>opentelemetry-aws-sdk-2.2-autoconfigure</artifactId>
+            <!-- The library instead of the -autoconfigure artifact, which registers itself through the Java service
+                 loader, and duplicates the AWS SDK spans of an injected Java agent, such as the DDOT SDK Java agent:
+                 the configuration adds its interceptor only when the OpenTelemetry SDK of the Spring Boot starter runs -->
+            <artifactId>opentelemetry-aws-sdk-2.2</artifactId>
             <version>2.17.1-alpha</version>
-            <scope>runtime</scope>
         </dependency>
     </dependencies>
 

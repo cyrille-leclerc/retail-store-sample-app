@@ -110,6 +110,17 @@ securityGroups:
 opentelemetry:
   enabled: false
   instrumentation: ''
+  # Language of the OpenTelemetry Operator injection annotation, instrumentation.opentelemetry.io/inject-<language>.
+  # `sdk` only injects the OpenTelemetry configuration, for an SDK built into the image, as with ADOT.
+  # Set it to the language of the application, such as `java` or `nodejs`, to inject the SDK of the
+  # `Instrumentation`, such as a DDOT SDK.
+  injectLanguage: sdk
+
+# Additional labels of the pod template, such as `admission.datadoghq.com/enabled: "false"`
+podLabels: {}
+
+# Additional environment variables of the application container
+env: []
 
 podDisruptionBudget:
   enabled: false
