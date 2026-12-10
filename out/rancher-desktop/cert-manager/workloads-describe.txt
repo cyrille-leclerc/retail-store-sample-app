@@ -1,0 +1,168 @@
+Name:                   cert-manager
+Namespace:              cert-manager
+CreationTimestamp:      Thu, 10 Dec 2026 11:50:17 +0100
+Labels:                 app=cert-manager
+                        app.kubernetes.io/component=controller
+                        app.kubernetes.io/instance=cert-manager
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=cert-manager
+                        app.kubernetes.io/version=v1.21.3
+                        helm.sh/chart=cert-manager-v1.21.3
+Annotations:            deployment.kubernetes.io/revision: 1
+                        meta.helm.sh/release-name: cert-manager
+                        meta.helm.sh/release-namespace: cert-manager
+Selector:               app.kubernetes.io/component=controller,app.kubernetes.io/instance=cert-manager,app.kubernetes.io/name=cert-manager
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:           app=cert-manager
+                    app.kubernetes.io/component=controller
+                    app.kubernetes.io/instance=cert-manager
+                    app.kubernetes.io/managed-by=Helm
+                    app.kubernetes.io/name=cert-manager
+                    app.kubernetes.io/version=v1.21.3
+                    helm.sh/chart=cert-manager-v1.21.3
+  Annotations:      prometheus.io/path: /metrics
+                    prometheus.io/port: 9402
+                    prometheus.io/scrape: true
+  Service Account:  cert-manager
+  Containers:
+   cert-manager-controller:
+    Image:       quay.io/jetstack/cert-manager-controller:v1.21.3
+    Ports:       9402/TCP (http-metrics), 9403/TCP (http-healthz)
+    Host Ports:  0/TCP (http-metrics), 0/TCP (http-healthz)
+    Args:
+      --v=2
+      --cluster-resource-namespace=$(POD_NAMESPACE)
+      --leader-election-namespace=kube-system
+      --acme-http01-solver-image=quay.io/jetstack/cert-manager-acmesolver:v1.21.3
+      --max-concurrent-challenges=60
+    Liveness:  http-get http://:http-healthz/livez delay=10s timeout=15s period=10s successThreshold=1 failureThreshold=8
+    Environment:
+      POD_NAMESPACE:   (v1:metadata.namespace)
+    Mounts:           <none>
+  Volumes:            <none>
+  Node-Selectors:     kubernetes.io/os=linux
+  Tolerations:        <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   cert-manager-55bb6b47cf (1/1 replicas created)
+
+
+Name:                   cert-manager-cainjector
+Namespace:              cert-manager
+CreationTimestamp:      Thu, 10 Dec 2026 11:50:17 +0100
+Labels:                 app=cainjector
+                        app.kubernetes.io/component=cainjector
+                        app.kubernetes.io/instance=cert-manager
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=cainjector
+                        app.kubernetes.io/version=v1.21.3
+                        helm.sh/chart=cert-manager-v1.21.3
+Annotations:            deployment.kubernetes.io/revision: 1
+                        meta.helm.sh/release-name: cert-manager
+                        meta.helm.sh/release-namespace: cert-manager
+Selector:               app.kubernetes.io/component=cainjector,app.kubernetes.io/instance=cert-manager,app.kubernetes.io/name=cainjector
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:           app=cainjector
+                    app.kubernetes.io/component=cainjector
+                    app.kubernetes.io/instance=cert-manager
+                    app.kubernetes.io/managed-by=Helm
+                    app.kubernetes.io/name=cainjector
+                    app.kubernetes.io/version=v1.21.3
+                    helm.sh/chart=cert-manager-v1.21.3
+  Annotations:      prometheus.io/path: /metrics
+                    prometheus.io/port: 9402
+                    prometheus.io/scrape: true
+  Service Account:  cert-manager-cainjector
+  Containers:
+   cert-manager-cainjector:
+    Image:      quay.io/jetstack/cert-manager-cainjector:v1.21.3
+    Port:       9402/TCP (http-metrics)
+    Host Port:  0/TCP (http-metrics)
+    Args:
+      --v=2
+      --leader-election-namespace=kube-system
+    Environment:
+      POD_NAMESPACE:   (v1:metadata.namespace)
+    Mounts:           <none>
+  Volumes:            <none>
+  Node-Selectors:     kubernetes.io/os=linux
+  Tolerations:        <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   cert-manager-cainjector-7c84589448 (1/1 replicas created)
+
+
+Name:                   cert-manager-webhook
+Namespace:              cert-manager
+CreationTimestamp:      Thu, 10 Dec 2026 11:50:17 +0100
+Labels:                 app=webhook
+                        app.kubernetes.io/component=webhook
+                        app.kubernetes.io/instance=cert-manager
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=webhook
+                        app.kubernetes.io/version=v1.21.3
+                        helm.sh/chart=cert-manager-v1.21.3
+Annotations:            deployment.kubernetes.io/revision: 1
+                        meta.helm.sh/release-name: cert-manager
+                        meta.helm.sh/release-namespace: cert-manager
+Selector:               app.kubernetes.io/component=webhook,app.kubernetes.io/instance=cert-manager,app.kubernetes.io/name=webhook
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:           app=webhook
+                    app.kubernetes.io/component=webhook
+                    app.kubernetes.io/instance=cert-manager
+                    app.kubernetes.io/managed-by=Helm
+                    app.kubernetes.io/name=webhook
+                    app.kubernetes.io/version=v1.21.3
+                    helm.sh/chart=cert-manager-v1.21.3
+  Annotations:      prometheus.io/path: /metrics
+                    prometheus.io/port: 9402
+                    prometheus.io/scrape: true
+  Service Account:  cert-manager-webhook
+  Containers:
+   cert-manager-webhook:
+    Image:       quay.io/jetstack/cert-manager-webhook:v1.21.3
+    Ports:       10250/TCP (https), 6080/TCP (healthcheck), 9402/TCP (http-metrics)
+    Host Ports:  0/TCP (https), 0/TCP (healthcheck), 0/TCP (http-metrics)
+    Args:
+      --v=2
+      --secure-port=10250
+      --dynamic-serving-ca-secret-namespace=$(POD_NAMESPACE)
+      --dynamic-serving-ca-secret-name=cert-manager-webhook-ca
+      --dynamic-serving-dns-names=cert-manager-webhook
+      --dynamic-serving-dns-names=cert-manager-webhook.$(POD_NAMESPACE)
+      --dynamic-serving-dns-names=cert-manager-webhook.$(POD_NAMESPACE).svc
+    Liveness:   http-get http://:healthcheck/livez delay=60s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:healthcheck/healthz delay=5s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      POD_NAMESPACE:   (v1:metadata.namespace)
+    Mounts:           <none>
+  Volumes:            <none>
+  Node-Selectors:     kubernetes.io/os=linux
+  Tolerations:        <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   cert-manager-webhook-7949787cd9 (1/1 replicas created)

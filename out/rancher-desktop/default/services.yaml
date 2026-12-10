@@ -1,0 +1,405 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  labels:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: carts
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: carts
+    app.kubernetes.io/owner: retail-store-sample
+    helm.sh/chart: carts-1.6.3
+  name: carts
+  namespace: default
+spec:
+  clusterIP: 10.43.208.178
+  clusterIPs:
+    - 10.43.208.178
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: http
+  selector:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: carts
+    app.kubernetes.io/name: carts
+    app.kubernetes.io/owner: retail-store-sample
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  labels:
+    app.kubernetes.io/component: dynamodb
+    app.kubernetes.io/instance: carts
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: carts
+    app.kubernetes.io/owner: retail-store-sample
+    helm.sh/chart: carts-1.6.3
+  name: carts-dynamodb
+  namespace: default
+spec:
+  clusterIP: 10.43.212.198
+  clusterIPs:
+    - 10.43.212.198
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: dynamodb
+      port: 8000
+      protocol: TCP
+      targetPort: dynamodb
+  selector:
+    app.kubernetes.io/component: dynamodb
+    app.kubernetes.io/instance: carts
+    app.kubernetes.io/name: carts
+    app.kubernetes.io/owner: retail-store-sample
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  labels:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: catalog
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: catalog
+    app.kubernetes.io/owner: retail-store-sample
+    helm.sh/chart: catalog-1.6.3
+  name: catalog
+  namespace: default
+spec:
+  clusterIP: 10.43.142.192
+  clusterIPs:
+    - 10.43.142.192
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: http
+  selector:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: catalog
+    app.kubernetes.io/name: catalog
+    app.kubernetes.io/owner: retail-store-sample
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  labels:
+    app.kubernetes.io/component: mysql
+    app.kubernetes.io/instance: catalog
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: catalog
+    app.kubernetes.io/owner: retail-store-sample
+    helm.sh/chart: catalog-1.6.3
+  name: catalog-mysql
+  namespace: default
+spec:
+  clusterIP: 10.43.119.238
+  clusterIPs:
+    - 10.43.119.238
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: mysql
+      port: 3306
+      protocol: TCP
+      targetPort: mysql
+  selector:
+    app.kubernetes.io/component: mysql
+    app.kubernetes.io/instance: catalog
+    app.kubernetes.io/name: catalog
+    app.kubernetes.io/owner: retail-store-sample
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  labels:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: checkout
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: checkout
+    app.kubernetes.io/owner: retail-store-sample
+    helm.sh/chart: checkout-1.6.3
+  name: checkout
+  namespace: default
+spec:
+  clusterIP: 10.43.121.215
+  clusterIPs:
+    - 10.43.121.215
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: http
+  selector:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: checkout
+    app.kubernetes.io/name: checkout
+    app.kubernetes.io/owner: retail-store-sample
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  labels:
+    app.kubernetes.io/component: redis
+    app.kubernetes.io/instance: checkout
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: checkout
+    app.kubernetes.io/owner: retail-store-sample
+    helm.sh/chart: checkout-1.6.3
+  name: checkout-redis
+  namespace: default
+spec:
+  clusterIP: 10.43.103.186
+  clusterIPs:
+    - 10.43.103.186
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: redis
+      port: 6379
+      protocol: TCP
+      targetPort: redis
+  selector:
+    app.kubernetes.io/component: redis
+    app.kubernetes.io/instance: checkout
+    app.kubernetes.io/name: checkout
+    app.kubernetes.io/owner: retail-store-sample
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: "2026-12-10T10:45:44Z"
+  labels:
+    component: apiserver
+    provider: kubernetes
+  name: kubernetes
+  namespace: default
+spec:
+  clusterIP: 10.43.0.1
+  clusterIPs:
+    - 10.43.0.1
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: https
+      port: 443
+      protocol: TCP
+      targetPort: 6443
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  labels:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/owner: retail-store-sample
+    helm.sh/chart: orders-1.6.3
+  name: orders
+  namespace: default
+spec:
+  clusterIP: 10.43.21.82
+  clusterIPs:
+    - 10.43.21.82
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: http
+  selector:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/owner: retail-store-sample
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  labels:
+    app.kubernetes.io/component: postgresql
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/owner: retail-store-sample
+    helm.sh/chart: orders-1.6.3
+  name: orders-postgresql
+  namespace: default
+spec:
+  clusterIP: 10.43.64.120
+  clusterIPs:
+    - 10.43.64.120
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: postgresql
+      port: 5432
+      protocol: TCP
+      targetPort: postgresql
+  selector:
+    app.kubernetes.io/component: postgresql
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/owner: retail-store-sample
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  labels:
+    app.kubernetes.io/component: rabbitmq
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/owner: retail-store-sample
+    helm.sh/chart: orders-1.6.3
+  name: orders-rabbitmq
+  namespace: default
+spec:
+  clusterIP: 10.43.64.227
+  clusterIPs:
+    - 10.43.64.227
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: amqp
+      port: 5672
+      protocol: TCP
+      targetPort: amqp
+    - name: http
+      port: 15672
+      protocol: TCP
+      targetPort: http
+  selector:
+    app.kubernetes.io/component: rabbitmq
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/owner: retail-store-sample
+  sessionAffinity: None
+  type: ClusterIP
+status:
+  loadBalancer: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  finalizers:
+    - service.kubernetes.io/load-balancer-cleanup
+  labels:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: ui
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: ui
+    app.kubernetes.io/owner: retail-store-sample
+    helm.sh/chart: ui-1.6.3
+  name: ui
+  namespace: default
+spec:
+  allocateLoadBalancerNodePorts: true
+  clusterIP: 10.43.113.199
+  clusterIPs:
+    - 10.43.113.199
+  externalTrafficPolicy: Cluster
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+    - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+    - name: http
+      nodePort: 32211
+      port: 80
+      protocol: TCP
+      targetPort: http
+  selector:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: ui
+    app.kubernetes.io/name: ui
+    app.kubernetes.io/owner: retail-store-sample
+  sessionAffinity: None
+  type: LoadBalancer
+status:
+  loadBalancer: {}

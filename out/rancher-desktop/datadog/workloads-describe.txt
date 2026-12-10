@@ -1,0 +1,564 @@
+Name:                   datadog-cluster-agent
+Namespace:              datadog
+CreationTimestamp:      Thu, 10 Dec 2026 11:50:34 +0100
+Labels:                 agent.datadoghq.com/component=cluster-agent
+                        agent.datadoghq.com/name=datadog
+                        app.kubernetes.io/component=cluster-agent
+                        app.kubernetes.io/instance=datadog-cluster-agent
+                        app.kubernetes.io/managed-by=datadog-operator
+                        app.kubernetes.io/name=datadog-agent-deployment
+                        app.kubernetes.io/part-of=datadog-datadog
+                        app.kubernetes.io/version=
+                        install.datadoghq.com/install-flow=ddot
+                        install.datadoghq.com/installed-by=datadog-otel-onboarding-script
+                        install.datadoghq.com/installer-version=v0.1.0
+Annotations:            agent.datadoghq.com/agentspechash: ef6b5bd06b3e532521701462a5971d62
+                        deployment.kubernetes.io/revision: 2
+Selector:               agent.datadoghq.com/component=cluster-agent,app.kubernetes.io/instance=datadog-cluster-agent
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:           agent.datadoghq.com/component=cluster-agent
+                    agent.datadoghq.com/name=datadog
+                    app.kubernetes.io/component=cluster-agent
+                    app.kubernetes.io/instance=datadog-cluster-agent
+                    app.kubernetes.io/managed-by=datadog-operator
+                    app.kubernetes.io/name=datadog-agent-deployment
+                    app.kubernetes.io/part-of=datadog-datadog
+                    app.kubernetes.io/version=
+                    install.datadoghq.com/install-flow=ddot
+                    install.datadoghq.com/installed-by=datadog-otel-onboarding-script
+                    install.datadoghq.com/installer-version=v0.1.0
+  Annotations:      agent.datadoghq.com/configmapshash: df83d501db59463b
+  Service Account:  datadog-cluster-agent
+  Containers:
+   cluster-agent:
+    Image:      registry.datadoghq.com/cluster-agent:7.85.5
+    Port:       5005/TCP (agentport)
+    Host Port:  0/TCP (agentport)
+    Liveness:   http-get http://:5555/live delay=15s timeout=5s period=15s successThreshold=1 failureThreshold=6
+    Readiness:  http-get http://:5555/ready delay=15s timeout=5s period=15s successThreshold=1 failureThreshold=6
+    Startup:    http-get http://:5555/startup delay=15s timeout=5s period=15s successThreshold=1 failureThreshold=6
+    Environment:
+      DD_POD_NAME:                                                (v1:metadata.name)
+      DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME:                  datadog-cluster-agent
+      DD_KUBE_RESOURCES_NAMESPACE:                               datadog
+      DD_KUBERNETES_USE_ENDPOINT_SLICES:                         true
+      DD_LEADER_ELECTION:                                        true
+      DD_HEALTH_PORT:                                            5555
+      DD_INSTRUMENTATION_INSTALL_ID:                             <set to the key 'install_id' of config map 'datadog-apm-telemetry-kpi'>    Optional: false
+      DD_INSTRUMENTATION_INSTALL_TIME:                           <set to the key 'install_time' of config map 'datadog-apm-telemetry-kpi'>  Optional: false
+      DD_INSTRUMENTATION_INSTALL_TYPE:                           <set to the key 'install_type' of config map 'datadog-apm-telemetry-kpi'>  Optional: false
+      DD_AUTH_TOKEN_FILE_PATH:                                   /etc/datadog-agent/auth/token
+      DD_CLUSTER_AGENT_SERVICE_ACCOUNT_NAME:                     datadog-cluster-agent
+      AGENT_DAEMONSET:                                           datadog-agent
+      CLUSTER_AGENT_DEPLOYMENT:                                  datadog-cluster-agent
+      DATADOGAGENT_CR_NAME:                                      datadog
+      DD_CLUSTER_NAME:                                           rancher-desktop
+      DD_SITE:                                                   datadoghq.eu
+      DD_LOG_LEVEL:                                              info
+      DD_TAGS:                                                   ["env:production"]
+      DD_API_KEY:                                                <set to the key 'api-key' in secret 'datadog-secret'>  Optional: false
+      DD_CLUSTER_AGENT_AUTH_TOKEN:                               <set to the key 'token' in secret 'datadog-token'>     Optional: false
+      DD_ORCHESTRATOR_EXPLORER_ENABLED:                          false
+      DD_ADMISSION_CONTROLLER_ENABLED:                           true
+      DD_ADMISSION_CONTROLLER_VALIDATION_ENABLED:                true
+      DD_ADMISSION_CONTROLLER_MUTATION_ENABLED:                  true
+      DD_ADMISSION_CONTROLLER_MUTATE_UNLABELLED:                 false
+      DD_ADMISSION_CONTROLLER_CONTAINER_REGISTRY:                registry.datadoghq.com
+      DD_ADMISSION_CONTROLLER_SERVICE_NAME:                      datadog-admission-controller
+      DD_ADMISSION_CONTROLLER_PROBE_ENABLED:                     true
+      DD_ADMISSION_CONTROLLER_PROBE_INTERVAL:                    60
+      DD_ADMISSION_CONTROLLER_PROBE_GRACE_PERIOD:                60
+      DD_ADMISSION_CONTROLLER_INJECT_CONFIG_MODE:                socket
+      DD_ADMISSION_CONTROLLER_INJECT_CONFIG_LOCAL_SERVICE_NAME:  datadog-agent
+      DD_ADMISSION_CONTROLLER_WEBHOOK_NAME:                      datadog-webhook
+      DD_TRACE_AGENT_HOST_SOCKET_PATH:                           /var/run/datadog
+      DD_APM_RECEIVER_SOCKET:                                    /var/run/datadog/apm.socket
+      DD_APM_INSTRUMENTATION_ENABLED:                            false
+      DD_APM_INSTRUMENTATION_ON_DEMAND:                          true
+      DD_DOGSTATSD_HOST_SOCKET_PATH:                             /var/run/datadog
+      DD_DOGSTATSD_SOCKET:                                       /var/run/datadog/dsd.socket
+      DD_COLLECT_KUBERNETES_EVENTS:                              true
+      DD_LEADER_LEASE_NAME:                                      datadog-leader-election
+      DD_CLUSTER_AGENT_TOKEN_NAME:                               datadog-token
+      DD_INSTRUMENTATION_CRD_CONTROLLER_ENABLED:                 true
+      DD_REMOTE_CONFIGURATION_ENABLED:                           true
+      DD_LOG_FORMAT_JSON:                                        true
+    Mounts:
+      /conf.d from confd (ro)
+      /etc/datadog-agent/auth from datadog-agent-auth (rw)
+      /etc/datadog-agent/certificates from certificates (rw)
+      /etc/datadog-agent/install_info from installinfo (ro,path="install_info")
+      /opt/datadog-agent/run/ from datadogrun (rw)
+      /tmp from tmpdir (rw)
+      /var/log/datadog from logdatadog (rw)
+  Volumes:
+   installinfo:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      datadog-install-info
+    Optional:  false
+   confd:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   logdatadog:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   certificates:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   datadog-agent-auth:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   tmpdir:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   datadogrun:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        
+    SizeLimit:     <unset>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  datadog-cluster-agent-9c5889865 (0/0 replicas created)
+NewReplicaSet:   datadog-cluster-agent-7568d876 (1/1 replicas created)
+
+
+Name:                   datadog-operator
+Namespace:              datadog
+CreationTimestamp:      Thu, 10 Dec 2026 11:50:30 +0100
+Labels:                 app.kubernetes.io/instance=datadog-operator
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=datadog-operator
+                        app.kubernetes.io/version=1.32.0
+                        helm.sh/chart=datadog-operator-2.33.0
+Annotations:            deployment.kubernetes.io/revision: 1
+                        meta.helm.sh/release-name: datadog-operator
+                        meta.helm.sh/release-namespace: datadog
+Selector:               app.kubernetes.io/instance=datadog-operator,app.kubernetes.io/name=datadog-operator
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:           app.kubernetes.io/instance=datadog-operator
+                    app.kubernetes.io/name=datadog-operator
+  Annotations:      ad.datadoghq.com/datadog-operator.check_names: ["openmetrics"]
+                    ad.datadoghq.com/datadog-operator.init_configs: [{}]
+                    ad.datadoghq.com/datadog-operator.instances:
+                      [{
+                        "prometheus_url": "http://%%host%%:8383/metrics",
+                        "namespace": "datadog.operator",
+                        "metrics": ["*"]
+                      }]
+                    checksum/api_key: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+  Service Account:  datadog-operator
+  Containers:
+   datadog-operator:
+    Image:      registry.datadoghq.com/operator:1.32.0
+    Port:       8383/TCP (metrics)
+    Host Port:  0/TCP (metrics)
+    Args:
+      -logEncoder=json
+      -metrics-addr=:8383
+      -loglevel=info
+      -operatorMetricsEnabled=true
+      -introspectionEnabled=false
+      -datadogAgentProfileEnabled=false
+      -datadogMonitorEnabled=false
+      -datadogAgentEnabled=true
+      -datadogSLOEnabled=false
+      -datadogDashboardEnabled=false
+      -datadogGenericResourceEnabled=false
+      -remoteConfigEnabled=false
+      -datadogCSIDriverEnabled=true
+      -untaintControllerEnabled=false
+    Liveness:  http-get http://:8081/healthz/ delay=15s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment:
+      WATCH_NAMESPACE:                       (v1:metadata.namespace)
+      DD_HOSTNAME:                           (v1:spec.nodeName)
+      POD_NAME:                              (v1:metadata.name)
+      POD_NAMESPACE:                         (v1:metadata.namespace)
+      DD_TOOL_VERSION:                      helm
+      DD_CLUSTER_NAME:                      rancher-desktop
+      DD_API_KEY:                           <set to the key 'api-key' in secret 'datadog-secret'>  Optional: false
+      DD_SITE:                              datadoghq.eu
+      DD_DEFAULT_DATA_PLANE_LINUX_ENABLED:  true
+    Mounts:                                 <none>
+  Volumes:                                  <none>
+  Node-Selectors:                           kubernetes.io/os=linux
+  Tolerations:                              agent.datadoghq.com/not-ready=presence:NoSchedule
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   datadog-operator-5dc5bb5cfb (1/1 replicas created)
+
+
+Name:           datadog-agent
+Namespace:      datadog
+Selector:       agent.datadoghq.com/component=agent,app.kubernetes.io/instance=datadog-agent
+Node-Selector:  <none>
+Labels:         agent.datadoghq.com/component=agent
+                agent.datadoghq.com/name=datadog
+                app.kubernetes.io/component=agent
+                app.kubernetes.io/instance=datadog-agent
+                app.kubernetes.io/managed-by=datadog-operator
+                app.kubernetes.io/name=datadog-agent-deployment
+                app.kubernetes.io/part-of=datadog-datadog
+                app.kubernetes.io/version=
+                install.datadoghq.com/install-flow=ddot
+                install.datadoghq.com/installed-by=datadog-otel-onboarding-script
+                install.datadoghq.com/installer-version=v0.1.0
+Annotations:    agent.datadoghq.com/agentspechash: bddb9b98859fb040c93c4dfa4e884685
+                deprecated.daemonset.template.generation: 1
+Desired Number of Nodes Scheduled: 1
+Current Number of Nodes Scheduled: 1
+Number of Nodes Scheduled with Up-to-date Pods: 1
+Number of Nodes Scheduled with Available Pods: 1
+Number of Nodes Misscheduled: 0
+Pods Status:  1 Running / 0 Waiting / 0 Succeeded / 0 Failed
+Pod Template:
+  Labels:           agent.datadoghq.com/component=agent
+                    agent.datadoghq.com/name=datadog
+                    app.kubernetes.io/component=agent
+                    app.kubernetes.io/instance=datadog-agent
+                    app.kubernetes.io/managed-by=datadog-operator
+                    app.kubernetes.io/name=datadog-agent-deployment
+                    app.kubernetes.io/part-of=datadog-datadog
+                    app.kubernetes.io/version=
+                    install.datadoghq.com/install-flow=ddot
+                    install.datadoghq.com/installed-by=datadog-otel-onboarding-script
+                    install.datadoghq.com/installer-version=v0.1.0
+  Annotations:      agent.datadoghq.com/configmapshash: 61694cea8d169569
+  Service Account:  datadog-agent
+  Init Containers:
+   init-volume:
+    Image:      registry.datadoghq.com/agent:7.86.0-jmx
+    Port:       <none>
+    Host Port:  <none>
+    Command:
+      bash
+      -c
+    Args:
+      cp -vnr /etc/datadog-agent /opt
+    Environment:  <none>
+    Mounts:
+      /opt/datadog-agent from config (rw)
+   init-config:
+    Image:      registry.datadoghq.com/agent:7.86.0-jmx
+    Port:       <none>
+    Host Port:  <none>
+    Command:
+      bash
+      -c
+    Args:
+      for script in $(find /etc/cont-init.d/ -type f -name '*.sh' | sort) ; do bash $script ; done
+    Environment:
+      DD_HEALTH_PORT:                            5555
+      DD_CONTAINER_IMAGE_ENABLED:                true
+      DD_JMX_USE_CONTAINER_SUPPORT:              true
+      KUBERNETES:                                yes
+      DD_CLUSTER_AGENT_ENABLED:                  true
+      DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME:  datadog-cluster-agent
+      DD_KUBERNETES_USE_ENDPOINT_SLICES:         true
+      DD_CLUSTER_AGENT_TOKEN_NAME:               datadog-token
+      DD_AUTH_TOKEN_FILE_PATH:                   /etc/datadog-agent/auth/token
+      DD_KUBERNETES_KUBELET_HOST:                 (v1:status.hostIP)
+      DD_DISCOVERY_ENABLED:                      true
+    Mounts:
+      /checks.d from checksd (ro)
+      /conf.d from confd (ro)
+      /etc/datadog-agent from config (rw)
+      /etc/datadog-agent/auth from datadog-agent-auth (rw)
+      /host/proc from procdir (ro)
+      /host/var/run from runtimesocketdir (ro)
+      /var/log/datadog from logdatadog (rw)
+   seccomp-setup:
+    Image:      registry.datadoghq.com/agent:7.86.0-jmx
+    Port:       <none>
+    Host Port:  <none>
+    Command:
+      cp
+      /etc/config/system-probe-seccomp.json
+      /host/var/lib/kubelet/seccomp/system-probe
+    Environment:  <none>
+    Mounts:
+      /etc/config from datadog-agent-security (ro)
+      /host/var/lib/kubelet/seccomp from seccomp-root (rw)
+  Containers:
+   agent:
+    Image:      registry.datadoghq.com/agent:7.86.0-jmx
+    Port:       <none>
+    Host Port:  <none>
+    Command:
+      agent
+      run
+    Liveness:   http-get http://:5555/live delay=15s timeout=5s period=15s successThreshold=1 failureThreshold=6
+    Readiness:  http-get http://:5555/ready delay=15s timeout=5s period=15s successThreshold=1 failureThreshold=6
+    Startup:    http-get http://:5555/startup delay=15s timeout=5s period=15s successThreshold=1 failureThreshold=6
+    Environment:
+      DD_HEALTH_PORT:                                         5555
+      DD_CONTAINER_IMAGE_ENABLED:                             true
+      DD_JMX_USE_CONTAINER_SUPPORT:                           true
+      KUBERNETES:                                             yes
+      DD_CLUSTER_AGENT_ENABLED:                               true
+      DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME:               datadog-cluster-agent
+      DD_KUBERNETES_USE_ENDPOINT_SLICES:                      true
+      DD_CLUSTER_AGENT_TOKEN_NAME:                            datadog-token
+      DD_AUTH_TOKEN_FILE_PATH:                                /etc/datadog-agent/auth/token
+      DD_KUBERNETES_KUBELET_HOST:                              (v1:status.hostIP)
+      DD_POD_NAME:                                             (v1:metadata.name)
+      DD_REMOTE_AGENT_CONFIGSTREAM_CONSUMER_ENABLED:          false
+      DD_CLUSTER_NAME:                                        rancher-desktop
+      DD_SITE:                                                datadoghq.eu
+      DD_LOG_LEVEL:                                           info
+      DD_TAGS:                                                ["env:production"]
+      DD_API_KEY:                                             <set to the key 'api-key' in secret 'datadog-secret'>  Optional: false
+      DD_CLUSTER_AGENT_AUTH_TOKEN:                            <set to the key 'token' in secret 'datadog-token'>     Optional: false
+      DD_ORCHESTRATOR_EXPLORER_ENABLED:                       false
+      DD_LANGUAGE_DETECTION_REPORTING_ENABLED:                false
+      DD_DATA_PLANE_ENABLED:                                  true
+      DD_DATA_PLANE_DOGSTATSD_ENABLED:                        true
+      DD_DOGSTATSD_NON_LOCAL_TRAFFIC:                         true
+      DD_DOGSTATSD_SOCKET:                                    /var/run/datadog/dsd.socket
+      DD_DYNAMIC_INSTRUMENTATION_ENABLED:                     true
+      DD_SYSTEM_PROBE_ENABLED:                                true
+      DD_SYSPROBE_SOCKET:                                     /var/run/sysprobe/sysprobe.sock
+      DD_INSTRUMENTATION_CRD_CONTROLLER_ENABLED:              true
+      DD_PROCESS_CONFIG_RUN_IN_CORE_AGENT_ENABLED:            true
+      DD_PROCESS_CONFIG_CONTAINER_COLLECTION_ENABLED:         true
+      DD_REMOTE_CONFIGURATION_ENABLED:                        true
+      DD_DISCOVERY_ENABLED:                                   false
+      DD_LOG_FORMAT_JSON:                                     true
+      DD_ORCHESTRATOR_EXPLORER_KUBELET_CONFIG_CHECK_ENABLED:  false
+      DD_APM_DEBUGGER_LOGS_ENABLED_OVERRIDE:                  true
+      DD_IGNORE_AUTOCONF:                                     kubernetes_state
+    Mounts:
+      /etc/datadog-agent from config (rw)
+      /etc/datadog-agent/auth from datadog-agent-auth (rw)
+      /etc/datadog-agent/install_info from installinfo (ro,path="install_info")
+      /host/proc from procdir (ro)
+      /host/sys/fs/cgroup from cgroups (ro)
+      /host/var/run from runtimesocketdir (ro)
+      /opt/datadog-agent/run from datadogrun (rw)
+      /tmp from tmpdir (rw)
+      /var/log/datadog from logdatadog (rw)
+      /var/run/datadog from dsdsocket (rw)
+      /var/run/sysprobe from sysprobe-socket-dir (ro)
+   trace-agent:
+    Image:      registry.datadoghq.com/agent:7.86.0-jmx
+    Port:       8126/TCP (traceport)
+    Host Port:  0/TCP (traceport)
+    Command:
+      trace-loader
+      /etc/datadog-agent/datadog.yaml
+      trace-agent
+      --config=/etc/datadog-agent/datadog.yaml
+    Liveness:  tcp-socket :8126 delay=15s timeout=5s period=15s successThreshold=1 failureThreshold=3
+    Environment:
+      DD_INSTRUMENTATION_INSTALL_ID:                  <set to the key 'install_id' of config map 'datadog-apm-telemetry-kpi'>    Optional: false
+      DD_INSTRUMENTATION_INSTALL_TIME:                <set to the key 'install_time' of config map 'datadog-apm-telemetry-kpi'>  Optional: false
+      DD_INSTRUMENTATION_INSTALL_TYPE:                <set to the key 'install_type' of config map 'datadog-apm-telemetry-kpi'>  Optional: false
+      KUBERNETES:                                     yes
+      DD_CLUSTER_AGENT_ENABLED:                       true
+      DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME:       datadog-cluster-agent
+      DD_KUBERNETES_USE_ENDPOINT_SLICES:              true
+      DD_CLUSTER_AGENT_TOKEN_NAME:                    datadog-token
+      DD_AUTH_TOKEN_FILE_PATH:                        /etc/datadog-agent/auth/token
+      DD_KUBERNETES_KUBELET_HOST:                      (v1:status.hostIP)
+      DD_REMOTE_AGENT_CONFIGSTREAM_CONSUMER_ENABLED:  false
+      DD_CLUSTER_NAME:                                rancher-desktop
+      DD_SITE:                                        datadoghq.eu
+      DD_LOG_LEVEL:                                   info
+      DD_TAGS:                                        ["env:production"]
+      DD_API_KEY:                                     <set to the key 'api-key' in secret 'datadog-secret'>  Optional: false
+      DD_CLUSTER_AGENT_AUTH_TOKEN:                    <set to the key 'token' in secret 'datadog-token'>     Optional: false
+      DD_APM_ENABLED:                                 true
+      DD_APM_NON_LOCAL_TRAFFIC:                       true
+      DD_APM_RECEIVER_SOCKET:                         /var/run/datadog/apm.socket
+      DD_DOGSTATSD_SOCKET:                            /var/run/datadog/dsd.socket
+      DD_REMOTE_CONFIGURATION_ENABLED:                true
+      DD_LOG_FORMAT_JSON:                             true
+    Mounts:
+      /etc/datadog-agent from config (rw)
+      /etc/datadog-agent/auth from datadog-agent-auth (ro)
+      /host/proc from procdir (ro)
+      /host/sys/fs/cgroup from cgroups (ro)
+      /host/var/run from runtimesocketdir (ro)
+      /opt/datadog-agent/run from datadogrun (rw)
+      /tmp from tmpdir (rw)
+      /var/log/datadog from logdatadog (rw)
+      /var/run/datadog from apmsocket (rw)
+   agent-data-plane:
+    Image:      registry.datadoghq.com/agent:7.86.0-jmx
+    Port:       8125/UDP (dogstatsdport)
+    Host Port:  0/UDP (dogstatsdport)
+    Command:
+      agent-data-plane
+      --config
+      /etc/datadog-agent/datadog.yaml
+      run
+    Liveness:   http-get http://:5100/live delay=5s timeout=5s period=5s successThreshold=1 failureThreshold=12
+    Readiness:  http-get http://:5100/ready delay=5s timeout=5s period=5s successThreshold=1 failureThreshold=12
+    Environment:
+      KUBERNETES:                                    yes
+      DD_CLUSTER_AGENT_ENABLED:                      true
+      DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME:      datadog-cluster-agent
+      DD_KUBERNETES_USE_ENDPOINT_SLICES:             true
+      DD_CLUSTER_AGENT_TOKEN_NAME:                   datadog-token
+      DD_AUTH_TOKEN_FILE_PATH:                       /etc/datadog-agent/auth/token
+      DD_KUBERNETES_KUBELET_HOST:                     (v1:status.hostIP)
+      DD_CLUSTER_NAME:                               rancher-desktop
+      DD_SITE:                                       datadoghq.eu
+      DD_LOG_LEVEL:                                  info
+      DD_TAGS:                                       ["env:production"]
+      DD_API_KEY:                                    <set to the key 'api-key' in secret 'datadog-secret'>  Optional: false
+      DD_CLUSTER_AGENT_AUTH_TOKEN:                   <set to the key 'token' in secret 'datadog-token'>     Optional: false
+      DD_DATA_PLANE_REMOTE_AGENT_ENABLED:            true
+      DD_DATA_PLANE_USE_NEW_CONFIG_STREAM_ENDPOINT:  true
+      DD_DOGSTATSD_SOCKET:                           /var/run/datadog/dsd.socket
+      DD_REMOTE_CONFIGURATION_ENABLED:               true
+      DD_LOG_FORMAT_JSON:                            true
+    Mounts:
+      /etc/datadog-agent from config (rw)
+      /etc/datadog-agent/auth from datadog-agent-auth (ro)
+      /host/proc from procdir (ro)
+      /host/sys/fs/cgroup from cgroups (ro)
+      /host/var/run from runtimesocketdir (ro)
+      /opt/datadog-agent/run from datadogrun (rw)
+      /tmp from tmpdir (rw)
+      /var/log/datadog from logdatadog (rw)
+      /var/run/datadog from dsdsocket (rw)
+   system-probe:
+    Image:               registry.datadoghq.com/agent:7.86.0-jmx
+    Port:                <none>
+    Host Port:           <none>
+    SeccompProfile:      Localhost
+      LocalhostProfile:  system-probe
+    Command:
+      system-probe
+      --config=/etc/datadog-agent/system-probe.yaml
+    Environment:
+      KUBERNETES:                                     yes
+      DD_CLUSTER_AGENT_ENABLED:                       true
+      DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME:       datadog-cluster-agent
+      DD_KUBERNETES_USE_ENDPOINT_SLICES:              true
+      DD_CLUSTER_AGENT_TOKEN_NAME:                    datadog-token
+      DD_AUTH_TOKEN_FILE_PATH:                        /etc/datadog-agent/auth/token
+      DD_KUBERNETES_KUBELET_HOST:                      (v1:status.hostIP)
+      DD_REMOTE_AGENT_CONFIGSTREAM_CONSUMER_ENABLED:  false
+      DD_CLUSTER_NAME:                                rancher-desktop
+      DD_SITE:                                        datadoghq.eu
+      DD_LOG_LEVEL:                                   info
+      DD_TAGS:                                        ["env:production"]
+      DD_API_KEY:                                     <set to the key 'api-key' in secret 'datadog-secret'>  Optional: false
+      DD_CLUSTER_AGENT_AUTH_TOKEN:                    <set to the key 'token' in secret 'datadog-token'>     Optional: false
+      DD_DOGSTATSD_SOCKET:                            /var/run/datadog/dsd.socket
+      DD_DYNAMIC_INSTRUMENTATION_ENABLED:             true
+      DD_SYSTEM_PROBE_ENABLED:                        true
+      DD_SYSPROBE_SOCKET:                             /var/run/sysprobe/sysprobe.sock
+      DD_REMOTE_CONFIGURATION_ENABLED:                true
+      DD_DISCOVERY_ENABLED:                           true
+      DD_DISCOVERY_USE_SYSTEM_PROBE_LITE:             true
+      DD_LOG_FORMAT_JSON:                             true
+    Mounts:
+      /etc/datadog-agent from config (rw)
+      /etc/datadog-agent/auth from datadog-agent-auth (ro)
+      /host/proc from procdir (ro)
+      /host/sys/fs/cgroup from cgroups (ro)
+      /opt/datadog-agent/run from datadogrun (rw)
+      /opt/datadog-agent/run/system-probe/dynamic-instrumentation from dynamicinstrumentationstate (rw)
+      /sys/kernel/debug from debugfs (rw)
+      /tmp from tmpdir (rw)
+      /var/log/datadog from logdatadog (rw)
+      /var/run/datadog from dsdsocket (rw)
+      /var/run/sysprobe from sysprobe-socket-dir (rw)
+  Volumes:
+   logdatadog:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   datadog-agent-auth:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   installinfo:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      datadog-install-info
+    Optional:  false
+   checksd:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   confd:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   config:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   procdir:
+    Type:          HostPath (bare host directory volume)
+    Path:          /proc
+    HostPathType:  
+   cgroups:
+    Type:          HostPath (bare host directory volume)
+    Path:          /sys/fs/cgroup
+    HostPathType:  
+   dsdsocket:
+    Type:          HostPath (bare host directory volume)
+    Path:          /var/run/datadog
+    HostPathType:  DirectoryOrCreate
+   runtimesocketdir:
+    Type:          HostPath (bare host directory volume)
+    Path:          /var/run
+    HostPathType:  
+   datadogrun:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   tmpdir:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   datadog-agent-security:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      datadog-system-probe-seccomp
+    Optional:  false
+   seccomp-root:
+    Type:          HostPath (bare host directory volume)
+    Path:          /var/lib/kubelet/seccomp
+    HostPathType:  
+   apmsocket:
+    Type:          HostPath (bare host directory volume)
+    Path:          /var/run/datadog
+    HostPathType:  DirectoryOrCreate
+   debugfs:
+    Type:          HostPath (bare host directory volume)
+    Path:          /sys/kernel/debug
+    HostPathType:  
+   sysprobe-socket-dir:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+   dynamicinstrumentationstate:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        
+    SizeLimit:     <unset>
+  Node-Selectors:  <none>
+  Tolerations:     <none>

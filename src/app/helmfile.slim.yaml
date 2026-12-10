@@ -6,6 +6,7 @@ releases:
     values:
       - templates/components.yaml.gotmpl
       - templates/catalog.yaml.gotmpl
+      - templates/ddot/catalog.yaml.gotmpl
 
   - name: "ui"
     namespace: "default"
@@ -15,6 +16,7 @@ releases:
     values:
       - templates/components.yaml.gotmpl
       - templates/ui.yaml.gotmpl
+      - templates/ddot/ui.yaml.gotmpl
       - templates/ingress.yaml.gotmpl
       - retail:
           ui:

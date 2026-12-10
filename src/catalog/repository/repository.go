@@ -11,6 +11,8 @@ import (
 	"gorm.io/driver/sqlite"
 	"gorm.io/gorm"
 	"gorm.io/plugin/opentelemetry/tracing"
+
+	"github.com/DataDog/orchestrion/runtime/built"
 )
 
 type Database struct {
@@ -58,8 +60,11 @@ func NewRepository(config config.DatabaseConfiguration) (CatalogRepository, erro
 		return nil, fmt.Errorf("failed to connect database: %w", err)
 	}
 
-	if err := db.Use(tracing.NewPlugin(tracing.WithoutMetrics())); err != nil {
-		panic(err)
+	// With Orchestrion, the database/sql integration of the DDOT SDK for Go traces the queries instead
+	if !built.WithOrchestrion {
+		if err := db.Use(tracing.NewPlugin(tracing.WithoutMetrics())); err != nil {
+			panic(err)
+		}
 	}
 
 	fmt.Println("Running database migration...")

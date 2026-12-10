@@ -1,0 +1,113 @@
+# kubectl context: rancher-desktop, collected 2026-12-10T13:47:54Z
+
+## Helm releases
+NAME                    	NAMESPACE                    	REVISION	UPDATED                             	STATUS  	CHART                          	APP VERSION
+cert-manager            	cert-manager                 	1       	2026-12-10 11:50:17.161539 +0100 CET	deployed	cert-manager-v1.21.3           	v1.21.3    
+datadog-operator        	datadog                      	1       	2026-12-10 11:50:30.122963 +0100 CET	deployed	datadog-operator-2.33.0        	1.32.0     
+opentelemetry-kube-stack	opentelemetry-operator-system	1       	2026-12-10 11:50:34.548107 +0100 CET	deployed	opentelemetry-kube-stack-0.29.0	0.162.0    
+
+## Namespace default
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS   IMAGES                                                                  SELECTOR
+deployment.apps/carts            1/1     1            1           179m   carts        public.ecr.aws/aws-containers/retail-store-sample-cart:1.6.3-ddot       app.kubernetes.io/component=service,app.kubernetes.io/instance=carts,app.kubernetes.io/name=carts,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/carts-dynamodb   1/1     1            1           179m   dynamodb     public.ecr.aws/aws-dynamodb-local/aws-dynamodb-local:1.25.1             app.kubernetes.io/component=dynamodb,app.kubernetes.io/instance=carts,app.kubernetes.io/name=carts,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/catalog          1/1     1            1           179m   catalog      public.ecr.aws/aws-containers/retail-store-sample-catalog:1.6.3-ddot    app.kubernetes.io/component=service,app.kubernetes.io/instance=catalog,app.kubernetes.io/name=catalog,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/checkout         1/1     1            1           179m   checkout     public.ecr.aws/aws-containers/retail-store-sample-checkout:1.6.3-ddot   app.kubernetes.io/component=service,app.kubernetes.io/instance=checkout,app.kubernetes.io/name=checkout,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/checkout-redis   1/1     1            1           179m   redis        redis:6.0-alpine                                                        app.kubernetes.io/component=redis,app.kubernetes.io/instance=checkout,app.kubernetes.io/name=checkout,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/orders           1/1     1            1           179m   orders       public.ecr.aws/aws-containers/retail-store-sample-orders:1.6.3-ddot     app.kubernetes.io/component=service,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/ui               1/1     1            1           179m   ui           public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3-ddot         app.kubernetes.io/component=service,app.kubernetes.io/instance=ui,app.kubernetes.io/name=ui,app.kubernetes.io/owner=retail-store-sample
+
+NAME                                 READY   AGE    CONTAINERS   IMAGES
+statefulset.apps/catalog-mysql       1/1     179m   mysql        public.ecr.aws/docker/library/mysql:8.0
+statefulset.apps/orders-postgresql   1/1     179m   postgresql   public.ecr.aws/docker/library/postgres:16.1
+statefulset.apps/orders-rabbitmq     1/1     179m   rabbitmq     public.ecr.aws/docker/library/rabbitmq:3-management
+
+NAME                        TYPE           CLUSTER-IP      EXTERNAL-IP   PORT(S)              AGE    SELECTOR
+service/carts               ClusterIP      10.43.208.178   <none>        80/TCP               179m   app.kubernetes.io/component=service,app.kubernetes.io/instance=carts,app.kubernetes.io/name=carts,app.kubernetes.io/owner=retail-store-sample
+service/carts-dynamodb      ClusterIP      10.43.212.198   <none>        8000/TCP             179m   app.kubernetes.io/component=dynamodb,app.kubernetes.io/instance=carts,app.kubernetes.io/name=carts,app.kubernetes.io/owner=retail-store-sample
+service/catalog             ClusterIP      10.43.142.192   <none>        80/TCP               179m   app.kubernetes.io/component=service,app.kubernetes.io/instance=catalog,app.kubernetes.io/name=catalog,app.kubernetes.io/owner=retail-store-sample
+service/catalog-mysql       ClusterIP      10.43.119.238   <none>        3306/TCP             179m   app.kubernetes.io/component=mysql,app.kubernetes.io/instance=catalog,app.kubernetes.io/name=catalog,app.kubernetes.io/owner=retail-store-sample
+service/checkout            ClusterIP      10.43.121.215   <none>        80/TCP               179m   app.kubernetes.io/component=service,app.kubernetes.io/instance=checkout,app.kubernetes.io/name=checkout,app.kubernetes.io/owner=retail-store-sample
+service/checkout-redis      ClusterIP      10.43.103.186   <none>        6379/TCP             179m   app.kubernetes.io/component=redis,app.kubernetes.io/instance=checkout,app.kubernetes.io/name=checkout,app.kubernetes.io/owner=retail-store-sample
+service/kubernetes          ClusterIP      10.43.0.1       <none>        443/TCP              3h2m   <none>
+service/orders              ClusterIP      10.43.21.82     <none>        80/TCP               179m   app.kubernetes.io/component=service,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+service/orders-postgresql   ClusterIP      10.43.64.120    <none>        5432/TCP             179m   app.kubernetes.io/component=postgresql,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+service/orders-rabbitmq     ClusterIP      10.43.64.227    <none>        5672/TCP,15672/TCP   179m   app.kubernetes.io/component=rabbitmq,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+service/ui                  LoadBalancer   10.43.113.199   <pending>     80:32211/TCP         179m   app.kubernetes.io/component=service,app.kubernetes.io/instance=ui,app.kubernetes.io/name=ui,app.kubernetes.io/owner=retail-store-sample
+
+NAME                              READY   STATUS      RESTARTS   AGE    IP            NODE                   NOMINATED NODE   READINESS GATES
+carts-75dc7964b7-xnjkk            1/1     Running     0          148m   10.42.0.251   lima-rancher-desktop   <none>           <none>
+carts-dynamodb-6898674bfc-cls55   1/1     Running     0          157m   10.42.0.239   lima-rancher-desktop   <none>           <none>
+catalog-b5884f74-qp79z            1/1     Running     0          157m   10.42.0.245   lima-rancher-desktop   <none>           <none>
+catalog-mysql-0                   1/1     Running     0          157m   10.42.0.243   lima-rancher-desktop   <none>           <none>
+checkout-c59d8dd57-hcpwm          1/1     Running     0          157m   10.42.0.247   lima-rancher-desktop   <none>           <none>
+checkout-redis-6b7c7b9b5d-hn9t4   1/1     Running     0          157m   10.42.0.240   lima-rancher-desktop   <none>           <none>
+load-generator                    0/1     Completed   0          175m   10.42.0.236   lima-rancher-desktop   <none>           <none>
+load-generator-2                  0/1     Completed   0          157m   10.42.0.249   lima-rancher-desktop   <none>           <none>
+load-generator-3                  0/1     Completed   0          147m   10.42.0.253   lima-rancher-desktop   <none>           <none>
+orders-5c547cbbcd-hjg6b           1/1     Running     0          148m   10.42.0.250   lima-rancher-desktop   <none>           <none>
+orders-postgresql-0               1/1     Running     0          157m   10.42.0.241   lima-rancher-desktop   <none>           <none>
+orders-rabbitmq-0                 1/1     Running     0          157m   10.42.0.242   lima-rancher-desktop   <none>           <none>
+ui-79d9c98568-v8zq4               1/1     Running     0          148m   10.42.0.252   lima-rancher-desktop   <none>           <none>
+
+## Namespace opentelemetry-operator-system
+NAME                                                              READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS           IMAGES                                                                         SELECTOR
+deployment.apps/kube-state-metrics                                1/1     1            1           177m   kube-state-metrics   registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0                  app.kubernetes.io/instance=opentelemetry-kube-stack,app.kubernetes.io/name=kube-state-metrics
+deployment.apps/opentelemetry-kube-stack-cluster-collector        1/1     1            1           177m   otc-container        datadog/ddot-collector:7.86.0                                                  app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-cluster,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+deployment.apps/opentelemetry-kube-stack-opentelemetry-operator   1/1     1            1           177m   manager              ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.162.0   app.kubernetes.io/component=controller-manager,app.kubernetes.io/name=opentelemetry-operator
+
+NAME                                                       DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE    CONTAINERS      IMAGES                          SELECTOR
+daemonset.apps/opentelemetry-kube-stack-daemon-collector   1         1         1       1            1           <none>          177m   otc-container   datadog/ddot-collector:7.86.0   app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-daemon,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+
+NAME                                                              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)             AGE    SELECTOR
+service/kube-state-metrics                                        ClusterIP   10.43.231.114   <none>        8080/TCP            177m   app.kubernetes.io/instance=opentelemetry-kube-stack,app.kubernetes.io/name=kube-state-metrics
+service/opentelemetry-kube-stack-cluster-collector                ClusterIP   10.43.10.82     <none>        4317/TCP,4318/TCP   177m   app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-cluster,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+service/opentelemetry-kube-stack-cluster-collector-extension      ClusterIP   10.43.55.55     <none>        13133/TCP           177m   app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-cluster,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+service/opentelemetry-kube-stack-cluster-collector-headless       ClusterIP   None            <none>        4317/TCP,4318/TCP   177m   app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-cluster,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+service/opentelemetry-kube-stack-cluster-collector-monitoring     ClusterIP   10.43.223.5     <none>        8888/TCP            177m   app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-cluster,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+service/opentelemetry-kube-stack-daemon-collector                 ClusterIP   10.43.215.156   <none>        4317/TCP,4318/TCP   177m   app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-daemon,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+service/opentelemetry-kube-stack-daemon-collector-extension       ClusterIP   10.43.188.98    <none>        13133/TCP           177m   app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-daemon,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+service/opentelemetry-kube-stack-daemon-collector-headless        ClusterIP   None            <none>        4317/TCP,4318/TCP   177m   app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-daemon,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+service/opentelemetry-kube-stack-daemon-collector-monitoring      ClusterIP   10.43.74.122    <none>        8888/TCP            177m   app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-daemon,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+service/opentelemetry-kube-stack-opentelemetry-operator           ClusterIP   10.43.152.243   <none>        8443/TCP            177m   app.kubernetes.io/component=controller-manager,app.kubernetes.io/name=opentelemetry-operator
+service/opentelemetry-kube-stack-opentelemetry-operator-webhook   ClusterIP   10.43.126.74    <none>        443/TCP             177m   app.kubernetes.io/component=controller-manager,app.kubernetes.io/name=opentelemetry-operator
+
+NAME                                                              READY   STATUS    RESTARTS   AGE    IP            NODE                   NOMINATED NODE   READINESS GATES
+kube-state-metrics-5fc6f898dc-w6dh6                               1/1     Running   0          177m   10.42.0.232   lima-rancher-desktop   <none>           <none>
+opentelemetry-kube-stack-cluster-collector-6455d58569-gn74p       1/1     Running   0          177m   10.42.0.234   lima-rancher-desktop   <none>           <none>
+opentelemetry-kube-stack-daemon-collector-pwskj                   1/1     Running   0          177m   10.42.0.235   lima-rancher-desktop   <none>           <none>
+opentelemetry-kube-stack-opentelemetry-operator-6f8955cb9-nmsjb   1/1     Running   0          177m   10.42.0.233   lima-rancher-desktop   <none>           <none>
+
+## Namespace datadog
+NAME                                    READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS         IMAGES                                        SELECTOR
+deployment.apps/datadog-cluster-agent   1/1     1            1           177m   cluster-agent      registry.datadoghq.com/cluster-agent:7.85.5   agent.datadoghq.com/component=cluster-agent,app.kubernetes.io/instance=datadog-cluster-agent
+deployment.apps/datadog-operator        1/1     1            1           177m   datadog-operator   registry.datadoghq.com/operator:1.32.0        app.kubernetes.io/instance=datadog-operator,app.kubernetes.io/name=datadog-operator
+
+NAME                           DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE    CONTAINERS                                        IMAGES                                                                                                                                                            SELECTOR
+daemonset.apps/datadog-agent   1         1         1       1            1           <none>          177m   agent,trace-agent,agent-data-plane,system-probe   registry.datadoghq.com/agent:7.86.0-jmx,registry.datadoghq.com/agent:7.86.0-jmx,registry.datadoghq.com/agent:7.86.0-jmx,registry.datadoghq.com/agent:7.86.0-jmx   agent.datadoghq.com/component=agent,app.kubernetes.io/instance=datadog-agent
+
+NAME                                   TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)             AGE    SELECTOR
+service/datadog-admission-controller   ClusterIP   10.43.57.170   <none>        443/TCP             177m   agent.datadoghq.com/component=cluster-agent,agent.datadoghq.com/name=datadog
+service/datadog-agent                  ClusterIP   10.43.173.52   <none>        8126/TCP,8125/UDP   177m   agent.datadoghq.com/component=agent,app.kubernetes.io/part-of=datadog-datadog
+service/datadog-cluster-agent          ClusterIP   10.43.85.233   <none>        5005/TCP            177m   agent.datadoghq.com/component=cluster-agent,agent.datadoghq.com/name=datadog
+
+NAME                                   READY   STATUS    RESTARTS   AGE    IP            NODE                   NOMINATED NODE   READINESS GATES
+datadog-agent-xhkhj                    4/4     Running   0          177m   10.42.0.230   lima-rancher-desktop   <none>           <none>
+datadog-cluster-agent-7568d876-v6hr6   1/1     Running   0          158m   10.42.0.237   lima-rancher-desktop   <none>           <none>
+datadog-operator-5dc5bb5cfb-dxvgn      1/1     Running   0          177m   10.42.0.229   lima-rancher-desktop   <none>           <none>
+
+## Namespace cert-manager
+NAME                                      READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS                IMAGES                                             SELECTOR
+deployment.apps/cert-manager              1/1     1            1           177m   cert-manager-controller   quay.io/jetstack/cert-manager-controller:v1.21.3   app.kubernetes.io/component=controller,app.kubernetes.io/instance=cert-manager,app.kubernetes.io/name=cert-manager
+deployment.apps/cert-manager-cainjector   1/1     1            1           177m   cert-manager-cainjector   quay.io/jetstack/cert-manager-cainjector:v1.21.3   app.kubernetes.io/component=cainjector,app.kubernetes.io/instance=cert-manager,app.kubernetes.io/name=cainjector
+deployment.apps/cert-manager-webhook      1/1     1            1           177m   cert-manager-webhook      quay.io/jetstack/cert-manager-webhook:v1.21.3      app.kubernetes.io/component=webhook,app.kubernetes.io/instance=cert-manager,app.kubernetes.io/name=webhook
+
+NAME                              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)            AGE    SELECTOR
+service/cert-manager              ClusterIP   10.43.47.254    <none>        9402/TCP           177m   app.kubernetes.io/component=controller,app.kubernetes.io/instance=cert-manager,app.kubernetes.io/name=cert-manager
+service/cert-manager-cainjector   ClusterIP   10.43.71.203    <none>        9402/TCP           177m   app.kubernetes.io/component=cainjector,app.kubernetes.io/instance=cert-manager,app.kubernetes.io/name=cainjector
+service/cert-manager-webhook      ClusterIP   10.43.156.182   <none>        443/TCP,9402/TCP   177m   app.kubernetes.io/component=webhook,app.kubernetes.io/instance=cert-manager,app.kubernetes.io/name=webhook
+
+NAME                                       READY   STATUS    RESTARTS      AGE    IP            NODE                   NOMINATED NODE   READINESS GATES
+cert-manager-55bb6b47cf-2tmms              1/1     Running   7 (40m ago)   177m   10.42.0.227   lima-rancher-desktop   <none>           <none>
+cert-manager-cainjector-7c84589448-nhtzc   1/1     Running   0             177m   10.42.0.225   lima-rancher-desktop   <none>           <none>
+cert-manager-webhook-7949787cd9-hwvj5      1/1     Running   0             177m   10.42.0.226   lima-rancher-desktop   <none>           <none>
+

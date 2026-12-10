@@ -1,0 +1,71 @@
+# The DatadogAgent of the DDOT installation of the OpenTelemetry Kube Stack installer (DD_INSTALL_FLOW=ddot,
+# installer at opentelemetry-examples 03c7e2f39086ff43924a8d2658383416cfbfaedf), as deployed on the rancher-desktop
+# cluster, with the changes of the DDOT adaptation. Running the installer again reverts these changes: apply this
+# file after it. See README.md.
+#
+#   kubectl apply -f src/app/ddot/datadog-agent.yaml
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  name: datadog
+  namespace: datadog
+  labels:
+    install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+spec:
+  features:
+    apm:
+      instrumentation:
+        enabled: false
+    clusterChecks:
+      enabled: false
+    dynamicInstrumentation:
+      enabled: true
+    eventCollection:
+      # Changed from the installer's false: the OpenTelemetry Collectors don't collect the Kubernetes events (their
+      # kubernetesEvents preset is off), so the Datadog Agent keeps collecting them (ADAPT-EXISTING-CONFIG.md, A-01).
+      collectKubernetesEvents: true
+    kubeStateMetricsCore:
+      enabled: false
+    liveProcessCollection:
+      enabled: false
+    logCollection:
+      enabled: false
+    orchestratorExplorer:
+      enabled: false
+    processDiscovery:
+      enabled: false
+  global:
+    clusterName: rancher-desktop
+    commonLabels:
+      install.datadoghq.com/install-flow: ddot
+      install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+      install.datadoghq.com/installer-version: v0.1.0
+    credentials:
+      apiSecret:
+        keyName: api-key
+        secretName: datadog-secret
+    site: datadoghq.eu
+    tags:
+      - env:production
+  override:
+    clusterAgent:
+      env:
+        - name: DD_LOG_FORMAT_JSON
+          value: "true"
+    nodeAgent:
+      containers:
+        agent:
+          env:
+            - name: DD_ORCHESTRATOR_EXPLORER_KUBELET_CONFIG_CHECK_ENABLED
+              value: "false"
+            - name: DD_DISCOVERY_ENABLED
+              value: "false"
+            - name: DD_APM_DEBUGGER_LOGS_ENABLED_OVERRIDE
+              value: "true"
+            - name: DD_IGNORE_AUTOCONF
+              value: kubernetes_state
+      env:
+        - name: DD_LOG_FORMAT_JSON
+          value: "true"
+      image:
+        tag: 7.86.0-jmx

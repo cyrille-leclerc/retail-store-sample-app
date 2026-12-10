@@ -1,0 +1,35 @@
+{{/*
+  DDOT (Datadog OpenTelemetry): with DDOT_ENABLED set, the OpenTelemetry Operator of the OpenTelemetry Kube Stack
+  DDOT installation instruments this service, and the daemon DDOT Collector collects its telemetry. DDOT_INSTRUMENTATION
+  overrides the Instrumentation, <namespace>/<name>. See src/app/ddot/README.md.
+*/}}
+{{ if env "DDOT_ENABLED" }}
+opentelemetry:
+  enabled: true
+  instrumentation: {{ env "DDOT_INSTRUMENTATION" | default "opentelemetry-operator-system/opentelemetry-kube-stack" }}
+  injectLanguage: java
+# Stop the Datadog Cluster Agent's Admission Controller from also instrumenting the pods (O-05)
+podLabels:
+  admission.datadoghq.com/enabled: "false"
+podAnnotations:
+  resource.opentelemetry.io/service.name: carts
+  resource.opentelemetry.io/service.namespace: retail-store-sample
+  resource.opentelemetry.io/datadog.log.source: java
+# The DDOT SDK Java agent needs memory outside the Java heap, which -XX:MaxRAMPercentage=75.0 sizes from the limit:
+# with the chart's 512Mi, the ui container was OOMKilled under load
+resources:
+  limits:
+    memory: 768Mi
+  requests:
+    memory: 768Mi
+env:
+  # JSON log lines, with the trace and span IDs that the DDOT SDK Java agent puts in the MDC (S-10)
+  - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+    value: logstash
+dynamodb:
+  # The service identity and the log source of the middleware, instead of the application's (C-03)
+  podAnnotations:
+    resource.opentelemetry.io/service.name: carts-dynamodb
+    resource.opentelemetry.io/service.namespace: retail-store-sample
+    resource.opentelemetry.io/datadog.log.source: java
+{{ end }}

@@ -1,0 +1,427 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    agent.datadoghq.com/agentspechash: ef6b5bd06b3e532521701462a5971d62
+    deployment.kubernetes.io/revision: "2"
+  creationTimestamp: "2026-12-10T10:50:34Z"
+  labels:
+    agent.datadoghq.com/component: cluster-agent
+    agent.datadoghq.com/name: datadog
+    app.kubernetes.io/component: cluster-agent
+    app.kubernetes.io/instance: datadog-cluster-agent
+    app.kubernetes.io/managed-by: datadog-operator
+    app.kubernetes.io/name: datadog-agent-deployment
+    app.kubernetes.io/part-of: datadog-datadog
+    app.kubernetes.io/version: ""
+    install.datadoghq.com/install-flow: ddot
+    install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+    install.datadoghq.com/installer-version: v0.1.0
+  name: datadog-cluster-agent
+  namespace: datadog
+  ownerReferences:
+    - apiVersion: datadoghq.com/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DatadogAgentInternal
+      name: datadog
+      uid: f0efe13e-c90c-4b37-838e-575f2d5eda47
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      agent.datadoghq.com/component: cluster-agent
+      app.kubernetes.io/instance: datadog-cluster-agent
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        agent.datadoghq.com/configmapshash: df83d501db59463b
+      labels:
+        agent.datadoghq.com/component: cluster-agent
+        agent.datadoghq.com/name: datadog
+        app.kubernetes.io/component: cluster-agent
+        app.kubernetes.io/instance: datadog-cluster-agent
+        app.kubernetes.io/managed-by: datadog-operator
+        app.kubernetes.io/name: datadog-agent-deployment
+        app.kubernetes.io/part-of: datadog-datadog
+        app.kubernetes.io/version: ""
+        install.datadoghq.com/install-flow: ddot
+        install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+        install.datadoghq.com/installer-version: v0.1.0
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - podAffinityTerm:
+                labelSelector:
+                  matchLabels:
+                    agent.datadoghq.com/component: cluster-agent
+                topologyKey: kubernetes.io/hostname
+              weight: 50
+      containers:
+        - env:
+            - name: DD_POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME
+              value: datadog-cluster-agent
+            - name: DD_KUBE_RESOURCES_NAMESPACE
+              value: datadog
+            - name: DD_KUBERNETES_USE_ENDPOINT_SLICES
+              value: "true"
+            - name: DD_LEADER_ELECTION
+              value: "true"
+            - name: DD_HEALTH_PORT
+              value: "5555"
+            - name: DD_INSTRUMENTATION_INSTALL_ID
+              valueFrom:
+                configMapKeyRef:
+                  key: install_id
+                  name: datadog-apm-telemetry-kpi
+            - name: DD_INSTRUMENTATION_INSTALL_TIME
+              valueFrom:
+                configMapKeyRef:
+                  key: install_time
+                  name: datadog-apm-telemetry-kpi
+            - name: DD_INSTRUMENTATION_INSTALL_TYPE
+              valueFrom:
+                configMapKeyRef:
+                  key: install_type
+                  name: datadog-apm-telemetry-kpi
+            - name: DD_AUTH_TOKEN_FILE_PATH
+              value: /etc/datadog-agent/auth/token
+            - name: DD_CLUSTER_AGENT_SERVICE_ACCOUNT_NAME
+              value: datadog-cluster-agent
+            - name: AGENT_DAEMONSET
+              value: datadog-agent
+            - name: CLUSTER_AGENT_DEPLOYMENT
+              value: datadog-cluster-agent
+            - name: DATADOGAGENT_CR_NAME
+              value: datadog
+            - name: DD_CLUSTER_NAME
+              value: rancher-desktop
+            - name: DD_SITE
+              value: datadoghq.eu
+            - name: DD_LOG_LEVEL
+              value: info
+            - name: DD_TAGS
+              value: '["env:production"]'
+            - name: DD_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: datadog-secret
+            - name: DD_CLUSTER_AGENT_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  key: token
+                  name: datadog-token
+            - name: DD_ORCHESTRATOR_EXPLORER_ENABLED
+              value: "false"
+            - name: DD_ADMISSION_CONTROLLER_ENABLED
+              value: "true"
+            - name: DD_ADMISSION_CONTROLLER_VALIDATION_ENABLED
+              value: "true"
+            - name: DD_ADMISSION_CONTROLLER_MUTATION_ENABLED
+              value: "true"
+            - name: DD_ADMISSION_CONTROLLER_MUTATE_UNLABELLED
+              value: "false"
+            - name: DD_ADMISSION_CONTROLLER_CONTAINER_REGISTRY
+              value: registry.datadoghq.com
+            - name: DD_ADMISSION_CONTROLLER_SERVICE_NAME
+              value: datadog-admission-controller
+            - name: DD_ADMISSION_CONTROLLER_PROBE_ENABLED
+              value: "true"
+            - name: DD_ADMISSION_CONTROLLER_PROBE_INTERVAL
+              value: "60"
+            - name: DD_ADMISSION_CONTROLLER_PROBE_GRACE_PERIOD
+              value: "60"
+            - name: DD_ADMISSION_CONTROLLER_INJECT_CONFIG_MODE
+              value: socket
+            - name: DD_ADMISSION_CONTROLLER_INJECT_CONFIG_LOCAL_SERVICE_NAME
+              value: datadog-agent
+            - name: DD_ADMISSION_CONTROLLER_WEBHOOK_NAME
+              value: datadog-webhook
+            - name: DD_TRACE_AGENT_HOST_SOCKET_PATH
+              value: /var/run/datadog
+            - name: DD_APM_RECEIVER_SOCKET
+              value: /var/run/datadog/apm.socket
+            - name: DD_APM_INSTRUMENTATION_ENABLED
+              value: "false"
+            - name: DD_APM_INSTRUMENTATION_ON_DEMAND
+              value: "true"
+            - name: DD_DOGSTATSD_HOST_SOCKET_PATH
+              value: /var/run/datadog
+            - name: DD_DOGSTATSD_SOCKET
+              value: /var/run/datadog/dsd.socket
+            - name: DD_COLLECT_KUBERNETES_EVENTS
+              value: "true"
+            - name: DD_LEADER_LEASE_NAME
+              value: datadog-leader-election
+            - name: DD_CLUSTER_AGENT_TOKEN_NAME
+              value: datadog-token
+            - name: DD_INSTRUMENTATION_CRD_CONTROLLER_ENABLED
+              value: "true"
+            - name: DD_REMOTE_CONFIGURATION_ENABLED
+              value: "true"
+            - name: DD_LOG_FORMAT_JSON
+              value: "true"
+          image: registry.datadoghq.com/cluster-agent:7.85.5
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 6
+            httpGet:
+              path: /live
+              port: 5555
+              scheme: HTTP
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            successThreshold: 1
+            timeoutSeconds: 5
+          name: cluster-agent
+          ports:
+            - containerPort: 5005
+              name: agentport
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 6
+            httpGet:
+              path: /ready
+              port: 5555
+              scheme: HTTP
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            successThreshold: 1
+            timeoutSeconds: 5
+          resources: {}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          startupProbe:
+            failureThreshold: 6
+            httpGet:
+              path: /startup
+              port: 5555
+              scheme: HTTP
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            successThreshold: 1
+            timeoutSeconds: 5
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /etc/datadog-agent/install_info
+              name: installinfo
+              readOnly: true
+              subPath: install_info
+            - mountPath: /conf.d
+              name: confd
+              readOnly: true
+            - mountPath: /var/log/datadog
+              name: logdatadog
+            - mountPath: /etc/datadog-agent/certificates
+              name: certificates
+            - mountPath: /etc/datadog-agent/auth
+              name: datadog-agent-auth
+            - mountPath: /tmp
+              name: tmpdir
+            - mountPath: /opt/datadog-agent/run/
+              name: datadogrun
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: datadog-cluster-agent
+      serviceAccountName: datadog-cluster-agent
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - configMap:
+            defaultMode: 420
+            name: datadog-install-info
+          name: installinfo
+        - emptyDir: {}
+          name: confd
+        - emptyDir: {}
+          name: logdatadog
+        - emptyDir: {}
+          name: certificates
+        - emptyDir: {}
+          name: datadog-agent-auth
+        - emptyDir: {}
+          name: tmpdir
+        - emptyDir: {}
+          name: datadogrun
+status:
+  availableReplicas: 1
+  conditions:
+    - lastTransitionTime: "2026-12-10T10:51:05Z"
+      lastUpdateTime: "2026-12-10T10:51:05Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-10T10:50:34Z"
+      lastUpdateTime: "2026-12-10T11:09:49Z"
+      message: ReplicaSet "datadog-cluster-agent-7568d876" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+  observedGeneration: 2
+  readyReplicas: 1
+  replicas: 1
+  terminatingReplicas: 0
+  updatedReplicas: 1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "1"
+    meta.helm.sh/release-name: datadog-operator
+    meta.helm.sh/release-namespace: datadog
+  creationTimestamp: "2026-12-10T10:50:30Z"
+  labels:
+    app.kubernetes.io/instance: datadog-operator
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: datadog-operator
+    app.kubernetes.io/version: 1.32.0
+    helm.sh/chart: datadog-operator-2.33.0
+  name: datadog-operator
+  namespace: datadog
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: datadog-operator
+      app.kubernetes.io/name: datadog-operator
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        ad.datadoghq.com/datadog-operator.check_names: '["openmetrics"]'
+        ad.datadoghq.com/datadog-operator.init_configs: "[{}]"
+        ad.datadoghq.com/datadog-operator.instances: "[{\n  \"prometheus_url\": \"http://%%host%%:8383/metrics\",\n  \"namespace\": \"datadog.operator\",\n  \"metrics\": [\"*\"]\n}]\n"
+        checksum/api_key: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+      labels:
+        app.kubernetes.io/instance: datadog-operator
+        app.kubernetes.io/name: datadog-operator
+    spec:
+      containers:
+        - args:
+            - -logEncoder=json
+            - -metrics-addr=:8383
+            - -loglevel=info
+            - -operatorMetricsEnabled=true
+            - -introspectionEnabled=false
+            - -datadogAgentProfileEnabled=false
+            - -datadogMonitorEnabled=false
+            - -datadogAgentEnabled=true
+            - -datadogSLOEnabled=false
+            - -datadogDashboardEnabled=false
+            - -datadogGenericResourceEnabled=false
+            - -remoteConfigEnabled=false
+            - -datadogCSIDriverEnabled=true
+            - -untaintControllerEnabled=false
+          env:
+            - name: WATCH_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.namespace
+            - name: DD_HOSTNAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: spec.nodeName
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.name
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  apiVersion: v1
+                  fieldPath: metadata.namespace
+            - name: DD_TOOL_VERSION
+              value: helm
+            - name: DD_CLUSTER_NAME
+              value: rancher-desktop
+            - name: DD_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  key: api-key
+                  name: datadog-secret
+            - name: DD_SITE
+              value: datadoghq.eu
+            - name: DD_DEFAULT_DATA_PLANE_LINUX_ENABLED
+              value: "true"
+          image: registry.datadoghq.com/operator:1.32.0
+          imagePullPolicy: IfNotPresent
+          livenessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /healthz/
+              port: 8081
+              scheme: HTTP
+            initialDelaySeconds: 15
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          name: datadog-operator
+          ports:
+            - containerPort: 8383
+              name: metrics
+              protocol: TCP
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      nodeSelector:
+        kubernetes.io/os: linux
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      serviceAccount: datadog-operator
+      serviceAccountName: datadog-operator
+      terminationGracePeriodSeconds: 30
+      tolerations:
+        - effect: NoSchedule
+          key: agent.datadoghq.com/not-ready
+          operator: Equal
+          value: presence
+status:
+  availableReplicas: 1
+  conditions:
+    - lastTransitionTime: "2026-12-10T10:50:30Z"
+      lastUpdateTime: "2026-12-10T10:50:30Z"
+      message: Deployment has minimum availability.
+      reason: MinimumReplicasAvailable
+      status: "True"
+      type: Available
+    - lastTransitionTime: "2026-12-10T10:50:30Z"
+      lastUpdateTime: "2026-12-10T10:50:30Z"
+      message: ReplicaSet "datadog-operator-5dc5bb5cfb" has successfully progressed.
+      reason: NewReplicaSetAvailable
+      status: "True"
+      type: Progressing
+  observedGeneration: 1
+  readyReplicas: 1
+  replicas: 1
+  terminatingReplicas: 0
+  updatedReplicas: 1

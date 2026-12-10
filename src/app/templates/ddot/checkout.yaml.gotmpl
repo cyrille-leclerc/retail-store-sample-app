@@ -1,0 +1,31 @@
+{{/*
+  DDOT (Datadog OpenTelemetry): with DDOT_ENABLED set, the OpenTelemetry Operator of the OpenTelemetry Kube Stack
+  DDOT installation instruments this service, and the daemon DDOT Collector collects its telemetry. DDOT_INSTRUMENTATION
+  overrides the Instrumentation, <namespace>/<name>. See src/app/ddot/README.md.
+*/}}
+{{ if env "DDOT_ENABLED" }}
+opentelemetry:
+  enabled: true
+  instrumentation: {{ env "DDOT_INSTRUMENTATION" | default "opentelemetry-operator-system/opentelemetry-kube-stack" }}
+  injectLanguage: nodejs
+# Stop the Datadog Cluster Agent's Admission Controller from also instrumenting the pods (O-05)
+podLabels:
+  admission.datadoghq.com/enabled: "false"
+podAnnotations:
+  resource.opentelemetry.io/service.name: checkout
+  resource.opentelemetry.io/service.namespace: retail-store-sample
+  resource.opentelemetry.io/datadog.log.source: nodejs
+env:
+  # JSON log lines, with the trace and span IDs of the request (S-10)
+  - name: RETAIL_CHECKOUT_LOG_FORMAT
+    value: json
+  # Runtime metrics over OTLP (S-07)
+  - name: DD_RUNTIME_METRICS_ENABLED
+    value: "true"
+redis:
+  # The service identity and the log source of the middleware, instead of the application's (C-03)
+  podAnnotations:
+    resource.opentelemetry.io/service.name: checkout-redis
+    resource.opentelemetry.io/service.namespace: retail-store-sample
+    resource.opentelemetry.io/datadog.log.source: redis
+{{ end }}

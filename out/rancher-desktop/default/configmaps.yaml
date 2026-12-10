@@ -1,0 +1,111 @@
+apiVersion: v1
+data:
+  AWS_ACCESS_KEY_ID: key
+  AWS_SECRET_ACCESS_KEY: secret
+  RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE: "true"
+  RETAIL_CART_PERSISTENCE_DYNAMODB_ENDPOINT: http://carts-dynamodb:8000
+  RETAIL_CART_PERSISTENCE_DYNAMODB_TABLE_NAME: Items
+  RETAIL_CART_PERSISTENCE_PROVIDER: dynamodb
+kind: ConfigMap
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  name: carts
+  namespace: default
+---
+apiVersion: v1
+data:
+  RETAIL_CATALOG_PERSISTENCE_DB_NAME: catalog
+  RETAIL_CATALOG_PERSISTENCE_ENDPOINT: catalog-mysql:3306
+  RETAIL_CATALOG_PERSISTENCE_PROVIDER: mysql
+  RETAIL_CATALOG_SEARCH_ENABLED: "false"
+kind: ConfigMap
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  name: catalog
+  namespace: default
+---
+apiVersion: v1
+data:
+  RETAIL_CHECKOUT_ENDPOINTS_ORDERS: http://orders:80
+  RETAIL_CHECKOUT_PERSISTENCE_PROVIDER: redis
+  RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL: redis://checkout-redis:6379
+kind: ConfigMap
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  name: checkout
+  namespace: default
+---
+apiVersion: v1
+data:
+  helpers.js:
+    "let productIds = [\n  \"cc789f85-1476-452a-8100-9e74502198e0\",\n  \"87e89b11-d319-446d-b9be-50adcca5224a\",\n  \"4f18544b-70a5-4352-8e19-0d070f46745d\",\n  \"79bce3f3-935f-4912-8c62-0d2f3e059405\"\
+    ,\n  \"d27cf49f-b689-4a75-a249-d373e0330bb5\",\n  \"1ca35e86-4b4c-4124-b6b5-076ba4134d0d\",\n  \"631a3db5-ac07-492c-a994-8cd56923c112\",\n  \"8757729a-c518-4356-8694-9e795a9b3237\",\n  \"d4edfedb-dbe9-4dd9-aae8-009489394955\"\
+    ,\n];\n\nfunction getAllProducts(context, ee, next) {\n  context.vars.allProducts = productIds;\n\n  next();\n}\n\nfunction setRandomProductId(req, context, ee, next) {\n  const index = Math.floor(Math.random()\
+    \ * productIds.length);\n\n  req.form.productId = productIds[index];\n\n  next();\n}\n\nmodule.exports = {\n  setRandomProductId,\n  getAllProducts,\n};\n"
+  scenario.yml:
+    "config:\n  target: \"http://localhost:8888\"\n  phases:\n    - duration: 60\n      arrivalRate: 1\n  processor: \"./helpers.js\"\n\nscenarios:\n  - name: \"Test\"\n    beforeScenario: getAllProducts\n\
+    \    flow:\n      - get:\n          url: \"/home\"\n      - get:\n          url: \"/catalog\"\n      - loop:\n          - get:\n              url: \"/catalog/{{ $loopElement }}\"\n        over: allProducts\n\
+    \      - post:\n          url: \"/cart\"\n          beforeRequest: setRandomProductId\n          form:\n            productId: \"dummy\"\n      - get:\n          url: \"/cart\"\n      - get:\n     \
+    \     url: \"/checkout\"\n      - post:\n          url: \"/checkout\"\n          form:\n            firstName: John\n            lastName: Doe\n            email: john_doe@example.com\n            streetAddress:\
+    \ 100 Main Street\n            city: Anytown\n            state: CA\n            zipCode: 11111\n      - post:\n          url: \"/checkout/delivery\"\n          form:\n            token: priority-mail\n\
+    \      - post:\n          url: \"/checkout/payment\"\n          form:\n            cardHolder: John Doe\n            cardNumber: \"1234567890123456\"\n            expiryDate: 01/35\n            cvc:\
+    \ 123\n"
+kind: ConfigMap
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:52:38Z"
+  name: loadgen-scripts
+  namespace: default
+---
+apiVersion: v1
+data:
+  helpers.js:
+    "let productIds = [\n  \"cc789f85-1476-452a-8100-9e74502198e0\",\n  \"87e89b11-d319-446d-b9be-50adcca5224a\",\n  \"4f18544b-70a5-4352-8e19-0d070f46745d\",\n  \"79bce3f3-935f-4912-8c62-0d2f3e059405\"\
+    ,\n  \"d27cf49f-b689-4a75-a249-d373e0330bb5\",\n  \"1ca35e86-4b4c-4124-b6b5-076ba4134d0d\",\n  \"631a3db5-ac07-492c-a994-8cd56923c112\",\n  \"8757729a-c518-4356-8694-9e795a9b3237\",\n  \"d4edfedb-dbe9-4dd9-aae8-009489394955\"\
+    ,\n];\n\nfunction getAllProducts(context, ee, next) {\n  context.vars.allProducts = productIds;\n\n  next();\n}\n\nfunction setRandomProductId(req, context, ee, next) {\n  const index = Math.floor(Math.random()\
+    \ * productIds.length);\n\n  req.form.productId = productIds[index];\n\n  next();\n}\n\nmodule.exports = {\n  setRandomProductId,\n  getAllProducts,\n};\n"
+  scenario.yml:
+    "config:\n  target: \"http://localhost:8888\"\n  phases:\n    - duration: 180\n      arrivalRate: 1\n  processor: \"./helpers.js\"\n\nscenarios:\n  - name: \"Test\"\n    beforeScenario:\
+    \ getAllProducts\n    flow:\n      - get:\n          url: \"/home\"\n      - get:\n          url: \"/catalog\"\n      - loop:\n          - get:\n              url: \"/catalog/{{ $loopElement }}\"\n\
+    \        over: allProducts\n      - post:\n          url: \"/cart\"\n          beforeRequest: setRandomProductId\n          form:\n            productId: \"dummy\"\n      - get:\n          url: \"/cart\"\
+    \n      - get:\n          url: \"/checkout\"\n      - post:\n          url: \"/checkout\"\n          form:\n            firstName: John\n            lastName: Doe\n            email: john_doe@example.com\n\
+    \            streetAddress: 100 Main Street\n            city: Anytown\n            state: CA\n            zipCode: 11111\n      - post:\n          url: \"/checkout/delivery\"\n          form:\n   \
+    \         token: priority-mail\n      - post:\n          url: \"/checkout/payment\"\n          form:\n            cardHolder: John Doe\n            cardNumber: \"1234567890123456\"\n            expiryDate:\
+    \ 01/35\n            cvc: 123\n"
+kind: ConfigMap
+metadata:
+  creationTimestamp: "2026-12-10T11:10:49Z"
+  name: loadgen-scripts-2
+  namespace: default
+---
+apiVersion: v1
+data:
+  RETAIL_ORDERS_MESSAGING_PROVIDER: rabbitmq
+  RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES: orders-rabbitmq:5672
+  RETAIL_ORDERS_PERSISTENCE_ENDPOINT: orders-postgresql:5432
+  RETAIL_ORDERS_PERSISTENCE_NAME: orders
+  RETAIL_ORDERS_PERSISTENCE_PROVIDER: postgres
+kind: ConfigMap
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  name: orders
+  namespace: default
+---
+apiVersion: v1
+data:
+  RETAIL_UI_ENDPOINTS_CARTS: http://carts
+  RETAIL_UI_ENDPOINTS_CATALOG: http://catalog
+  RETAIL_UI_ENDPOINTS_CHECKOUT: http://checkout
+  RETAIL_UI_ENDPOINTS_ORDERS: http://orders
+  RETAIL_UI_SEARCH_ENABLED: "false"
+  RETAIL_UI_THEME: default
+kind: ConfigMap
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:48:43Z"
+  name: ui
+  namespace: default
