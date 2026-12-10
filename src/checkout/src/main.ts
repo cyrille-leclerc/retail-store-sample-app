@@ -16,18 +16,25 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import otelSDK from './tracing';
+import { startTracing } from './tracing';
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import { CheckoutModule } from './checkout/checkout.module';
+import { TraceJsonLogger } from './trace-json-logger';
 
 async function bootstrap() {
   // Start SDK before nestjs factory create
-  await otelSDK.start();
+  await startTracing();
 
-  const app = await NestFactory.create(AppModule);
+  // RETAIL_CHECKOUT_LOG_FORMAT=json: JSON log lines with the trace and span IDs, which link the logs to the traces
+  const app = await NestFactory.create(
+    AppModule,
+    process.env.RETAIL_CHECKOUT_LOG_FORMAT === 'json'
+      ? { logger: new TraceJsonLogger({ json: true }) }
+      : {},
+  );
   app.useGlobalPipes(new ValidationPipe());
 
   const config = new DocumentBuilder()

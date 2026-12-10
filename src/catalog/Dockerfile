@@ -30,7 +30,17 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o main main.go
+# ORCHESTRION=true compiles the DDOT SDK for Go (dd-trace-go) into the binary with Orchestrion, at the version pinned
+# in go.mod, with the integrations of orchestrion.tool.go. The OpenTelemetry Operator's inject-sdk annotation then
+# configures it. Otherwise, the binary starts the upstream OpenTelemetry SDK when OTEL_SERVICE_NAME is set.
+ARG ORCHESTRION=false
+
+RUN if [ "$ORCHESTRION" = "true" ]; then \
+      go install github.com/DataDog/orchestrion && \
+      "$(go env GOPATH)/bin/orchestrion" go build -o main . ; \
+    else \
+      go build -o main . ; \
+    fi
 
 # Final stage
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023

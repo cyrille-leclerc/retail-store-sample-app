@@ -3,3 +3,29 @@ image:
   repository: retail-store-sample-checkout
   tag: dev
 {{end}}
+
+{{ if env "DDOT_INSTRUMENTATION" }}
+# DDOT (Datadog OpenTelemetry): set DDOT_INSTRUMENTATION to the Instrumentation of the OpenTelemetry Kube Stack Helm
+# chart, such as opentelemetry-operator-system/opentelemetry-kube-stack, to instrument the service with a DDOT SDK
+opentelemetry:
+  enabled: true
+  instrumentation: {{ env "DDOT_INSTRUMENTATION" }}
+  injection: nodejs
+podLabels:
+  # Stops the Datadog Admission Controller from also instrumenting the pod. A label, with a quoted string value
+  admission.datadoghq.com/enabled: "false"
+podAnnotations:
+  resource.opentelemetry.io/service.name: checkout
+  resource.opentelemetry.io/datadog.log.source: nodejs
+extraEnv:
+  # JSON log lines, with the trace and span IDs of the active span
+  - name: RETAIL_CHECKOUT_LOG_FORMAT
+    value: json
+  - name: DD_RUNTIME_METRICS_ENABLED
+    value: "true"
+redis:
+  podAnnotations:
+    # Middleware identity: its logs don't show under the checkout service
+    resource.opentelemetry.io/service.name: checkout-redis
+    resource.opentelemetry.io/datadog.log.source: redis
+{{ end }}

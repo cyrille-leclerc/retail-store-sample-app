@@ -18,7 +18,8 @@ package config
 
 // Configuration exported
 type AppConfiguration struct {
-	Port       int `env:"PORT,default=8080"`
+	Port       int    `env:"PORT,default=8080"`
+	LogFormat  string `env:"RETAIL_CATALOG_LOG_FORMAT,default=text"` // json: JSON access log lines with the trace and span IDs
 	Database   DatabaseConfiguration
 	OpenSearch OpenSearchConfiguration
 }

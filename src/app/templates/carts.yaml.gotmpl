@@ -3,3 +3,26 @@ image:
   repository: retail-store-sample-cart
   tag: dev
 {{end}}
+
+{{ if env "DDOT_INSTRUMENTATION" }}
+# DDOT (Datadog OpenTelemetry): set DDOT_INSTRUMENTATION to the Instrumentation of the OpenTelemetry Kube Stack Helm
+# chart, such as opentelemetry-operator-system/opentelemetry-kube-stack, to instrument the service with a DDOT SDK
+opentelemetry:
+  enabled: true
+  instrumentation: {{ env "DDOT_INSTRUMENTATION" }}
+  injection: java
+podLabels:
+  # Stops the Datadog Admission Controller from also instrumenting the pod. A label, with a quoted string value
+  admission.datadoghq.com/enabled: "false"
+podAnnotations:
+  resource.opentelemetry.io/service.name: carts
+  resource.opentelemetry.io/datadog.log.source: java
+extraEnv:
+  # JSON log lines, with the trace and span IDs that the DDOT SDK Java agent puts in the MDC
+  - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+    value: logstash
+dynamodb:
+  podAnnotations:
+    # Middleware identity: its logs don't show under the carts service
+    resource.opentelemetry.io/service.name: carts-dynamodb
+{{ end }}

@@ -27,6 +27,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/DataDog/orchestrion/runtime/built"
 	"github.com/aws-containers/retail-store-sample-app/catalog/api"
 	"github.com/aws-containers/retail-store-sample-app/catalog/config"
 	"github.com/aws-containers/retail-store-sample-app/catalog/controller"
@@ -63,7 +64,9 @@ func main() {
 
 	_, otelPresent := os.LookupEnv("OTEL_SERVICE_NAME")
 
-	if otelPresent {
+	// A binary built with Orchestrion contains the DDOT SDK for Go (dd-trace-go), which Orchestrion starts, and which
+	// instruments Gin and database/sql: don't start the upstream OpenTelemetry SDK next to it.
+	if otelPresent && !built.WithOrchestrion {
 		_, err := initTracer(ctx)
 		if err != nil {
 			log.Fatal(err)
@@ -106,9 +109,13 @@ func main() {
 	}
 
 	r := gin.New()
-	r.Use(gin.LoggerWithConfig(gin.LoggerConfig{
+	loggerConfig := gin.LoggerConfig{
 		SkipPaths: []string{"/health"},
-	}))
+	}
+	if config.LogFormat == "json" {
+		loggerConfig.Formatter = jsonLogFormatter
+	}
+	r.Use(gin.LoggerWithConfig(loggerConfig))
 
 	p := ginprometheus.NewPrometheus("gin")
 	p.Use(r)
