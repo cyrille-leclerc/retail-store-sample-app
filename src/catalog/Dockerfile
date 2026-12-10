@@ -30,7 +30,15 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o main main.go
+# ORCHESTRION=true compiles the DDOT SDK for Go into the binary with Orchestrion, for a deployment that the
+# OpenTelemetry Operator configures with the inject-sdk annotation, such as DDOT. Without it, the application starts
+# the upstream OpenTelemetry SDK when OTEL_SERVICE_NAME is set, as with Docker Compose.
+ARG ORCHESTRION=false
+RUN if [ "$ORCHESTRION" = "true" ]; then \
+      go run github.com/DataDog/orchestrion go build -o main . ; \
+    else \
+      go build -o main . ; \
+    fi
 
 # Final stage
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023

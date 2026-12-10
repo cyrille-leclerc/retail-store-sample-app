@@ -24,6 +24,12 @@ serviceAccount:
 
 podAnnotations: {}
 
+# Labels to add to the pods of the application
+podLabels: {}
+
+# Environment variables to add to the application container
+env: []
+
 podSecurityContext:
   fsGroup: 1000
 
@@ -137,6 +143,10 @@ istio:
 opentelemetry:
   enabled: false
   instrumentation: ""
+  # Language of the OpenTelemetry Operator injection annotation, instrumentation.opentelemetry.io/inject-<language>.
+  # sdk injects only the OpenTelemetry configuration, for an SDK bundled in the image. java, nodejs, python, or
+  # dotnet also inject the SDK of the Instrumentation, such as a DDOT SDK.
+  injectLanguage: sdk
 
 podDisruptionBudget:
   enabled: false
