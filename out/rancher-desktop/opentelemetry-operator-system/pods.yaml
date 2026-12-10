@@ -1,0 +1,1016 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2026-12-10T10:50:35Z"
+  generateName: kube-state-metrics-5fc6f898dc-
+  labels:
+    app.kubernetes.io/component: metrics
+    app.kubernetes.io/instance: opentelemetry-kube-stack
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: kube-state-metrics
+    app.kubernetes.io/part-of: kube-state-metrics
+    app.kubernetes.io/version: 2.17.0
+    helm.sh/chart: kube-state-metrics-6.3.0
+    pod-template-hash: 5fc6f898dc
+    release: opentelemetry-kube-stack
+  name: kube-state-metrics-5fc6f898dc-w6dh6
+  namespace: opentelemetry-operator-system
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: kube-state-metrics-5fc6f898dc
+      uid: ef946673-242a-417b-aa63-6c8826cbd837
+spec:
+  automountServiceAccountToken: true
+  containers:
+    - args:
+        - --port=8080
+        - --resources=certificatesigningrequests,configmaps,cronjobs,daemonsets,deployments,endpoints,horizontalpodautoscalers,ingresses,jobs,leases,limitranges,mutatingwebhookconfigurations,namespaces,networkpolicies,nodes,persistentvolumeclaims,persistentvolumes,poddisruptionbudgets,pods,replicasets,replicationcontrollers,resourcequotas,secrets,services,statefulsets,storageclasses,validatingwebhookconfigurations,volumeattachments
+      image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0
+      imagePullPolicy: IfNotPresent
+      livenessProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /livez
+          port: 8080
+          scheme: HTTP
+        initialDelaySeconds: 5
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 5
+      name: kube-state-metrics
+      ports:
+        - containerPort: 8080
+          name: http
+          protocol: TCP
+      readinessProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /readyz
+          port: 8081
+          scheme: HTTP
+        initialDelaySeconds: 5
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 5
+      resources: {}
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        readOnlyRootFilesystem: true
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-lsp9h
+          readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: lima-rancher-desktop
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext:
+    fsGroup: 65534
+    runAsGroup: 65534
+    runAsNonRoot: true
+    runAsUser: 65534
+    seccompProfile:
+      type: RuntimeDefault
+  serviceAccount: kube-state-metrics
+  serviceAccountName: kube-state-metrics
+  terminationGracePeriodSeconds: 30
+  tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  volumes:
+    - name: kube-api-access-lsp9h
+      projected:
+        defaultMode: 420
+        sources:
+          - serviceAccountToken:
+              expirationSeconds: 3607
+              path: token
+          - configMap:
+              items:
+                - key: ca.crt
+                  path: ca.crt
+              name: kube-root-ca.crt
+          - downwardAPI:
+              items:
+                - fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.namespace
+                  path: namespace
+status:
+  conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:35Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:35Z"
+      observedGeneration: 1
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:46Z"
+      observedGeneration: 1
+      status: "True"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:46Z"
+      observedGeneration: 1
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:35Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodScheduled
+  containerStatuses:
+    - containerID: docker://e635e903e5419888dbd8aebd3603a44b13909ae27ae83c165d131c64a1fc1b9c
+      image: registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0
+      imageID: docker-pullable://registry.k8s.io/kube-state-metrics/kube-state-metrics@sha256:2bbc915567334b13632bf62c0a97084aff72a36e13c4dabd5f2f11c898c5bacd
+      lastState: {}
+      name: kube-state-metrics
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-12-10T10:50:35Z"
+      volumeMounts:
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-lsp9h
+          readOnly: true
+          recursiveReadOnly: Disabled
+  hostIP: 192.168.5.15
+  hostIPs:
+    - ip: 192.168.5.15
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.42.0.232
+  podIPs:
+    - ip: 10.42.0.232
+  qosClass: BestEffort
+  resources: {}
+  startTime: "2026-12-10T10:50:35Z"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    meta.helm.sh/release-name: opentelemetry-kube-stack
+    meta.helm.sh/release-namespace: opentelemetry-operator-system
+    opentelemetry-operator-config/sha256: b3acc1cf8bd30bb14a8915a66cca839afc4472bf44838b7e0845aa7107a89e03
+    operator.opentelemetry.io/prometheus-annotations-added: "true"
+    prometheus.io/path: /metrics
+    prometheus.io/port: "8888"
+    prometheus.io/scrape: "true"
+  creationTimestamp: "2026-12-10T10:50:38Z"
+  generateName: opentelemetry-kube-stack-cluster-collector-6455d58569-
+  labels:
+    app.kubernetes.io/component: opentelemetry-collector
+    app.kubernetes.io/instance: opentelemetry-operator-system.opentelemetry-kube-stack-cluster
+    app.kubernetes.io/managed-by: opentelemetry-operator
+    app.kubernetes.io/name: opentelemetry-kube-stack-cluster-collector
+    app.kubernetes.io/part-of: opentelemetry
+    app.kubernetes.io/version: latest
+    helm.sh/chart: opentelemetry-kube-stack-0.29.0
+    install.datadoghq.com/install-flow: ddot
+    install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+    install.datadoghq.com/installer-version: v0.1.0
+    pod-template-hash: 6455d58569
+    release: opentelemetry-kube-stack
+  name: opentelemetry-kube-stack-cluster-collector-6455d58569-gn74p
+  namespace: opentelemetry-operator-system
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: opentelemetry-kube-stack-cluster-collector-6455d58569
+      uid: 06ee3a8d-f77f-4b6f-aaa6-c92575e1fbbd
+spec:
+  containers:
+    - args:
+        - --config=/conf/collector.yaml
+      env:
+        - name: K8S_NODE_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: spec.nodeName
+        - name: OTEL_K8S_NODE_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: spec.nodeName
+        - name: OTEL_K8S_NODE_IP
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.hostIP
+        - name: OTEL_K8S_NAMESPACE
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+        - name: OTEL_K8S_POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: OTEL_K8S_POD_IP
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.podIP
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: k8s.pod.name=$(OTEL_K8S_POD_NAME),k8s.namespace.name=$(OTEL_K8S_NAMESPACE),k8s.node.name=$(OTEL_K8S_NODE_NAME),host.name=$(OTEL_K8S_NODE_NAME),k8s.node.ip=$(OTEL_K8S_NODE_IP),k8s.pod.ip=$(OTEL_K8S_POD_IP),deployment.environment.name=production,k8s.cluster.name=rancher-desktop
+        - name: DD_OTELCOLLECTOR_CONVERTER_FEATURES
+          value: pprof,zpages
+        - name: DD_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: api-key
+              name: datadog-secret
+        - name: DD_SITE
+          valueFrom:
+            secretKeyRef:
+              key: dd-site
+              name: datadog-secret
+              optional: true
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: GOMEMLIMIT
+          valueFrom:
+            resourceFieldRef:
+              containerName: otc-container
+              divisor: "0"
+              resource: limits.memory
+        - name: GOMAXPROCS
+          valueFrom:
+            resourceFieldRef:
+              containerName: otc-container
+              divisor: "0"
+              resource: limits.cpu
+      image: datadog/ddot-collector:7.86.0
+      imagePullPolicy: IfNotPresent
+      livenessProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /
+          port: 13133
+          scheme: HTTP
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
+      name: otc-container
+      ports:
+        - containerPort: 13133
+          name: health-check
+          protocol: TCP
+        - containerPort: 8888
+          name: metrics
+          protocol: TCP
+        - containerPort: 4317
+          name: otlp-grpc
+          protocol: TCP
+        - containerPort: 4318
+          name: otlp-http
+          protocol: TCP
+      readinessProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /
+          port: 13133
+          scheme: HTTP
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
+      resources:
+        limits:
+          cpu: 500m
+          memory: 1Gi
+        requests:
+          cpu: 200m
+          memory: 500Mi
+      securityContext: {}
+      startupProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /
+          port: 13133
+          scheme: HTTP
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /conf
+          name: otc-internal
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-mng4t
+          readOnly: true
+  dnsConfig: {}
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: lima-rancher-desktop
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: opentelemetry-kube-stack-cluster-collector
+  serviceAccountName: opentelemetry-kube-stack-cluster-collector
+  shareProcessNamespace: false
+  terminationGracePeriodSeconds: 30
+  tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  volumes:
+    - configMap:
+        defaultMode: 420
+        items:
+          - key: collector.yaml
+            path: collector.yaml
+        name: opentelemetry-kube-stack-cluster-collector-b3acc1cf
+      name: otc-internal
+    - name: kube-api-access-mng4t
+      projected:
+        defaultMode: 420
+        sources:
+          - serviceAccountToken:
+              expirationSeconds: 3607
+              path: token
+          - configMap:
+              items:
+                - key: ca.crt
+                  path: ca.crt
+              name: kube-root-ca.crt
+          - downwardAPI:
+              items:
+                - fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.namespace
+                  path: namespace
+status:
+  allocatedResources:
+    cpu: 200m
+    memory: 500Mi
+  conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:38Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:38Z"
+      observedGeneration: 1
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:49Z"
+      observedGeneration: 1
+      status: "True"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:49Z"
+      observedGeneration: 1
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:38Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodScheduled
+  containerStatuses:
+    - allocatedResources:
+        cpu: 200m
+        memory: 500Mi
+      containerID: docker://6ec32a7b1ef09c927b2a5c3d3706665c5a2ee6e823d2ab875a4a35ae3c13739c
+      image: datadog/ddot-collector:7.86.0
+      imageID: docker-pullable://datadog/ddot-collector@sha256:30b33d2b616e27e774fed38c1432b4b212d119403e0def46dd779f1185eeae12
+      lastState: {}
+      name: otc-container
+      ready: true
+      resources:
+        limits:
+          cpu: 500m
+          memory: 1Gi
+        requests:
+          cpu: 200m
+          memory: 500Mi
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-12-10T10:50:38Z"
+      volumeMounts:
+        - mountPath: /conf
+          name: otc-internal
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-mng4t
+          readOnly: true
+          recursiveReadOnly: Disabled
+  hostIP: 192.168.5.15
+  hostIPs:
+    - ip: 192.168.5.15
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.42.0.234
+  podIPs:
+    - ip: 10.42.0.234
+  qosClass: Burstable
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 181m
+      memory: 500Mi
+  startTime: "2026-12-10T10:50:38Z"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    meta.helm.sh/release-name: opentelemetry-kube-stack
+    meta.helm.sh/release-namespace: opentelemetry-operator-system
+    opentelemetry-operator-config/sha256: 450da7ea7b0a88914ee2b47ec3cb8f4ddc602c4c0d5d08bde7671e4e2eed3bd9
+    operator.opentelemetry.io/prometheus-annotations-added: "true"
+    prometheus.io/path: /metrics
+    prometheus.io/port: "8888"
+    prometheus.io/scrape: "true"
+  creationTimestamp: "2026-12-10T10:50:38Z"
+  generateName: opentelemetry-kube-stack-daemon-collector-
+  labels:
+    app.kubernetes.io/component: opentelemetry-collector
+    app.kubernetes.io/instance: opentelemetry-operator-system.opentelemetry-kube-stack-daemon
+    app.kubernetes.io/managed-by: opentelemetry-operator
+    app.kubernetes.io/name: opentelemetry-kube-stack-daemon-collector
+    app.kubernetes.io/part-of: opentelemetry
+    app.kubernetes.io/version: latest
+    controller-revision-hash: 766b65b676
+    helm.sh/chart: opentelemetry-kube-stack-0.29.0
+    install.datadoghq.com/install-flow: ddot
+    install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+    install.datadoghq.com/installer-version: v0.1.0
+    pod-template-generation: "1"
+    release: opentelemetry-kube-stack
+  name: opentelemetry-kube-stack-daemon-collector-pwskj
+  namespace: opentelemetry-operator-system
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: opentelemetry-kube-stack-daemon-collector
+      uid: 7797ed96-b7a3-4f69-aab5-0a4bfd0cbff2
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchFields:
+              - key: metadata.name
+                operator: In
+                values:
+                  - lima-rancher-desktop
+  containers:
+    - args:
+        - --config=/conf/collector.yaml
+      env:
+        - name: K8S_NODE_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: spec.nodeName
+        - name: OTEL_K8S_NODE_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: spec.nodeName
+        - name: OTEL_K8S_NODE_IP
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.hostIP
+        - name: OTEL_K8S_NAMESPACE
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+        - name: OTEL_K8S_POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: OTEL_K8S_POD_IP
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.podIP
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: k8s.pod.name=$(OTEL_K8S_POD_NAME),k8s.namespace.name=$(OTEL_K8S_NAMESPACE),k8s.node.name=$(OTEL_K8S_NODE_NAME),host.name=$(OTEL_K8S_NODE_NAME),k8s.node.ip=$(OTEL_K8S_NODE_IP),k8s.pod.ip=$(OTEL_K8S_POD_IP),deployment.environment.name=production,k8s.cluster.name=rancher-desktop
+        - name: DD_OTELCOLLECTOR_CONVERTER_FEATURES
+          value: infraattributes,pprof,zpages
+        - name: DD_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: api-key
+              name: datadog-secret
+        - name: DD_SITE
+          valueFrom:
+            secretKeyRef:
+              key: dd-site
+              name: datadog-secret
+              optional: true
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: GOMEMLIMIT
+          valueFrom:
+            resourceFieldRef:
+              containerName: otc-container
+              divisor: "0"
+              resource: limits.memory
+        - name: GOMAXPROCS
+          valueFrom:
+            resourceFieldRef:
+              containerName: otc-container
+              divisor: "0"
+              resource: limits.cpu
+      image: datadog/ddot-collector:7.86.0
+      imagePullPolicy: IfNotPresent
+      livenessProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /
+          port: 13133
+          scheme: HTTP
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
+      name: otc-container
+      ports:
+        - containerPort: 13133
+          name: health-check
+          protocol: TCP
+        - containerPort: 8888
+          name: metrics
+          protocol: TCP
+        - containerPort: 4317
+          name: otlp-grpc
+          protocol: TCP
+        - containerPort: 4318
+          name: otlp-http
+          protocol: TCP
+      readinessProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /
+          port: 13133
+          scheme: HTTP
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
+      resources:
+        limits:
+          cpu: 500m
+          memory: 1Gi
+        requests:
+          cpu: 200m
+          memory: 500Mi
+      securityContext:
+        runAsGroup: 0
+        runAsUser: 0
+      startupProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /
+          port: 13133
+          scheme: HTTP
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /conf
+          name: otc-internal
+        - mountPath: /var/log/pods
+          name: varlogpods
+          readOnly: true
+        - mountPath: /var/lib/docker/containers
+          name: varlibdockercontainers
+          readOnly: true
+        - mountPath: /var/lib/otelcol
+          name: varlibotelcol
+        - mountPath: /hostfs
+          mountPropagation: HostToContainer
+          name: hostfs
+          readOnly: true
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-kp7k9
+          readOnly: true
+  dnsConfig: {}
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: lima-rancher-desktop
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: opentelemetry-kube-stack-daemon-collector
+  serviceAccountName: opentelemetry-kube-stack-daemon-collector
+  shareProcessNamespace: false
+  terminationGracePeriodSeconds: 30
+  tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  volumes:
+    - configMap:
+        defaultMode: 420
+        items:
+          - key: collector.yaml
+            path: collector.yaml
+        name: opentelemetry-kube-stack-daemon-collector-450da7ea
+      name: otc-internal
+    - hostPath:
+        path: /var/log/pods
+        type: ""
+      name: varlogpods
+    - hostPath:
+        path: /var/lib/otelcol
+        type: DirectoryOrCreate
+      name: varlibotelcol
+    - hostPath:
+        path: /var/lib/docker/containers
+        type: ""
+      name: varlibdockercontainers
+    - hostPath:
+        path: /
+        type: ""
+      name: hostfs
+    - name: kube-api-access-kp7k9
+      projected:
+        defaultMode: 420
+        sources:
+          - serviceAccountToken:
+              expirationSeconds: 3607
+              path: token
+          - configMap:
+              items:
+                - key: ca.crt
+                  path: ca.crt
+              name: kube-root-ca.crt
+          - downwardAPI:
+              items:
+                - fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.namespace
+                  path: namespace
+status:
+  allocatedResources:
+    cpu: 200m
+    memory: 500Mi
+  conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:38Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:38Z"
+      observedGeneration: 1
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:49Z"
+      observedGeneration: 1
+      status: "True"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:49Z"
+      observedGeneration: 1
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:38Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodScheduled
+  containerStatuses:
+    - allocatedResources:
+        cpu: 200m
+        memory: 500Mi
+      containerID: docker://d4d324a3029f0449f80038d198b2f60f8c04bf5a62271642be30cbb6e7a539d7
+      image: datadog/ddot-collector:7.86.0
+      imageID: docker-pullable://datadog/ddot-collector@sha256:30b33d2b616e27e774fed38c1432b4b212d119403e0def46dd779f1185eeae12
+      lastState: {}
+      name: otc-container
+      ready: true
+      resources:
+        limits:
+          cpu: 500m
+          memory: 1Gi
+        requests:
+          cpu: 200m
+          memory: 500Mi
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-12-10T10:50:39Z"
+      volumeMounts:
+        - mountPath: /conf
+          name: otc-internal
+        - mountPath: /var/log/pods
+          name: varlogpods
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /var/lib/docker/containers
+          name: varlibdockercontainers
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /var/lib/otelcol
+          name: varlibotelcol
+        - mountPath: /hostfs
+          name: hostfs
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-kp7k9
+          readOnly: true
+          recursiveReadOnly: Disabled
+  hostIP: 192.168.5.15
+  hostIPs:
+    - ip: 192.168.5.15
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.42.0.235
+  podIPs:
+    - ip: 10.42.0.235
+  qosClass: Burstable
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 181m
+      memory: 500Mi
+  startTime: "2026-12-10T10:50:38Z"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    kubectl.kubernetes.io/default-container: manager
+  creationTimestamp: "2026-12-10T10:50:35Z"
+  generateName: opentelemetry-kube-stack-opentelemetry-operator-6f8955cb9-
+  labels:
+    app.kubernetes.io/component: controller-manager
+    app.kubernetes.io/instance: opentelemetry-kube-stack
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: opentelemetry-operator
+    app.kubernetes.io/part-of: opentelemetry-operator
+    app.kubernetes.io/version: 0.162.0
+    helm.sh/chart: opentelemetry-operator-0.128.0
+    pod-template-hash: 6f8955cb9
+  name: opentelemetry-kube-stack-opentelemetry-operator-6f8955cb9-nmsjb
+  namespace: opentelemetry-operator-system
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: opentelemetry-kube-stack-opentelemetry-operator-6f8955cb9
+      uid: 602bfdeb-0943-4809-9b0c-d686e1809a7f
+spec:
+  automountServiceAccountToken: true
+  containers:
+    - args:
+        - --metrics-addr=0.0.0.0:8443
+        - --metrics-secure=true
+        - --enable-leader-election
+        - --health-probe-addr=:8081
+        - --webhook-port=9443
+        - --collector-image=datadog/ddot-collector:7.86.0
+        - --target-allocator-image=ghcr.io/open-telemetry/opentelemetry-operator/target-allocator:0.162.0
+      command:
+        - /manager
+      env:
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+        - name: SERVICE_ACCOUNT_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: spec.serviceAccountName
+        - name: ENABLE_WEBHOOKS
+          value: "true"
+      image: ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.162.0
+      imagePullPolicy: IfNotPresent
+      livenessProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /healthz
+          port: 8081
+          scheme: HTTP
+        initialDelaySeconds: 15
+        periodSeconds: 20
+        successThreshold: 1
+        timeoutSeconds: 1
+      name: manager
+      ports:
+        - containerPort: 8443
+          name: metrics
+          protocol: TCP
+        - containerPort: 9443
+          name: webhook-server
+          protocol: TCP
+      readinessProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /readyz
+          port: 8081
+          scheme: HTTP
+        initialDelaySeconds: 5
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
+      resources: {}
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop:
+            - ALL
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /tmp/k8s-webhook-server/serving-certs
+          name: cert
+          readOnly: true
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-vq4jw
+          readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: lima-rancher-desktop
+  nodeSelector:
+    kubernetes.io/os: linux
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext:
+    fsGroup: 65532
+    runAsGroup: 65532
+    runAsNonRoot: true
+    runAsUser: 65532
+  serviceAccount: opentelemetry-operator
+  serviceAccountName: opentelemetry-operator
+  terminationGracePeriodSeconds: 10
+  tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  volumes:
+    - name: cert
+      secret:
+        defaultMode: 420
+        secretName: opentelemetry-kube-stack-opentelemetry-operator-controller-manager-service-cert
+    - name: kube-api-access-vq4jw
+      projected:
+        defaultMode: 420
+        sources:
+          - serviceAccountToken:
+              expirationSeconds: 3607
+              path: token
+          - configMap:
+              items:
+                - key: ca.crt
+                  path: ca.crt
+              name: kube-root-ca.crt
+          - downwardAPI:
+              items:
+                - fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.namespace
+                  path: namespace
+status:
+  conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:35Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:35Z"
+      observedGeneration: 1
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:46Z"
+      observedGeneration: 1
+      status: "True"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:46Z"
+      observedGeneration: 1
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:35Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodScheduled
+  containerStatuses:
+    - containerID: docker://7ba1a77405dba68fd0593d1e9e8c3ebf4b8fa7158efe01323dc7af26eaef8a7f
+      image: ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.162.0
+      imageID: docker-pullable://ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator@sha256:771d341d89b2c0a31580293c0a9e09598e2c425b6cf342d31b91da16c2b952d9
+      lastState: {}
+      name: manager
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-12-10T10:50:35Z"
+      volumeMounts:
+        - mountPath: /tmp/k8s-webhook-server/serving-certs
+          name: cert
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-vq4jw
+          readOnly: true
+          recursiveReadOnly: Disabled
+  hostIP: 192.168.5.15
+  hostIPs:
+    - ip: 192.168.5.15
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.42.0.233
+  podIPs:
+    - ip: 10.42.0.233
+  qosClass: BestEffort
+  resources: {}
+  startTime: "2026-12-10T10:50:35Z"

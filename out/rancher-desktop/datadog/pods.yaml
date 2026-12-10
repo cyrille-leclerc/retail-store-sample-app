@@ -1,0 +1,1591 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    agent.datadoghq.com/configmapshash: 61694cea8d169569
+  creationTimestamp: "2026-12-10T10:50:34Z"
+  generateName: datadog-agent-
+  labels:
+    agent.datadoghq.com/component: agent
+    agent.datadoghq.com/name: datadog
+    app.kubernetes.io/component: agent
+    app.kubernetes.io/instance: datadog-agent
+    app.kubernetes.io/managed-by: datadog-operator
+    app.kubernetes.io/name: datadog-agent-deployment
+    app.kubernetes.io/part-of: datadog-datadog
+    app.kubernetes.io/version: ""
+    controller-revision-hash: 66566d4d89
+    install.datadoghq.com/install-flow: ddot
+    install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+    install.datadoghq.com/installer-version: v0.1.0
+    pod-template-generation: "1"
+  name: datadog-agent-xhkhj
+  namespace: datadog
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: DaemonSet
+      name: datadog-agent
+      uid: 612a8336-9256-4ec1-aa35-05087bf8d8ea
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchFields:
+              - key: metadata.name
+                operator: In
+                values:
+                  - lima-rancher-desktop
+  containers:
+    - command:
+        - agent
+        - run
+      env:
+        - name: DD_HEALTH_PORT
+          value: "5555"
+        - name: DD_CONTAINER_IMAGE_ENABLED
+          value: "true"
+        - name: DD_JMX_USE_CONTAINER_SUPPORT
+          value: "true"
+        - name: KUBERNETES
+          value: "yes"
+        - name: DD_CLUSTER_AGENT_ENABLED
+          value: "true"
+        - name: DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME
+          value: datadog-cluster-agent
+        - name: DD_KUBERNETES_USE_ENDPOINT_SLICES
+          value: "true"
+        - name: DD_CLUSTER_AGENT_TOKEN_NAME
+          value: datadog-token
+        - name: DD_AUTH_TOKEN_FILE_PATH
+          value: /etc/datadog-agent/auth/token
+        - name: DD_KUBERNETES_KUBELET_HOST
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.hostIP
+        - name: DD_POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: DD_REMOTE_AGENT_CONFIGSTREAM_CONSUMER_ENABLED
+          value: "false"
+        - name: DD_CLUSTER_NAME
+          value: rancher-desktop
+        - name: DD_SITE
+          value: datadoghq.eu
+        - name: DD_LOG_LEVEL
+          value: info
+        - name: DD_TAGS
+          value: '["env:production"]'
+        - name: DD_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: api-key
+              name: datadog-secret
+        - name: DD_CLUSTER_AGENT_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: token
+              name: datadog-token
+        - name: DD_ORCHESTRATOR_EXPLORER_ENABLED
+          value: "false"
+        - name: DD_LANGUAGE_DETECTION_REPORTING_ENABLED
+          value: "false"
+        - name: DD_DATA_PLANE_ENABLED
+          value: "true"
+        - name: DD_DATA_PLANE_DOGSTATSD_ENABLED
+          value: "true"
+        - name: DD_DOGSTATSD_NON_LOCAL_TRAFFIC
+          value: "true"
+        - name: DD_DOGSTATSD_SOCKET
+          value: /var/run/datadog/dsd.socket
+        - name: DD_DYNAMIC_INSTRUMENTATION_ENABLED
+          value: "true"
+        - name: DD_SYSTEM_PROBE_ENABLED
+          value: "true"
+        - name: DD_SYSPROBE_SOCKET
+          value: /var/run/sysprobe/sysprobe.sock
+        - name: DD_INSTRUMENTATION_CRD_CONTROLLER_ENABLED
+          value: "true"
+        - name: DD_PROCESS_CONFIG_RUN_IN_CORE_AGENT_ENABLED
+          value: "true"
+        - name: DD_PROCESS_CONFIG_CONTAINER_COLLECTION_ENABLED
+          value: "true"
+        - name: DD_REMOTE_CONFIGURATION_ENABLED
+          value: "true"
+        - name: DD_DISCOVERY_ENABLED
+          value: "false"
+        - name: DD_LOG_FORMAT_JSON
+          value: "true"
+        - name: DD_ORCHESTRATOR_EXPLORER_KUBELET_CONFIG_CHECK_ENABLED
+          value: "false"
+        - name: DD_APM_DEBUGGER_LOGS_ENABLED_OVERRIDE
+          value: "true"
+        - name: DD_IGNORE_AUTOCONF
+          value: kubernetes_state
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imagePullPolicy: IfNotPresent
+      livenessProbe:
+        failureThreshold: 6
+        httpGet:
+          path: /live
+          port: 5555
+          scheme: HTTP
+        initialDelaySeconds: 15
+        periodSeconds: 15
+        successThreshold: 1
+        timeoutSeconds: 5
+      name: agent
+      readinessProbe:
+        failureThreshold: 6
+        httpGet:
+          path: /ready
+          port: 5555
+          scheme: HTTP
+        initialDelaySeconds: 15
+        periodSeconds: 15
+        successThreshold: 1
+        timeoutSeconds: 5
+      resources: {}
+      securityContext:
+        readOnlyRootFilesystem: true
+      startupProbe:
+        failureThreshold: 6
+        httpGet:
+          path: /startup
+          port: 5555
+          scheme: HTTP
+        initialDelaySeconds: 15
+        periodSeconds: 15
+        successThreshold: 1
+        timeoutSeconds: 5
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+        - mountPath: /etc/datadog-agent/install_info
+          name: installinfo
+          readOnly: true
+          subPath: install_info
+        - mountPath: /etc/datadog-agent
+          name: config
+        - mountPath: /host/proc
+          name: procdir
+          readOnly: true
+        - mountPath: /host/sys/fs/cgroup
+          name: cgroups
+          readOnly: true
+        - mountPath: /var/run/datadog
+          name: dsdsocket
+        - mountPath: /host/var/run
+          name: runtimesocketdir
+          readOnly: true
+        - mountPath: /opt/datadog-agent/run
+          name: datadogrun
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /var/run/sysprobe
+          name: sysprobe-socket-dir
+          readOnly: true
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+    - command:
+        - trace-loader
+        - /etc/datadog-agent/datadog.yaml
+        - trace-agent
+        - --config=/etc/datadog-agent/datadog.yaml
+      env:
+        - name: DD_INSTRUMENTATION_INSTALL_ID
+          valueFrom:
+            configMapKeyRef:
+              key: install_id
+              name: datadog-apm-telemetry-kpi
+        - name: DD_INSTRUMENTATION_INSTALL_TIME
+          valueFrom:
+            configMapKeyRef:
+              key: install_time
+              name: datadog-apm-telemetry-kpi
+        - name: DD_INSTRUMENTATION_INSTALL_TYPE
+          valueFrom:
+            configMapKeyRef:
+              key: install_type
+              name: datadog-apm-telemetry-kpi
+        - name: KUBERNETES
+          value: "yes"
+        - name: DD_CLUSTER_AGENT_ENABLED
+          value: "true"
+        - name: DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME
+          value: datadog-cluster-agent
+        - name: DD_KUBERNETES_USE_ENDPOINT_SLICES
+          value: "true"
+        - name: DD_CLUSTER_AGENT_TOKEN_NAME
+          value: datadog-token
+        - name: DD_AUTH_TOKEN_FILE_PATH
+          value: /etc/datadog-agent/auth/token
+        - name: DD_KUBERNETES_KUBELET_HOST
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.hostIP
+        - name: DD_REMOTE_AGENT_CONFIGSTREAM_CONSUMER_ENABLED
+          value: "false"
+        - name: DD_CLUSTER_NAME
+          value: rancher-desktop
+        - name: DD_SITE
+          value: datadoghq.eu
+        - name: DD_LOG_LEVEL
+          value: info
+        - name: DD_TAGS
+          value: '["env:production"]'
+        - name: DD_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: api-key
+              name: datadog-secret
+        - name: DD_CLUSTER_AGENT_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: token
+              name: datadog-token
+        - name: DD_APM_ENABLED
+          value: "true"
+        - name: DD_APM_NON_LOCAL_TRAFFIC
+          value: "true"
+        - name: DD_APM_RECEIVER_SOCKET
+          value: /var/run/datadog/apm.socket
+        - name: DD_DOGSTATSD_SOCKET
+          value: /var/run/datadog/dsd.socket
+        - name: DD_REMOTE_CONFIGURATION_ENABLED
+          value: "true"
+        - name: DD_LOG_FORMAT_JSON
+          value: "true"
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imagePullPolicy: IfNotPresent
+      livenessProbe:
+        failureThreshold: 3
+        initialDelaySeconds: 15
+        periodSeconds: 15
+        successThreshold: 1
+        tcpSocket:
+          port: 8126
+        timeoutSeconds: 5
+      name: trace-agent
+      ports:
+        - containerPort: 8126
+          name: traceport
+          protocol: TCP
+      resources: {}
+      securityContext:
+        readOnlyRootFilesystem: true
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /host/proc
+          name: procdir
+          readOnly: true
+        - mountPath: /host/sys/fs/cgroup
+          name: cgroups
+          readOnly: true
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+          readOnly: true
+        - mountPath: /etc/datadog-agent
+          name: config
+        - mountPath: /var/run/datadog
+          name: apmsocket
+        - mountPath: /host/var/run
+          name: runtimesocketdir
+          readOnly: true
+        - mountPath: /opt/datadog-agent/run
+          name: datadogrun
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+    - command:
+        - agent-data-plane
+        - --config
+        - /etc/datadog-agent/datadog.yaml
+        - run
+      env:
+        - name: KUBERNETES
+          value: "yes"
+        - name: DD_CLUSTER_AGENT_ENABLED
+          value: "true"
+        - name: DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME
+          value: datadog-cluster-agent
+        - name: DD_KUBERNETES_USE_ENDPOINT_SLICES
+          value: "true"
+        - name: DD_CLUSTER_AGENT_TOKEN_NAME
+          value: datadog-token
+        - name: DD_AUTH_TOKEN_FILE_PATH
+          value: /etc/datadog-agent/auth/token
+        - name: DD_KUBERNETES_KUBELET_HOST
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.hostIP
+        - name: DD_CLUSTER_NAME
+          value: rancher-desktop
+        - name: DD_SITE
+          value: datadoghq.eu
+        - name: DD_LOG_LEVEL
+          value: info
+        - name: DD_TAGS
+          value: '["env:production"]'
+        - name: DD_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: api-key
+              name: datadog-secret
+        - name: DD_CLUSTER_AGENT_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: token
+              name: datadog-token
+        - name: DD_DATA_PLANE_REMOTE_AGENT_ENABLED
+          value: "true"
+        - name: DD_DATA_PLANE_USE_NEW_CONFIG_STREAM_ENDPOINT
+          value: "true"
+        - name: DD_DOGSTATSD_SOCKET
+          value: /var/run/datadog/dsd.socket
+        - name: DD_REMOTE_CONFIGURATION_ENABLED
+          value: "true"
+        - name: DD_LOG_FORMAT_JSON
+          value: "true"
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imagePullPolicy: IfNotPresent
+      livenessProbe:
+        failureThreshold: 12
+        httpGet:
+          path: /live
+          port: 5100
+          scheme: HTTP
+        initialDelaySeconds: 5
+        periodSeconds: 5
+        successThreshold: 1
+        timeoutSeconds: 5
+      name: agent-data-plane
+      ports:
+        - containerPort: 8125
+          name: dogstatsdport
+          protocol: UDP
+      readinessProbe:
+        failureThreshold: 12
+        httpGet:
+          path: /ready
+          port: 5100
+          scheme: HTTP
+        initialDelaySeconds: 5
+        periodSeconds: 5
+        successThreshold: 1
+        timeoutSeconds: 5
+      resources: {}
+      securityContext:
+        readOnlyRootFilesystem: true
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /opt/datadog-agent/run
+          name: datadogrun
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+          readOnly: true
+        - mountPath: /etc/datadog-agent
+          name: config
+        - mountPath: /var/run/datadog
+          name: dsdsocket
+        - mountPath: /host/var/run
+          name: runtimesocketdir
+          readOnly: true
+        - mountPath: /host/proc
+          name: procdir
+          readOnly: true
+        - mountPath: /host/sys/fs/cgroup
+          name: cgroups
+          readOnly: true
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+    - command:
+        - system-probe
+        - --config=/etc/datadog-agent/system-probe.yaml
+      env:
+        - name: KUBERNETES
+          value: "yes"
+        - name: DD_CLUSTER_AGENT_ENABLED
+          value: "true"
+        - name: DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME
+          value: datadog-cluster-agent
+        - name: DD_KUBERNETES_USE_ENDPOINT_SLICES
+          value: "true"
+        - name: DD_CLUSTER_AGENT_TOKEN_NAME
+          value: datadog-token
+        - name: DD_AUTH_TOKEN_FILE_PATH
+          value: /etc/datadog-agent/auth/token
+        - name: DD_KUBERNETES_KUBELET_HOST
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.hostIP
+        - name: DD_REMOTE_AGENT_CONFIGSTREAM_CONSUMER_ENABLED
+          value: "false"
+        - name: DD_CLUSTER_NAME
+          value: rancher-desktop
+        - name: DD_SITE
+          value: datadoghq.eu
+        - name: DD_LOG_LEVEL
+          value: info
+        - name: DD_TAGS
+          value: '["env:production"]'
+        - name: DD_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: api-key
+              name: datadog-secret
+        - name: DD_CLUSTER_AGENT_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: token
+              name: datadog-token
+        - name: DD_DOGSTATSD_SOCKET
+          value: /var/run/datadog/dsd.socket
+        - name: DD_DYNAMIC_INSTRUMENTATION_ENABLED
+          value: "true"
+        - name: DD_SYSTEM_PROBE_ENABLED
+          value: "true"
+        - name: DD_SYSPROBE_SOCKET
+          value: /var/run/sysprobe/sysprobe.sock
+        - name: DD_REMOTE_CONFIGURATION_ENABLED
+          value: "true"
+        - name: DD_DISCOVERY_ENABLED
+          value: "true"
+        - name: DD_DISCOVERY_USE_SYSTEM_PROBE_LITE
+          value: "true"
+        - name: DD_LOG_FORMAT_JSON
+          value: "true"
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imagePullPolicy: IfNotPresent
+      name: system-probe
+      resources: {}
+      securityContext:
+        appArmorProfile:
+          type: Unconfined
+        capabilities:
+          add:
+            - CHOWN
+            - DAC_READ_SEARCH
+            - IPC_LOCK
+            - NET_ADMIN
+            - NET_BROADCAST
+            - NET_RAW
+            - SYS_ADMIN
+            - SYS_PTRACE
+            - SYS_RESOURCE
+        readOnlyRootFilesystem: true
+        seccompProfile:
+          localhostProfile: system-probe
+          type: Localhost
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+          readOnly: true
+        - mountPath: /etc/datadog-agent
+          name: config
+        - mountPath: /host/proc
+          name: procdir
+          readOnly: true
+        - mountPath: /opt/datadog-agent/run
+          name: datadogrun
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /var/run/datadog
+          name: dsdsocket
+        - mountPath: /host/sys/fs/cgroup
+          name: cgroups
+          readOnly: true
+        - mountPath: /sys/kernel/debug
+          name: debugfs
+        - mountPath: /var/run/sysprobe
+          name: sysprobe-socket-dir
+        - mountPath: /opt/datadog-agent/run/system-probe/dynamic-instrumentation
+          name: dynamicinstrumentationstate
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  hostPID: true
+  initContainers:
+    - args:
+        - cp -vnr /etc/datadog-agent /opt
+      command:
+        - bash
+        - -c
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imagePullPolicy: IfNotPresent
+      name: init-volume
+      resources: {}
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /opt/datadog-agent
+          name: config
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+    - args:
+        - for script in $(find /etc/cont-init.d/ -type f -name '*.sh' | sort) ; do bash $script ; done
+      command:
+        - bash
+        - -c
+      env:
+        - name: DD_HEALTH_PORT
+          value: "5555"
+        - name: DD_CONTAINER_IMAGE_ENABLED
+          value: "true"
+        - name: DD_JMX_USE_CONTAINER_SUPPORT
+          value: "true"
+        - name: KUBERNETES
+          value: "yes"
+        - name: DD_CLUSTER_AGENT_ENABLED
+          value: "true"
+        - name: DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME
+          value: datadog-cluster-agent
+        - name: DD_KUBERNETES_USE_ENDPOINT_SLICES
+          value: "true"
+        - name: DD_CLUSTER_AGENT_TOKEN_NAME
+          value: datadog-token
+        - name: DD_AUTH_TOKEN_FILE_PATH
+          value: /etc/datadog-agent/auth/token
+        - name: DD_KUBERNETES_KUBELET_HOST
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: status.hostIP
+        - name: DD_DISCOVERY_ENABLED
+          value: "true"
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imagePullPolicy: IfNotPresent
+      name: init-config
+      resources: {}
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /checks.d
+          name: checksd
+          readOnly: true
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+        - mountPath: /conf.d
+          name: confd
+          readOnly: true
+        - mountPath: /etc/datadog-agent
+          name: config
+        - mountPath: /host/proc
+          name: procdir
+          readOnly: true
+        - mountPath: /host/var/run
+          name: runtimesocketdir
+          readOnly: true
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+    - command:
+        - cp
+        - /etc/config/system-probe-seccomp.json
+        - /host/var/lib/kubelet/seccomp/system-probe
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imagePullPolicy: IfNotPresent
+      name: seccomp-setup
+      resources: {}
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /etc/config
+          name: datadog-agent-security
+          readOnly: true
+        - mountPath: /host/var/lib/kubelet/seccomp
+          name: seccomp-root
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+  nodeName: lima-rancher-desktop
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext:
+    runAsUser: 0
+  serviceAccount: datadog-agent
+  serviceAccountName: datadog-agent
+  terminationGracePeriodSeconds: 30
+  tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/disk-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/memory-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/pid-pressure
+      operator: Exists
+    - effect: NoSchedule
+      key: node.kubernetes.io/unschedulable
+      operator: Exists
+  volumes:
+    - emptyDir: {}
+      name: logdatadog
+    - emptyDir: {}
+      name: datadog-agent-auth
+    - configMap:
+        defaultMode: 420
+        name: datadog-install-info
+      name: installinfo
+    - emptyDir: {}
+      name: checksd
+    - emptyDir: {}
+      name: confd
+    - emptyDir: {}
+      name: config
+    - hostPath:
+        path: /proc
+        type: ""
+      name: procdir
+    - hostPath:
+        path: /sys/fs/cgroup
+        type: ""
+      name: cgroups
+    - hostPath:
+        path: /var/run/datadog
+        type: DirectoryOrCreate
+      name: dsdsocket
+    - hostPath:
+        path: /var/run
+        type: ""
+      name: runtimesocketdir
+    - emptyDir: {}
+      name: datadogrun
+    - emptyDir: {}
+      name: tmpdir
+    - configMap:
+        defaultMode: 420
+        name: datadog-system-probe-seccomp
+      name: datadog-agent-security
+    - hostPath:
+        path: /var/lib/kubelet/seccomp
+        type: ""
+      name: seccomp-root
+    - hostPath:
+        path: /var/run/datadog
+        type: DirectoryOrCreate
+      name: apmsocket
+    - hostPath:
+        path: /sys/kernel/debug
+        type: ""
+      name: debugfs
+    - emptyDir: {}
+      name: sysprobe-socket-dir
+    - emptyDir: {}
+      name: dynamicinstrumentationstate
+    - name: kube-api-access-n5mjt
+      projected:
+        defaultMode: 420
+        sources:
+          - serviceAccountToken:
+              expirationSeconds: 3607
+              path: token
+          - configMap:
+              items:
+                - key: ca.crt
+                  path: ca.crt
+              name: kube-root-ca.crt
+          - downwardAPI:
+              items:
+                - fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.namespace
+                  path: namespace
+status:
+  conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:35Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:38Z"
+      observedGeneration: 1
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:51:05Z"
+      observedGeneration: 1
+      status: "True"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:51:05Z"
+      observedGeneration: 1
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:34Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodScheduled
+  containerStatuses:
+    - containerID: docker://7f212ba3016110949b4feabdba3487d276360935e413e33d66a5b4d5c4b86e55
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imageID: docker-pullable://registry.datadoghq.com/agent@sha256:83e9a17f62f0d1844cec716f3cba8191fbdf8a9ac028f82946fa3b1170f2c5c1
+      lastState: {}
+      name: agent
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-12-10T10:50:38Z"
+      volumeMounts:
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+        - mountPath: /etc/datadog-agent/install_info
+          name: installinfo
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /etc/datadog-agent
+          name: config
+        - mountPath: /host/proc
+          name: procdir
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /host/sys/fs/cgroup
+          name: cgroups
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /var/run/datadog
+          name: dsdsocket
+        - mountPath: /host/var/run
+          name: runtimesocketdir
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /opt/datadog-agent/run
+          name: datadogrun
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /var/run/sysprobe
+          name: sysprobe-socket-dir
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+          recursiveReadOnly: Disabled
+    - containerID: docker://23cd01540dac86bcde4a768589d3a76fb394e62e6258db95a875015f41f3b883
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imageID: docker-pullable://registry.datadoghq.com/agent@sha256:83e9a17f62f0d1844cec716f3cba8191fbdf8a9ac028f82946fa3b1170f2c5c1
+      lastState: {}
+      name: agent-data-plane
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-12-10T10:50:38Z"
+      volumeMounts:
+        - mountPath: /opt/datadog-agent/run
+          name: datadogrun
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /etc/datadog-agent
+          name: config
+        - mountPath: /var/run/datadog
+          name: dsdsocket
+        - mountPath: /host/var/run
+          name: runtimesocketdir
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /host/proc
+          name: procdir
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /host/sys/fs/cgroup
+          name: cgroups
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+          recursiveReadOnly: Disabled
+    - containerID: docker://683ca1975e698691401fdbe3d19037a0c9969a79c199b317b9ff80e7086dcdbb
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imageID: docker-pullable://registry.datadoghq.com/agent@sha256:83e9a17f62f0d1844cec716f3cba8191fbdf8a9ac028f82946fa3b1170f2c5c1
+      lastState: {}
+      name: system-probe
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-12-10T10:50:38Z"
+      volumeMounts:
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /etc/datadog-agent
+          name: config
+        - mountPath: /host/proc
+          name: procdir
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /opt/datadog-agent/run
+          name: datadogrun
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /var/run/datadog
+          name: dsdsocket
+        - mountPath: /host/sys/fs/cgroup
+          name: cgroups
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /sys/kernel/debug
+          name: debugfs
+        - mountPath: /var/run/sysprobe
+          name: sysprobe-socket-dir
+        - mountPath: /opt/datadog-agent/run/system-probe/dynamic-instrumentation
+          name: dynamicinstrumentationstate
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+          recursiveReadOnly: Disabled
+    - containerID: docker://05902daf2d027cc44c48b60bb2778c124a1416cafbeaf5d75754f7d5ffbfe319
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imageID: docker-pullable://registry.datadoghq.com/agent@sha256:83e9a17f62f0d1844cec716f3cba8191fbdf8a9ac028f82946fa3b1170f2c5c1
+      lastState: {}
+      name: trace-agent
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-12-10T10:50:38Z"
+      volumeMounts:
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /host/proc
+          name: procdir
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /host/sys/fs/cgroup
+          name: cgroups
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /etc/datadog-agent
+          name: config
+        - mountPath: /var/run/datadog
+          name: apmsocket
+        - mountPath: /host/var/run
+          name: runtimesocketdir
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /opt/datadog-agent/run
+          name: datadogrun
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+          recursiveReadOnly: Disabled
+  hostIP: 192.168.5.15
+  hostIPs:
+    - ip: 192.168.5.15
+  initContainerStatuses:
+    - containerID: docker://f971386e5d9b775f2cc909805eb273965dd815f493bda2e452eb5b53e84389c6
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imageID: docker-pullable://registry.datadoghq.com/agent@sha256:83e9a17f62f0d1844cec716f3cba8191fbdf8a9ac028f82946fa3b1170f2c5c1
+      lastState: {}
+      name: init-volume
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: false
+      state:
+        terminated:
+          containerID: docker://f971386e5d9b775f2cc909805eb273965dd815f493bda2e452eb5b53e84389c6
+          exitCode: 0
+          finishedAt: "2026-12-10T10:50:36Z"
+          reason: Completed
+          startedAt: "2026-12-10T10:50:35Z"
+      volumeMounts:
+        - mountPath: /opt/datadog-agent
+          name: config
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+          recursiveReadOnly: Disabled
+    - containerID: docker://012ba9c90ce1a10fc3a70b02fd1536523d25e77265de1f210ae5c293e9c8b4ad
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imageID: docker-pullable://registry.datadoghq.com/agent@sha256:83e9a17f62f0d1844cec716f3cba8191fbdf8a9ac028f82946fa3b1170f2c5c1
+      lastState: {}
+      name: init-config
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: false
+      state:
+        terminated:
+          containerID: docker://012ba9c90ce1a10fc3a70b02fd1536523d25e77265de1f210ae5c293e9c8b4ad
+          exitCode: 0
+          finishedAt: "2026-12-10T10:50:37Z"
+          reason: Completed
+          startedAt: "2026-12-10T10:50:37Z"
+      volumeMounts:
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /checks.d
+          name: checksd
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+        - mountPath: /conf.d
+          name: confd
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /etc/datadog-agent
+          name: config
+        - mountPath: /host/proc
+          name: procdir
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /host/var/run
+          name: runtimesocketdir
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+          recursiveReadOnly: Disabled
+    - containerID: docker://6c3a0ab3f103e322df1545fbc68e01f92e70b2370ddfb54786e7f876fc1c305f
+      image: registry.datadoghq.com/agent:7.86.0-jmx
+      imageID: docker-pullable://registry.datadoghq.com/agent@sha256:83e9a17f62f0d1844cec716f3cba8191fbdf8a9ac028f82946fa3b1170f2c5c1
+      lastState: {}
+      name: seccomp-setup
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: false
+      state:
+        terminated:
+          containerID: docker://6c3a0ab3f103e322df1545fbc68e01f92e70b2370ddfb54786e7f876fc1c305f
+          exitCode: 0
+          finishedAt: "2026-12-10T10:50:38Z"
+          reason: Completed
+          startedAt: "2026-12-10T10:50:38Z"
+      volumeMounts:
+        - mountPath: /etc/config
+          name: datadog-agent-security
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /host/var/lib/kubelet/seccomp
+          name: seccomp-root
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-n5mjt
+          readOnly: true
+          recursiveReadOnly: Disabled
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.42.0.230
+  podIPs:
+    - ip: 10.42.0.230
+  qosClass: BestEffort
+  resources: {}
+  startTime: "2026-12-10T10:50:34Z"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    agent.datadoghq.com/configmapshash: df83d501db59463b
+  creationTimestamp: "2026-12-10T11:09:33Z"
+  generateName: datadog-cluster-agent-7568d876-
+  labels:
+    agent.datadoghq.com/component: cluster-agent
+    agent.datadoghq.com/name: datadog
+    app.kubernetes.io/component: cluster-agent
+    app.kubernetes.io/instance: datadog-cluster-agent
+    app.kubernetes.io/managed-by: datadog-operator
+    app.kubernetes.io/name: datadog-agent-deployment
+    app.kubernetes.io/part-of: datadog-datadog
+    app.kubernetes.io/version: ""
+    install.datadoghq.com/install-flow: ddot
+    install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+    install.datadoghq.com/installer-version: v0.1.0
+    pod-template-hash: 7568d876
+  name: datadog-cluster-agent-7568d876-v6hr6
+  namespace: datadog
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: datadog-cluster-agent-7568d876
+      uid: d1ca6662-ac0a-42e4-b7a6-9f317c1f5a4f
+spec:
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - podAffinityTerm:
+            labelSelector:
+              matchLabels:
+                agent.datadoghq.com/component: cluster-agent
+            topologyKey: kubernetes.io/hostname
+          weight: 50
+  containers:
+    - env:
+        - name: DD_POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: DD_CLUSTER_AGENT_KUBERNETES_SERVICE_NAME
+          value: datadog-cluster-agent
+        - name: DD_KUBE_RESOURCES_NAMESPACE
+          value: datadog
+        - name: DD_KUBERNETES_USE_ENDPOINT_SLICES
+          value: "true"
+        - name: DD_LEADER_ELECTION
+          value: "true"
+        - name: DD_HEALTH_PORT
+          value: "5555"
+        - name: DD_INSTRUMENTATION_INSTALL_ID
+          valueFrom:
+            configMapKeyRef:
+              key: install_id
+              name: datadog-apm-telemetry-kpi
+        - name: DD_INSTRUMENTATION_INSTALL_TIME
+          valueFrom:
+            configMapKeyRef:
+              key: install_time
+              name: datadog-apm-telemetry-kpi
+        - name: DD_INSTRUMENTATION_INSTALL_TYPE
+          valueFrom:
+            configMapKeyRef:
+              key: install_type
+              name: datadog-apm-telemetry-kpi
+        - name: DD_AUTH_TOKEN_FILE_PATH
+          value: /etc/datadog-agent/auth/token
+        - name: DD_CLUSTER_AGENT_SERVICE_ACCOUNT_NAME
+          value: datadog-cluster-agent
+        - name: AGENT_DAEMONSET
+          value: datadog-agent
+        - name: CLUSTER_AGENT_DEPLOYMENT
+          value: datadog-cluster-agent
+        - name: DATADOGAGENT_CR_NAME
+          value: datadog
+        - name: DD_CLUSTER_NAME
+          value: rancher-desktop
+        - name: DD_SITE
+          value: datadoghq.eu
+        - name: DD_LOG_LEVEL
+          value: info
+        - name: DD_TAGS
+          value: '["env:production"]'
+        - name: DD_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: api-key
+              name: datadog-secret
+        - name: DD_CLUSTER_AGENT_AUTH_TOKEN
+          valueFrom:
+            secretKeyRef:
+              key: token
+              name: datadog-token
+        - name: DD_ORCHESTRATOR_EXPLORER_ENABLED
+          value: "false"
+        - name: DD_ADMISSION_CONTROLLER_ENABLED
+          value: "true"
+        - name: DD_ADMISSION_CONTROLLER_VALIDATION_ENABLED
+          value: "true"
+        - name: DD_ADMISSION_CONTROLLER_MUTATION_ENABLED
+          value: "true"
+        - name: DD_ADMISSION_CONTROLLER_MUTATE_UNLABELLED
+          value: "false"
+        - name: DD_ADMISSION_CONTROLLER_CONTAINER_REGISTRY
+          value: registry.datadoghq.com
+        - name: DD_ADMISSION_CONTROLLER_SERVICE_NAME
+          value: datadog-admission-controller
+        - name: DD_ADMISSION_CONTROLLER_PROBE_ENABLED
+          value: "true"
+        - name: DD_ADMISSION_CONTROLLER_PROBE_INTERVAL
+          value: "60"
+        - name: DD_ADMISSION_CONTROLLER_PROBE_GRACE_PERIOD
+          value: "60"
+        - name: DD_ADMISSION_CONTROLLER_INJECT_CONFIG_MODE
+          value: socket
+        - name: DD_ADMISSION_CONTROLLER_INJECT_CONFIG_LOCAL_SERVICE_NAME
+          value: datadog-agent
+        - name: DD_ADMISSION_CONTROLLER_WEBHOOK_NAME
+          value: datadog-webhook
+        - name: DD_TRACE_AGENT_HOST_SOCKET_PATH
+          value: /var/run/datadog
+        - name: DD_APM_RECEIVER_SOCKET
+          value: /var/run/datadog/apm.socket
+        - name: DD_APM_INSTRUMENTATION_ENABLED
+          value: "false"
+        - name: DD_APM_INSTRUMENTATION_ON_DEMAND
+          value: "true"
+        - name: DD_DOGSTATSD_HOST_SOCKET_PATH
+          value: /var/run/datadog
+        - name: DD_DOGSTATSD_SOCKET
+          value: /var/run/datadog/dsd.socket
+        - name: DD_COLLECT_KUBERNETES_EVENTS
+          value: "true"
+        - name: DD_LEADER_LEASE_NAME
+          value: datadog-leader-election
+        - name: DD_CLUSTER_AGENT_TOKEN_NAME
+          value: datadog-token
+        - name: DD_INSTRUMENTATION_CRD_CONTROLLER_ENABLED
+          value: "true"
+        - name: DD_REMOTE_CONFIGURATION_ENABLED
+          value: "true"
+        - name: DD_LOG_FORMAT_JSON
+          value: "true"
+      image: registry.datadoghq.com/cluster-agent:7.85.5
+      imagePullPolicy: IfNotPresent
+      livenessProbe:
+        failureThreshold: 6
+        httpGet:
+          path: /live
+          port: 5555
+          scheme: HTTP
+        initialDelaySeconds: 15
+        periodSeconds: 15
+        successThreshold: 1
+        timeoutSeconds: 5
+      name: cluster-agent
+      ports:
+        - containerPort: 5005
+          name: agentport
+          protocol: TCP
+      readinessProbe:
+        failureThreshold: 6
+        httpGet:
+          path: /ready
+          port: 5555
+          scheme: HTTP
+        initialDelaySeconds: 15
+        periodSeconds: 15
+        successThreshold: 1
+        timeoutSeconds: 5
+      resources: {}
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+      startupProbe:
+        failureThreshold: 6
+        httpGet:
+          path: /startup
+          port: 5555
+          scheme: HTTP
+        initialDelaySeconds: 15
+        periodSeconds: 15
+        successThreshold: 1
+        timeoutSeconds: 5
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /etc/datadog-agent/install_info
+          name: installinfo
+          readOnly: true
+          subPath: install_info
+        - mountPath: /conf.d
+          name: confd
+          readOnly: true
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /etc/datadog-agent/certificates
+          name: certificates
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /opt/datadog-agent/run/
+          name: datadogrun
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-jjlfn
+          readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: lima-rancher-desktop
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: datadog-cluster-agent
+  serviceAccountName: datadog-cluster-agent
+  terminationGracePeriodSeconds: 30
+  tolerations:
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  volumes:
+    - configMap:
+        defaultMode: 420
+        name: datadog-install-info
+      name: installinfo
+    - emptyDir: {}
+      name: confd
+    - emptyDir: {}
+      name: logdatadog
+    - emptyDir: {}
+      name: certificates
+    - emptyDir: {}
+      name: datadog-agent-auth
+    - emptyDir: {}
+      name: tmpdir
+    - emptyDir: {}
+      name: datadogrun
+    - name: kube-api-access-jjlfn
+      projected:
+        defaultMode: 420
+        sources:
+          - serviceAccountToken:
+              expirationSeconds: 3607
+              path: token
+          - configMap:
+              items:
+                - key: ca.crt
+                  path: ca.crt
+              name: kube-root-ca.crt
+          - downwardAPI:
+              items:
+                - fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.namespace
+                  path: namespace
+status:
+  conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T11:09:34Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T11:09:33Z"
+      observedGeneration: 1
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T11:09:49Z"
+      observedGeneration: 1
+      status: "True"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T11:09:49Z"
+      observedGeneration: 1
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T11:09:33Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodScheduled
+  containerStatuses:
+    - containerID: docker://47fa624d055d6ad80a59951ab98385b64b11351f6af63aaecbfbf863c45bb8ca
+      image: registry.datadoghq.com/cluster-agent:7.85.5
+      imageID: docker-pullable://registry.datadoghq.com/cluster-agent@sha256:3495771a36ad5d4ea89bc79a3bd3a9f7ec7e5366208fc5163590e10ed89eb5f4
+      lastState: {}
+      name: cluster-agent
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-12-10T11:09:34Z"
+      volumeMounts:
+        - mountPath: /etc/datadog-agent/install_info
+          name: installinfo
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /conf.d
+          name: confd
+          readOnly: true
+          recursiveReadOnly: Disabled
+        - mountPath: /var/log/datadog
+          name: logdatadog
+        - mountPath: /etc/datadog-agent/certificates
+          name: certificates
+        - mountPath: /etc/datadog-agent/auth
+          name: datadog-agent-auth
+        - mountPath: /tmp
+          name: tmpdir
+        - mountPath: /opt/datadog-agent/run/
+          name: datadogrun
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-jjlfn
+          readOnly: true
+          recursiveReadOnly: Disabled
+  hostIP: 192.168.5.15
+  hostIPs:
+    - ip: 192.168.5.15
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.42.0.237
+  podIPs:
+    - ip: 10.42.0.237
+  qosClass: BestEffort
+  resources: {}
+  startTime: "2026-12-10T11:09:33Z"
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  annotations:
+    ad.datadoghq.com/datadog-operator.check_names: '["openmetrics"]'
+    ad.datadoghq.com/datadog-operator.init_configs: "[{}]"
+    ad.datadoghq.com/datadog-operator.instances: "[{\n  \"prometheus_url\": \"http://%%host%%:8383/metrics\",\n  \"namespace\": \"datadog.operator\",\n  \"metrics\": [\"*\"]\n}]\n"
+    checksum/api_key: 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b
+  creationTimestamp: "2026-12-10T10:50:30Z"
+  generateName: datadog-operator-5dc5bb5cfb-
+  labels:
+    app.kubernetes.io/instance: datadog-operator
+    app.kubernetes.io/name: datadog-operator
+    pod-template-hash: 5dc5bb5cfb
+  name: datadog-operator-5dc5bb5cfb-dxvgn
+  namespace: datadog
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: ReplicaSet
+      name: datadog-operator-5dc5bb5cfb
+      uid: a1301521-cecb-41df-925f-4b8d5400c880
+spec:
+  containers:
+    - args:
+        - -logEncoder=json
+        - -metrics-addr=:8383
+        - -loglevel=info
+        - -operatorMetricsEnabled=true
+        - -introspectionEnabled=false
+        - -datadogAgentProfileEnabled=false
+        - -datadogMonitorEnabled=false
+        - -datadogAgentEnabled=true
+        - -datadogSLOEnabled=false
+        - -datadogDashboardEnabled=false
+        - -datadogGenericResourceEnabled=false
+        - -remoteConfigEnabled=false
+        - -datadogCSIDriverEnabled=true
+        - -untaintControllerEnabled=false
+      env:
+        - name: WATCH_NAMESPACE
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+        - name: DD_HOSTNAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: spec.nodeName
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              apiVersion: v1
+              fieldPath: metadata.namespace
+        - name: DD_TOOL_VERSION
+          value: helm
+        - name: DD_CLUSTER_NAME
+          value: rancher-desktop
+        - name: DD_API_KEY
+          valueFrom:
+            secretKeyRef:
+              key: api-key
+              name: datadog-secret
+        - name: DD_SITE
+          value: datadoghq.eu
+        - name: DD_DEFAULT_DATA_PLANE_LINUX_ENABLED
+          value: "true"
+      image: registry.datadoghq.com/operator:1.32.0
+      imagePullPolicy: IfNotPresent
+      livenessProbe:
+        failureThreshold: 3
+        httpGet:
+          path: /healthz/
+          port: 8081
+          scheme: HTTP
+        initialDelaySeconds: 15
+        periodSeconds: 10
+        successThreshold: 1
+        timeoutSeconds: 1
+      name: datadog-operator
+      ports:
+        - containerPort: 8383
+          name: metrics
+          protocol: TCP
+      resources: {}
+      terminationMessagePath: /dev/termination-log
+      terminationMessagePolicy: File
+      volumeMounts:
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-x5mzg
+          readOnly: true
+  dnsPolicy: ClusterFirst
+  enableServiceLinks: true
+  nodeName: lima-rancher-desktop
+  nodeSelector:
+    kubernetes.io/os: linux
+  preemptionPolicy: PreemptLowerPriority
+  priority: 0
+  restartPolicy: Always
+  schedulerName: default-scheduler
+  securityContext: {}
+  serviceAccount: datadog-operator
+  serviceAccountName: datadog-operator
+  terminationGracePeriodSeconds: 30
+  tolerations:
+    - effect: NoSchedule
+      key: agent.datadoghq.com/not-ready
+      operator: Equal
+      value: presence
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 300
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 300
+  volumes:
+    - name: kube-api-access-x5mzg
+      projected:
+        defaultMode: 420
+        sources:
+          - serviceAccountToken:
+              expirationSeconds: 3607
+              path: token
+          - configMap:
+              items:
+                - key: ca.crt
+                  path: ca.crt
+              name: kube-root-ca.crt
+          - downwardAPI:
+              items:
+                - fieldRef:
+                    apiVersion: v1
+                    fieldPath: metadata.namespace
+                  path: namespace
+status:
+  conditions:
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:30Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodReadyToStartContainers
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:30Z"
+      observedGeneration: 1
+      status: "True"
+      type: Initialized
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:30Z"
+      observedGeneration: 1
+      status: "True"
+      type: Ready
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:30Z"
+      observedGeneration: 1
+      status: "True"
+      type: ContainersReady
+    - lastProbeTime: null
+      lastTransitionTime: "2026-12-10T10:50:30Z"
+      observedGeneration: 1
+      status: "True"
+      type: PodScheduled
+  containerStatuses:
+    - containerID: docker://d5c9a5efcecc9a65410303151ae91a55c6f46f046e0f91944d24b070c263559e
+      image: registry.datadoghq.com/operator:1.32.0
+      imageID: docker-pullable://registry.datadoghq.com/operator@sha256:20e54617bbc599fadf08ded288829f854c999d4f996698c1246d00ecac59a879
+      lastState: {}
+      name: datadog-operator
+      ready: true
+      resources: {}
+      restartCount: 0
+      started: true
+      state:
+        running:
+          startedAt: "2026-12-10T10:50:30Z"
+      volumeMounts:
+        - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+          name: kube-api-access-x5mzg
+          readOnly: true
+          recursiveReadOnly: Disabled
+  hostIP: 192.168.5.15
+  hostIPs:
+    - ip: 192.168.5.15
+  observedGeneration: 1
+  phase: Running
+  podIP: 10.42.0.229
+  podIPs:
+    - ip: 10.42.0.229
+  qosClass: BestEffort
+  resources: {}
+  startTime: "2026-12-10T10:50:30Z"

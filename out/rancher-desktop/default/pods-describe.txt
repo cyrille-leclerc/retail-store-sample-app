@@ -1,0 +1,1054 @@
+Name:             carts-75dc7964b7-xnjkk
+Namespace:        default
+Priority:         0
+Service Account:  carts
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:19:53 +0100
+Labels:           admission.datadoghq.com/enabled=false
+                  app.kubernetes.io/component=service
+                  app.kubernetes.io/instance=carts
+                  app.kubernetes.io/name=carts
+                  app.kubernetes.io/owner=retail-store-sample
+                  pod-template-hash=75dc7964b7
+Annotations:      instrumentation.opentelemetry.io/inject-java: opentelemetry-operator-system/opentelemetry-kube-stack
+                  prometheus.io/path: /actuator/prometheus
+                  prometheus.io/port: 8080
+                  prometheus.io/scrape: true
+                  resource.opentelemetry.io/datadog.log.source: java
+                  resource.opentelemetry.io/service.name: carts
+                  resource.opentelemetry.io/service.namespace: retail-store-sample
+Status:           Running
+IP:               10.42.0.251
+IPs:
+  IP:           10.42.0.251
+Controlled By:  ReplicaSet/carts-75dc7964b7
+Init Containers:
+  opentelemetry-auto-instrumentation-java:
+    Container ID:  docker://41feae7c1ffb5538840c56fa71549388e55ce9c026f1dbd7afbd5ead7c382a18
+    Image:         datadog/dd-otel-autoinstrumentation-java:1.69.1-preview
+    Image ID:      docker-pullable://datadog/dd-otel-autoinstrumentation-java@sha256:1be1de75698543b7bd30fae76f3a7941b1bd4c1fb86976cfee8ea9612bc2d37e
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      cp
+      /javaagent.jar
+      /otel-auto-instrumentation-java/javaagent.jar
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Thu, 10 Dec 2026 12:19:54 +0100
+      Finished:     Thu, 10 Dec 2026 12:19:54 +0100
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /otel-auto-instrumentation-java from opentelemetry-auto-instrumentation-java (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-bvbdg (ro)
+Containers:
+  carts:
+    Container ID:   docker://929236b966fe1d7bef778b78ec833d8c6ecf104d12c25184cdd1bc78c94acbf5
+    Image:          public.ecr.aws/aws-containers/retail-store-sample-cart:1.6.3-ddot
+    Image ID:       docker-pullable://public.ecr.aws/aws-containers/retail-store-sample-cart@sha256:0b8d91ac42614cf200a5627302088c4e6b0eb317802560cb8a0ba247621588a1
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Thu, 10 Dec 2026 12:19:54 +0100
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  768Mi
+    Requests:
+      cpu:      256m
+      memory:   768Mi
+    Readiness:  http-get http://:8080/actuator/health/readiness delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      carts  ConfigMap  Optional: false
+    Environment:
+      OTEL_NODE_IP:                                        (v1:status.hostIP)
+      OTEL_POD_IP:                                         (v1:status.podIP)
+      JAVA_OPTS:                                          -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      LOGGING_STRUCTURED_FORMAT_CONSOLE:                  logstash
+      DD_AGENT_HOST:                                      datadog-agent.datadog.svc.cluster.local
+      DD_LOGS_INJECTION:                                  true
+      DD_LOGS_OTEL_ENABLED:                               true
+      DD_METRICS_OTEL_ENABLED:                            true
+      DD_TRACE_OTEL_ENABLED:                              true
+      DD_TRACE_OTEL_SEMANTICS_ENABLED:                    true
+      OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE:  delta
+      OTEL_SEMCONV_STABILITY_OPT_IN:                      http,database,rpc,messaging
+      OTEL_TRACES_EXPORTER:                               otlp
+      OTEL_TRACES_SPAN_METRICS_ENABLED:                   false
+      JAVA_TOOL_OPTIONS:                                   -javaagent:/otel-auto-instrumentation-java-carts/javaagent.jar
+      OTEL_SERVICE_NAME:                                  carts
+      OTEL_EXPORTER_OTLP_ENDPOINT:                        http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+      OTEL_RESOURCE_ATTRIBUTES_POD_NAME:                  carts-75dc7964b7-xnjkk (v1:metadata.name)
+      OTEL_RESOURCE_ATTRIBUTES_POD_UID:                    (v1:metadata.uid)
+      OTEL_RESOURCE_ATTRIBUTES_NODE_NAME:                  (v1:spec.nodeName)
+      OTEL_PROPAGATORS:                                   tracecontext,baggage
+      OTEL_TRACES_SAMPLER:                                parentbased_always_on
+      OTEL_RESOURCE_ATTRIBUTES:                           datadog.log.source=java,deployment.environment.name=production,k8s.cluster.name=rancher-desktop,k8s.container.name=carts,k8s.deployment.name=carts,k8s.deployment.uid=2e6491ef-9a2a-467d-9f89-7480a2c10111,k8s.namespace.name=default,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),k8s.pod.uid=$(OTEL_RESOURCE_ATTRIBUTES_POD_UID),k8s.replicaset.name=carts-75dc7964b7,k8s.replicaset.uid=a62000ae-453f-47a0-a6df-161c0f2ba027,service.instance.id=default.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).carts,service.namespace=retail-store-sample,service.version=1.6.3-ddot
+    Mounts:
+      /otel-auto-instrumentation-java-carts from opentelemetry-auto-instrumentation-java (rw)
+      /tmp from tmp-volume (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-bvbdg (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  tmp-volume:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     Memory
+    SizeLimit:  <unset>
+  kube-api-access-bvbdg:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+  opentelemetry-auto-instrumentation-java:
+    Type:        EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:      
+    SizeLimit:   200Mi
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             carts-dynamodb-6898674bfc-cls55
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:09:59 +0100
+Labels:           app.kubernetes.io/component=dynamodb
+                  app.kubernetes.io/instance=carts
+                  app.kubernetes.io/name=carts
+                  app.kubernetes.io/owner=retail-store-sample
+                  pod-template-hash=6898674bfc
+Annotations:      resource.opentelemetry.io/datadog.log.source: java
+                  resource.opentelemetry.io/service.name: carts-dynamodb
+                  resource.opentelemetry.io/service.namespace: retail-store-sample
+Status:           Running
+IP:               10.42.0.239
+IPs:
+  IP:           10.42.0.239
+Controlled By:  ReplicaSet/carts-dynamodb-6898674bfc
+Containers:
+  dynamodb:
+    Container ID:   docker://8276537bc2ca50db054301d620373ddae46065fa4d46121d74b5c5ce9e615f62
+    Image:          public.ecr.aws/aws-dynamodb-local/aws-dynamodb-local:1.25.1
+    Image ID:       docker-pullable://public.ecr.aws/aws-dynamodb-local/aws-dynamodb-local@sha256:58e980787da883cdc5b6d9c75f4b5f8946fcae9c73046a43f807b0f804f6fe4d
+    Port:           8000/TCP (dynamodb)
+    Host Port:      0/TCP (dynamodb)
+    State:          Running
+      Started:      Thu, 10 Dec 2026 12:09:59 +0100
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-2psgf (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-2psgf:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             catalog-b5884f74-qp79z
+Namespace:        default
+Priority:         0
+Service Account:  catalog
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:10:05 +0100
+Labels:           admission.datadoghq.com/enabled=false
+                  app.kubernetes.io/component=service
+                  app.kubernetes.io/instance=catalog
+                  app.kubernetes.io/name=catalog
+                  app.kubernetes.io/owner=retail-store-sample
+                  pod-template-hash=b5884f74
+Annotations:      instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+                  prometheus.io/path: /metrics
+                  prometheus.io/port: 8080
+                  prometheus.io/scrape: true
+                  resource.opentelemetry.io/datadog.log.source: go
+                  resource.opentelemetry.io/service.name: catalog
+                  resource.opentelemetry.io/service.namespace: retail-store-sample
+Status:           Running
+IP:               10.42.0.245
+IPs:
+  IP:           10.42.0.245
+Controlled By:  ReplicaSet/catalog-b5884f74
+Containers:
+  catalog:
+    Container ID:   docker://542bd39f0a4b33ddf5070c8739f6d296d74cdf8f17afcc2b273a52bfe8d895f0
+    Image:          public.ecr.aws/aws-containers/retail-store-sample-catalog:1.6.3-ddot
+    Image ID:       docker-pullable://public.ecr.aws/aws-containers/retail-store-sample-catalog@sha256:36d932dae1699ef143f3ca6a42e37d7533fa124e53523f1f8fd883f688216561
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Thu, 10 Dec 2026 12:10:05 +0100
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  256Mi
+    Requests:
+      cpu:      256m
+      memory:   256Mi
+    Readiness:  http-get http://:8080/health delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      catalog     ConfigMap  Optional: false
+      catalog-db  Secret     Optional: false
+    Environment:
+      OTEL_NODE_IP:                                        (v1:status.hostIP)
+      OTEL_POD_IP:                                         (v1:status.podIP)
+      RETAIL_CATALOG_LOG_FORMAT:                          json
+      DD_RUNTIME_METRICS_ENABLED:                         true
+      DD_AGENT_HOST:                                      datadog-agent.datadog.svc.cluster.local
+      DD_LOGS_INJECTION:                                  true
+      DD_LOGS_OTEL_ENABLED:                               true
+      DD_METRICS_OTEL_ENABLED:                            true
+      DD_TRACE_OTEL_ENABLED:                              true
+      DD_TRACE_OTEL_SEMANTICS_ENABLED:                    true
+      OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE:  delta
+      OTEL_SEMCONV_STABILITY_OPT_IN:                      http,database,rpc,messaging
+      OTEL_TRACES_EXPORTER:                               otlp
+      OTEL_TRACES_SPAN_METRICS_ENABLED:                   false
+      OTEL_SERVICE_NAME:                                  catalog
+      OTEL_EXPORTER_OTLP_ENDPOINT:                        http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+      OTEL_RESOURCE_ATTRIBUTES_POD_NAME:                  catalog-b5884f74-qp79z (v1:metadata.name)
+      OTEL_RESOURCE_ATTRIBUTES_POD_UID:                    (v1:metadata.uid)
+      OTEL_RESOURCE_ATTRIBUTES_NODE_NAME:                  (v1:spec.nodeName)
+      OTEL_PROPAGATORS:                                   tracecontext,baggage
+      OTEL_TRACES_SAMPLER:                                parentbased_always_on
+      OTEL_RESOURCE_ATTRIBUTES:                           datadog.log.source=go,deployment.environment.name=production,k8s.cluster.name=rancher-desktop,k8s.container.name=catalog,k8s.deployment.name=catalog,k8s.deployment.uid=62a6cd5f-e6bb-45ad-9624-23d761a47d60,k8s.namespace.name=default,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),k8s.pod.uid=$(OTEL_RESOURCE_ATTRIBUTES_POD_UID),k8s.replicaset.name=catalog-b5884f74,k8s.replicaset.uid=a57da703-2904-4193-8967-2da043b5ab6b,service.instance.id=default.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).catalog,service.namespace=retail-store-sample,service.version=1.6.3-ddot
+    Mounts:
+      /tmp from tmp-volume (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rs7l4 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  tmp-volume:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     Memory
+    SizeLimit:  <unset>
+  kube-api-access-rs7l4:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             catalog-mysql-0
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:10:03 +0100
+Labels:           app.kubernetes.io/component=mysql
+                  app.kubernetes.io/instance=catalog
+                  app.kubernetes.io/name=catalog
+                  app.kubernetes.io/owner=retail-store-sample
+                  apps.kubernetes.io/pod-index=0
+                  controller-revision-hash=catalog-mysql-85d8769557
+                  statefulset.kubernetes.io/pod-name=catalog-mysql-0
+Annotations:      resource.opentelemetry.io/datadog.log.source: mysql
+                  resource.opentelemetry.io/service.name: catalog-mysql
+                  resource.opentelemetry.io/service.namespace: retail-store-sample
+Status:           Running
+IP:               10.42.0.243
+IPs:
+  IP:           10.42.0.243
+Controlled By:  StatefulSet/catalog-mysql
+Containers:
+  mysql:
+    Container ID:   docker://55d4ca7507fc27d865b5dc68a0aad3f7de746b1ee3c2279d49cd9727724fd358
+    Image:          public.ecr.aws/docker/library/mysql:8.0
+    Image ID:       docker-pullable://public.ecr.aws/docker/library/mysql@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    Port:           3306/TCP (mysql)
+    Host Port:      0/TCP (mysql)
+    State:          Running
+      Started:      Thu, 10 Dec 2026 12:10:03 +0100
+    Ready:          True
+    Restart Count:  0
+    Environment:
+      MYSQL_ROOT_PASSWORD:  my-secret-pw
+      MYSQL_DATABASE:       catalog
+      MYSQL_USER:           <set to the key 'RETAIL_CATALOG_PERSISTENCE_USER' in secret 'catalog-db'>      Optional: false
+      MYSQL_PASSWORD:       <set to the key 'RETAIL_CATALOG_PERSISTENCE_PASSWORD' in secret 'catalog-db'>  Optional: false
+    Mounts:
+      /var/lib/mysql from data (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5h8d4 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+  kube-api-access-5h8d4:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             checkout-c59d8dd57-hcpwm
+Namespace:        default
+Priority:         0
+Service Account:  checkout
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:10:05 +0100
+Labels:           admission.datadoghq.com/enabled=false
+                  app.kubernetes.io/component=service
+                  app.kubernetes.io/instance=checkout
+                  app.kubernetes.io/name=checkout
+                  app.kubernetes.io/owner=retail-store-sample
+                  pod-template-hash=c59d8dd57
+Annotations:      instrumentation.opentelemetry.io/inject-nodejs: opentelemetry-operator-system/opentelemetry-kube-stack
+                  prometheus.io/path: /metrics
+                  prometheus.io/port: 8080
+                  prometheus.io/scrape: true
+                  resource.opentelemetry.io/datadog.log.source: nodejs
+                  resource.opentelemetry.io/service.name: checkout
+                  resource.opentelemetry.io/service.namespace: retail-store-sample
+Status:           Running
+IP:               10.42.0.247
+IPs:
+  IP:           10.42.0.247
+Controlled By:  ReplicaSet/checkout-c59d8dd57
+Init Containers:
+  opentelemetry-auto-instrumentation-nodejs:
+    Container ID:  docker://169c885fdfc58766c4c5a2fa2cad75ea8139963fb9d33e4842eece13652415c9
+    Image:         datadog/dd-otel-autoinstrumentation-js:6.27.0-preview
+    Image ID:      docker-pullable://datadog/dd-otel-autoinstrumentation-js@sha256:287bf6d7d5768777e232aa73896273bc30a7261589a28153d03de8c8a0289c27
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      cp
+      -r
+      /autoinstrumentation/.
+      /otel-auto-instrumentation-nodejs
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Thu, 10 Dec 2026 12:10:06 +0100
+      Finished:     Thu, 10 Dec 2026 12:10:07 +0100
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /otel-auto-instrumentation-nodejs from opentelemetry-auto-instrumentation-nodejs (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-8z6qj (ro)
+Containers:
+  checkout:
+    Container ID:   docker://3623f24cb1b2d3ad6ed1a2f766de0eff6fb345dd23f59f42e7e1b3ee918c3ede
+    Image:          public.ecr.aws/aws-containers/retail-store-sample-checkout:1.6.3-ddot
+    Image ID:       docker-pullable://public.ecr.aws/aws-containers/retail-store-sample-checkout@sha256:e3f5c445ca7715d49f93452a4ec11ad8082cfa740aff6ed317f56acee6073075
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Thu, 10 Dec 2026 12:10:08 +0100
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  256Mi
+    Requests:
+      cpu:      128m
+      memory:   256Mi
+    Readiness:  http-get http://:8080/health delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      checkout  ConfigMap  Optional: false
+    Environment:
+      OTEL_NODE_IP:                                        (v1:status.hostIP)
+      OTEL_POD_IP:                                         (v1:status.podIP)
+      RETAIL_CHECKOUT_LOG_FORMAT:                         json
+      DD_RUNTIME_METRICS_ENABLED:                         true
+      DD_LOGS_OTEL_ENABLED:                               false
+      DD_AGENT_HOST:                                      datadog-agent.datadog.svc.cluster.local
+      DD_LOGS_INJECTION:                                  true
+      DD_METRICS_OTEL_ENABLED:                            true
+      DD_TRACE_OTEL_ENABLED:                              true
+      DD_TRACE_OTEL_SEMANTICS_ENABLED:                    true
+      OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE:  delta
+      OTEL_SEMCONV_STABILITY_OPT_IN:                      http,database,rpc,messaging
+      OTEL_TRACES_EXPORTER:                               otlp
+      OTEL_TRACES_SPAN_METRICS_ENABLED:                   false
+      NODE_OPTIONS:                                        --require /otel-auto-instrumentation-nodejs/autoinstrumentation.js
+      OTEL_METRICS_EXPORTER:                              otlp
+      OTEL_SERVICE_NAME:                                  checkout
+      OTEL_EXPORTER_OTLP_ENDPOINT:                        http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+      OTEL_RESOURCE_ATTRIBUTES_POD_NAME:                  checkout-c59d8dd57-hcpwm (v1:metadata.name)
+      OTEL_RESOURCE_ATTRIBUTES_POD_UID:                    (v1:metadata.uid)
+      OTEL_RESOURCE_ATTRIBUTES_NODE_NAME:                  (v1:spec.nodeName)
+      OTEL_PROPAGATORS:                                   tracecontext,baggage
+      OTEL_TRACES_SAMPLER:                                parentbased_always_on
+      OTEL_RESOURCE_ATTRIBUTES:                           datadog.log.source=nodejs,deployment.environment.name=production,k8s.cluster.name=rancher-desktop,k8s.container.name=checkout,k8s.deployment.name=checkout,k8s.deployment.uid=abe18a16-2b10-4150-aeab-6d6bf3814706,k8s.namespace.name=default,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),k8s.pod.uid=$(OTEL_RESOURCE_ATTRIBUTES_POD_UID),k8s.replicaset.name=checkout-c59d8dd57,k8s.replicaset.uid=1786ca13-74c8-4a68-be61-37b806fd1013,service.instance.id=default.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).checkout,service.namespace=retail-store-sample,service.version=1.6.3-ddot
+    Mounts:
+      /otel-auto-instrumentation-nodejs from opentelemetry-auto-instrumentation-nodejs (rw)
+      /tmp from tmp-volume (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-8z6qj (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  tmp-volume:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     Memory
+    SizeLimit:  <unset>
+  kube-api-access-8z6qj:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+  opentelemetry-auto-instrumentation-nodejs:
+    Type:        EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:      
+    SizeLimit:   200Mi
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             checkout-redis-6b7c7b9b5d-hn9t4
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:09:59 +0100
+Labels:           app.kubernetes.io/component=redis
+                  app.kubernetes.io/instance=checkout
+                  app.kubernetes.io/name=checkout
+                  app.kubernetes.io/owner=retail-store-sample
+                  pod-template-hash=6b7c7b9b5d
+Annotations:      resource.opentelemetry.io/datadog.log.source: redis
+                  resource.opentelemetry.io/service.name: checkout-redis
+                  resource.opentelemetry.io/service.namespace: retail-store-sample
+Status:           Running
+IP:               10.42.0.240
+IPs:
+  IP:           10.42.0.240
+Controlled By:  ReplicaSet/checkout-redis-6b7c7b9b5d
+Containers:
+  redis:
+    Container ID:   docker://b3edf8451369e239d05555deb7d7bd7fc57b0cd41390333008f2ea16de7711aa
+    Image:          redis:6.0-alpine
+    Image ID:       docker-pullable://redis@sha256:2b35fc7d2908e25aa6aa197f97882c8a67829d3b106ad5ea5c8028f816f26aa8
+    Port:           6379/TCP (redis)
+    Host Port:      0/TCP (redis)
+    State:          Running
+      Started:      Thu, 10 Dec 2026 12:10:00 +0100
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-wplhf (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-wplhf:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             load-generator
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 11:52:39 +0100
+Labels:           app=load-generator
+Annotations:      <none>
+Status:           Succeeded
+IP:               10.42.0.236
+IPs:
+  IP:  10.42.0.236
+Containers:
+  artillery:
+    Container ID:  docker://5468722687bd5f9ca7cbb4b134f86827959ce41543e2093d19ef64f806c4c40f
+    Image:         artilleryio/artillery:2.0.22
+    Image ID:      docker-pullable://artilleryio/artillery@sha256:44cc47f060990a5ac88186887e3a631429b9f2e7447ead34c8ba8dd42c30351f
+    Port:          <none>
+    Host Port:     <none>
+    Args:
+      run
+      -t
+      http://ui.default.svc
+      /scripts/scenario.yml
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Thu, 10 Dec 2026 11:53:37 +0100
+      Finished:     Thu, 10 Dec 2026 11:54:45 +0100
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /scripts from scripts (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-pvsdp (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  scripts:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      loadgen-scripts
+    Optional:  false
+  kube-api-access-pvsdp:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             load-generator-2
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:10:49 +0100
+Labels:           app=load-generator
+Annotations:      <none>
+Status:           Succeeded
+IP:               10.42.0.249
+IPs:
+  IP:  10.42.0.249
+Containers:
+  artillery:
+    Container ID:  docker://0d84f1c8763238c2f753c0ec9ae5c07dce080aa43eb2b4888f6593983f7ced1f
+    Image:         artilleryio/artillery:2.0.22
+    Image ID:      docker-pullable://artilleryio/artillery@sha256:44cc47f060990a5ac88186887e3a631429b9f2e7447ead34c8ba8dd42c30351f
+    Port:          <none>
+    Host Port:     <none>
+    Args:
+      run
+      -t
+      http://ui.default.svc
+      /scripts/scenario.yml
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Thu, 10 Dec 2026 12:10:50 +0100
+      Finished:     Thu, 10 Dec 2026 12:14:00 +0100
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /scripts from scripts (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-9q8rh (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  scripts:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      loadgen-scripts-2
+    Optional:  false
+  kube-api-access-9q8rh:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             load-generator-3
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:20:16 +0100
+Labels:           app=load-generator
+Annotations:      <none>
+Status:           Succeeded
+IP:               10.42.0.253
+IPs:
+  IP:  10.42.0.253
+Containers:
+  artillery:
+    Container ID:  docker://8df40069949b257ccc686eff7bf2f33ddd1e0f75ed5f2e13f5b2fcb82060c01a
+    Image:         artilleryio/artillery:2.0.22
+    Image ID:      docker-pullable://artilleryio/artillery@sha256:44cc47f060990a5ac88186887e3a631429b9f2e7447ead34c8ba8dd42c30351f
+    Port:          <none>
+    Host Port:     <none>
+    Args:
+      run
+      -t
+      http://ui.default.svc
+      /scripts/scenario.yml
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Thu, 10 Dec 2026 12:20:16 +0100
+      Finished:     Thu, 10 Dec 2026 12:23:26 +0100
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /scripts from scripts (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-kmfrs (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  scripts:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      loadgen-scripts-2
+    Optional:  false
+  kube-api-access-kmfrs:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             orders-5c547cbbcd-hjg6b
+Namespace:        default
+Priority:         0
+Service Account:  orders
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:19:53 +0100
+Labels:           admission.datadoghq.com/enabled=false
+                  app.kubernetes.io/component=service
+                  app.kubernetes.io/instance=orders
+                  app.kubernetes.io/name=orders
+                  app.kubernetes.io/owner=retail-store-sample
+                  pod-template-hash=5c547cbbcd
+Annotations:      instrumentation.opentelemetry.io/inject-java: opentelemetry-operator-system/opentelemetry-kube-stack
+                  prometheus.io/path: /actuator/prometheus
+                  prometheus.io/port: 8080
+                  prometheus.io/scrape: true
+                  resource.opentelemetry.io/datadog.log.source: java
+                  resource.opentelemetry.io/service.name: orders
+                  resource.opentelemetry.io/service.namespace: retail-store-sample
+Status:           Running
+IP:               10.42.0.250
+IPs:
+  IP:           10.42.0.250
+Controlled By:  ReplicaSet/orders-5c547cbbcd
+Init Containers:
+  opentelemetry-auto-instrumentation-java:
+    Container ID:  docker://2868b4bf4730785fc180193d4d7e6504f8ac60224758dea7a877011e8fdbd2eb
+    Image:         datadog/dd-otel-autoinstrumentation-java:1.69.1-preview
+    Image ID:      docker-pullable://datadog/dd-otel-autoinstrumentation-java@sha256:1be1de75698543b7bd30fae76f3a7941b1bd4c1fb86976cfee8ea9612bc2d37e
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      cp
+      /javaagent.jar
+      /otel-auto-instrumentation-java/javaagent.jar
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Thu, 10 Dec 2026 12:19:54 +0100
+      Finished:     Thu, 10 Dec 2026 12:19:54 +0100
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /otel-auto-instrumentation-java from opentelemetry-auto-instrumentation-java (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-vqjgc (ro)
+Containers:
+  orders:
+    Container ID:   docker://736314d2aef6effe87aabd839522ce5b9ea396fb4eb91983bcf1a27523f9e6ce
+    Image:          public.ecr.aws/aws-containers/retail-store-sample-orders:1.6.3-ddot
+    Image ID:       docker-pullable://public.ecr.aws/aws-containers/retail-store-sample-orders@sha256:d44667e246e348e4b84df27526a8ef50d560339902d412a66b5ffaaacae4cf2e
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Thu, 10 Dec 2026 12:19:54 +0100
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  768Mi
+    Requests:
+      cpu:      256m
+      memory:   768Mi
+    Readiness:  http-get http://:8080/actuator/health/readiness delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      orders-rabbitmq  Secret     Optional: false
+      orders-db        Secret     Optional: false
+      orders           ConfigMap  Optional: false
+    Environment:
+      OTEL_NODE_IP:                                        (v1:status.hostIP)
+      OTEL_POD_IP:                                         (v1:status.podIP)
+      JAVA_OPTS:                                          -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      LOGGING_STRUCTURED_FORMAT_CONSOLE:                  logstash
+      DD_AGENT_HOST:                                      datadog-agent.datadog.svc.cluster.local
+      DD_LOGS_INJECTION:                                  true
+      DD_LOGS_OTEL_ENABLED:                               true
+      DD_METRICS_OTEL_ENABLED:                            true
+      DD_TRACE_OTEL_ENABLED:                              true
+      DD_TRACE_OTEL_SEMANTICS_ENABLED:                    true
+      OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE:  delta
+      OTEL_SEMCONV_STABILITY_OPT_IN:                      http,database,rpc,messaging
+      OTEL_TRACES_EXPORTER:                               otlp
+      OTEL_TRACES_SPAN_METRICS_ENABLED:                   false
+      JAVA_TOOL_OPTIONS:                                   -javaagent:/otel-auto-instrumentation-java-orders/javaagent.jar
+      OTEL_SERVICE_NAME:                                  orders
+      OTEL_EXPORTER_OTLP_ENDPOINT:                        http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+      OTEL_RESOURCE_ATTRIBUTES_POD_NAME:                  orders-5c547cbbcd-hjg6b (v1:metadata.name)
+      OTEL_RESOURCE_ATTRIBUTES_POD_UID:                    (v1:metadata.uid)
+      OTEL_RESOURCE_ATTRIBUTES_NODE_NAME:                  (v1:spec.nodeName)
+      OTEL_PROPAGATORS:                                   tracecontext,baggage
+      OTEL_TRACES_SAMPLER:                                parentbased_always_on
+      OTEL_RESOURCE_ATTRIBUTES:                           datadog.log.source=java,deployment.environment.name=production,k8s.cluster.name=rancher-desktop,k8s.container.name=orders,k8s.deployment.name=orders,k8s.deployment.uid=ec259ef4-5b25-467e-9091-cf08b8bf588b,k8s.namespace.name=default,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),k8s.pod.uid=$(OTEL_RESOURCE_ATTRIBUTES_POD_UID),k8s.replicaset.name=orders-5c547cbbcd,k8s.replicaset.uid=5670fd61-7e32-441d-bdc2-27b14284f3c8,service.instance.id=default.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).orders,service.namespace=retail-store-sample,service.version=1.6.3-ddot
+    Mounts:
+      /otel-auto-instrumentation-java-orders from opentelemetry-auto-instrumentation-java (rw)
+      /tmp from tmp-volume (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-vqjgc (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  tmp-volume:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     Memory
+    SizeLimit:  <unset>
+  kube-api-access-vqjgc:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+  opentelemetry-auto-instrumentation-java:
+    Type:        EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:      
+    SizeLimit:   200Mi
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             orders-postgresql-0
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:10:00 +0100
+Labels:           app.kubernetes.io/component=postgresql
+                  app.kubernetes.io/instance=orders
+                  app.kubernetes.io/name=orders
+                  app.kubernetes.io/owner=retail-store-sample
+                  apps.kubernetes.io/pod-index=0
+                  controller-revision-hash=orders-postgresql-7d88c85899
+                  statefulset.kubernetes.io/pod-name=orders-postgresql-0
+Annotations:      resource.opentelemetry.io/datadog.log.source: postgresql
+                  resource.opentelemetry.io/service.name: orders-postgresql
+                  resource.opentelemetry.io/service.namespace: retail-store-sample
+Status:           Running
+IP:               10.42.0.241
+IPs:
+  IP:           10.42.0.241
+Controlled By:  StatefulSet/orders-postgresql
+Containers:
+  postgresql:
+    Container ID:   docker://866deaf20338966a68422890deca0c38abad91fe8695465916988132e9b648f2
+    Image:          public.ecr.aws/docker/library/postgres:16.1
+    Image ID:       docker-pullable://public.ecr.aws/docker/library/postgres@sha256:09f23e02d76670d3b346a3c00aa33a27cf57aab8341eedfcdaed41459d14f5c4
+    Port:           5432/TCP (postgresql)
+    Host Port:      0/TCP (postgresql)
+    State:          Running
+      Started:      Thu, 10 Dec 2026 12:10:00 +0100
+    Ready:          True
+    Restart Count:  0
+    Environment:
+      POSTGRES_DB:        orders
+      POSTGRES_USER:      <set to the key 'RETAIL_ORDERS_PERSISTENCE_USERNAME' in secret 'orders-db'>  Optional: false
+      POSTGRES_PASSWORD:  <set to the key 'RETAIL_ORDERS_PERSISTENCE_PASSWORD' in secret 'orders-db'>  Optional: false
+      PGDATA:             /data/pgdata
+    Mounts:
+      /data from data (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-j9b4d (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+  kube-api-access-j9b4d:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             orders-rabbitmq-0
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:10:01 +0100
+Labels:           app.kubernetes.io/component=rabbitmq
+                  app.kubernetes.io/instance=orders
+                  app.kubernetes.io/name=orders
+                  app.kubernetes.io/owner=retail-store-sample
+                  apps.kubernetes.io/pod-index=0
+                  controller-revision-hash=orders-rabbitmq-849df9495b
+                  statefulset.kubernetes.io/pod-name=orders-rabbitmq-0
+Annotations:      resource.opentelemetry.io/datadog.log.source: rabbitmq
+                  resource.opentelemetry.io/service.name: orders-rabbitmq
+                  resource.opentelemetry.io/service.namespace: retail-store-sample
+Status:           Running
+IP:               10.42.0.242
+IPs:
+  IP:           10.42.0.242
+Controlled By:  StatefulSet/orders-rabbitmq
+Containers:
+  rabbitmq:
+    Container ID:   docker://7a767e983d245aeb37f8c6acf2aab3d98f523998bd88be2ef57d49e3da31cf50
+    Image:          public.ecr.aws/docker/library/rabbitmq:3-management
+    Image ID:       docker-pullable://public.ecr.aws/docker/library/rabbitmq@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69
+    Ports:          5672/TCP (amqp), 15672/TCP (http)
+    Host Ports:     0/TCP (amqp), 0/TCP (http)
+    State:          Running
+      Started:      Thu, 10 Dec 2026 12:10:01 +0100
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/lib/rabbitmq/mnesia from data (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-xmfcq (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+  kube-api-access-xmfcq:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             ui-79d9c98568-v8zq4
+Namespace:        default
+Priority:         0
+Service Account:  ui
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 12:19:53 +0100
+Labels:           admission.datadoghq.com/enabled=false
+                  app.kubernetes.io/component=service
+                  app.kubernetes.io/instance=ui
+                  app.kubernetes.io/name=ui
+                  app.kubernetes.io/owner=retail-store-sample
+                  pod-template-hash=79d9c98568
+Annotations:      instrumentation.opentelemetry.io/inject-java: opentelemetry-operator-system/opentelemetry-kube-stack
+                  prometheus.io/path: /actuator/prometheus
+                  prometheus.io/port: 8080
+                  prometheus.io/scrape: true
+                  resource.opentelemetry.io/datadog.log.source: java
+                  resource.opentelemetry.io/service.name: ui
+                  resource.opentelemetry.io/service.namespace: retail-store-sample
+Status:           Running
+IP:               10.42.0.252
+IPs:
+  IP:           10.42.0.252
+Controlled By:  ReplicaSet/ui-79d9c98568
+Init Containers:
+  opentelemetry-auto-instrumentation-java:
+    Container ID:  docker://8288251ec7cb173b719b835aa9f9ca6b8df9dee1389efeb543c5095b1c8602a6
+    Image:         datadog/dd-otel-autoinstrumentation-java:1.69.1-preview
+    Image ID:      docker-pullable://datadog/dd-otel-autoinstrumentation-java@sha256:1be1de75698543b7bd30fae76f3a7941b1bd4c1fb86976cfee8ea9612bc2d37e
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      cp
+      /javaagent.jar
+      /otel-auto-instrumentation-java/javaagent.jar
+    State:          Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Thu, 10 Dec 2026 12:19:54 +0100
+      Finished:     Thu, 10 Dec 2026 12:19:54 +0100
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /otel-auto-instrumentation-java from opentelemetry-auto-instrumentation-java (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-s8x5v (ro)
+Containers:
+  ui:
+    Container ID:   docker://9254183eb99575d9fd5877a5c14a0f1fa335c556f89721994014641e1d45ad23
+    Image:          public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3-ddot
+    Image ID:       docker-pullable://public.ecr.aws/aws-containers/retail-store-sample-ui@sha256:fa8e16e1cd7393651b826380098daa55948b1af2495af36ef26518edc847634a
+    Port:           8080/TCP (http)
+    Host Port:      0/TCP (http)
+    State:          Running
+      Started:      Thu, 10 Dec 2026 12:19:55 +0100
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  768Mi
+    Requests:
+      cpu:      128m
+      memory:   768Mi
+    Readiness:  http-get http://:8080/actuator/health/readiness delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      ui  ConfigMap  Optional: false
+    Environment:
+      OTEL_NODE_IP:                                        (v1:status.hostIP)
+      OTEL_POD_IP:                                         (v1:status.podIP)
+      JAVA_OPTS:                                          -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      METADATA_KUBERNETES_POD_NAME:                       ui-79d9c98568-v8zq4 (v1:metadata.name)
+      METADATA_KUBERNETES_NAMESPACE:                      default (v1:metadata.namespace)
+      METADATA_KUBERNETES_NODE_NAME:                       (v1:spec.nodeName)
+      LOGGING_STRUCTURED_FORMAT_CONSOLE:                  logstash
+      DD_AGENT_HOST:                                      datadog-agent.datadog.svc.cluster.local
+      DD_LOGS_INJECTION:                                  true
+      DD_LOGS_OTEL_ENABLED:                               true
+      DD_METRICS_OTEL_ENABLED:                            true
+      DD_TRACE_OTEL_ENABLED:                              true
+      DD_TRACE_OTEL_SEMANTICS_ENABLED:                    true
+      OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE:  delta
+      OTEL_SEMCONV_STABILITY_OPT_IN:                      http,database,rpc,messaging
+      OTEL_TRACES_EXPORTER:                               otlp
+      OTEL_TRACES_SPAN_METRICS_ENABLED:                   false
+      JAVA_TOOL_OPTIONS:                                   -javaagent:/otel-auto-instrumentation-java-ui/javaagent.jar
+      OTEL_SERVICE_NAME:                                  ui
+      OTEL_EXPORTER_OTLP_ENDPOINT:                        http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+      OTEL_RESOURCE_ATTRIBUTES_POD_NAME:                  ui-79d9c98568-v8zq4 (v1:metadata.name)
+      OTEL_RESOURCE_ATTRIBUTES_POD_UID:                    (v1:metadata.uid)
+      OTEL_RESOURCE_ATTRIBUTES_NODE_NAME:                  (v1:spec.nodeName)
+      OTEL_PROPAGATORS:                                   tracecontext,baggage
+      OTEL_TRACES_SAMPLER:                                parentbased_always_on
+      OTEL_RESOURCE_ATTRIBUTES:                           datadog.log.source=java,deployment.environment.name=production,k8s.cluster.name=rancher-desktop,k8s.container.name=ui,k8s.deployment.name=ui,k8s.deployment.uid=0bfc7111-c753-4c8d-add1-2924ce782512,k8s.namespace.name=default,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),k8s.pod.uid=$(OTEL_RESOURCE_ATTRIBUTES_POD_UID),k8s.replicaset.name=ui-79d9c98568,k8s.replicaset.uid=4ecd97ee-0dec-4e6d-aac3-ca790c2d90e2,service.instance.id=default.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).ui,service.namespace=retail-store-sample,service.version=1.6.3-ddot
+    Mounts:
+      /otel-auto-instrumentation-java-ui from opentelemetry-auto-instrumentation-java (rw)
+      /tmp from tmp-volume (rw)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-s8x5v (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  tmp-volume:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     Memory
+    SizeLimit:  <unset>
+  kube-api-access-s8x5v:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+  opentelemetry-auto-instrumentation-java:
+    Type:        EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:      
+    SizeLimit:   200Mi
+QoS Class:       Burstable
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s

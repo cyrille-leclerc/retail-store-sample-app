@@ -1,0 +1,3 @@
+apiKeyExistingSecret: datadog-secret
+clusterName: rancher-desktop
+site: datadoghq.eu

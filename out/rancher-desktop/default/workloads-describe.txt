@@ -1,0 +1,549 @@
+Name:                   carts
+Namespace:              default
+CreationTimestamp:      Thu, 10 Dec 2026 11:48:43 +0100
+Labels:                 app.kubernetes.io/component=service
+                        app.kubernetes.io/instance=carts
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=carts
+                        app.kubernetes.io/owner=retail-store-sample
+                        helm.sh/chart=carts-1.6.3
+Annotations:            deployment.kubernetes.io/revision: 3
+Selector:               app.kubernetes.io/component=service,app.kubernetes.io/instance=carts,app.kubernetes.io/name=carts,app.kubernetes.io/owner=retail-store-sample
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  1 max unavailable, 25% max surge
+Pod Template:
+  Labels:           admission.datadoghq.com/enabled=false
+                    app.kubernetes.io/component=service
+                    app.kubernetes.io/instance=carts
+                    app.kubernetes.io/name=carts
+                    app.kubernetes.io/owner=retail-store-sample
+  Annotations:      instrumentation.opentelemetry.io/inject-java: opentelemetry-operator-system/opentelemetry-kube-stack
+                    prometheus.io/path: /actuator/prometheus
+                    prometheus.io/port: 8080
+                    prometheus.io/scrape: true
+                    resource.opentelemetry.io/datadog.log.source: java
+                    resource.opentelemetry.io/service.name: carts
+                    resource.opentelemetry.io/service.namespace: retail-store-sample
+  Service Account:  carts
+  Containers:
+   carts:
+    Image:      public.ecr.aws/aws-containers/retail-store-sample-cart:1.6.3-ddot
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      memory:  768Mi
+    Requests:
+      cpu:      256m
+      memory:   768Mi
+    Readiness:  http-get http://:8080/actuator/health/readiness delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      carts  ConfigMap  Optional: false
+    Environment:
+      JAVA_OPTS:                          -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      LOGGING_STRUCTURED_FORMAT_CONSOLE:  logstash
+    Mounts:
+      /tmp from tmp-volume (rw)
+  Volumes:
+   tmp-volume:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        Memory
+    SizeLimit:     <unset>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  carts-57bbc684b7 (0/0 replicas created), carts-66b747b95 (0/0 replicas created)
+NewReplicaSet:   carts-75dc7964b7 (1/1 replicas created)
+
+
+Name:                   carts-dynamodb
+Namespace:              default
+CreationTimestamp:      Thu, 10 Dec 2026 11:48:43 +0100
+Labels:                 app.kubernetes.io/component=dynamodb
+                        app.kubernetes.io/instance=carts
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=carts
+                        app.kubernetes.io/owner=retail-store-sample
+                        helm.sh/chart=carts-1.6.3
+Annotations:            deployment.kubernetes.io/revision: 2
+Selector:               app.kubernetes.io/component=dynamodb,app.kubernetes.io/instance=carts,app.kubernetes.io/name=carts,app.kubernetes.io/owner=retail-store-sample
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:       app.kubernetes.io/component=dynamodb
+                app.kubernetes.io/instance=carts
+                app.kubernetes.io/name=carts
+                app.kubernetes.io/owner=retail-store-sample
+  Annotations:  resource.opentelemetry.io/datadog.log.source: java
+                resource.opentelemetry.io/service.name: carts-dynamodb
+                resource.opentelemetry.io/service.namespace: retail-store-sample
+  Containers:
+   dynamodb:
+    Image:         public.ecr.aws/aws-dynamodb-local/aws-dynamodb-local:1.25.1
+    Port:          8000/TCP (dynamodb)
+    Host Port:     0/TCP (dynamodb)
+    Environment:   <none>
+    Mounts:        <none>
+  Volumes:         <none>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  carts-dynamodb-6bd99dc5d5 (0/0 replicas created)
+NewReplicaSet:   carts-dynamodb-6898674bfc (1/1 replicas created)
+
+
+Name:                   catalog
+Namespace:              default
+CreationTimestamp:      Thu, 10 Dec 2026 11:48:43 +0100
+Labels:                 app.kubernetes.io/component=service
+                        app.kubernetes.io/instance=catalog
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=catalog
+                        app.kubernetes.io/owner=retail-store-sample
+                        helm.sh/chart=catalog-1.6.3
+Annotations:            deployment.kubernetes.io/revision: 2
+Selector:               app.kubernetes.io/component=service,app.kubernetes.io/instance=catalog,app.kubernetes.io/name=catalog,app.kubernetes.io/owner=retail-store-sample
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  1 max unavailable, 25% max surge
+Pod Template:
+  Labels:           admission.datadoghq.com/enabled=false
+                    app.kubernetes.io/component=service
+                    app.kubernetes.io/instance=catalog
+                    app.kubernetes.io/name=catalog
+                    app.kubernetes.io/owner=retail-store-sample
+  Annotations:      instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+                    prometheus.io/path: /metrics
+                    prometheus.io/port: 8080
+                    prometheus.io/scrape: true
+                    resource.opentelemetry.io/datadog.log.source: go
+                    resource.opentelemetry.io/service.name: catalog
+                    resource.opentelemetry.io/service.namespace: retail-store-sample
+  Service Account:  catalog
+  Containers:
+   catalog:
+    Image:      public.ecr.aws/aws-containers/retail-store-sample-catalog:1.6.3-ddot
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      memory:  256Mi
+    Requests:
+      cpu:      256m
+      memory:   256Mi
+    Readiness:  http-get http://:8080/health delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      catalog     ConfigMap  Optional: false
+      catalog-db  Secret     Optional: false
+    Environment:
+      RETAIL_CATALOG_LOG_FORMAT:   json
+      DD_RUNTIME_METRICS_ENABLED:  true
+    Mounts:
+      /tmp from tmp-volume (rw)
+  Volumes:
+   tmp-volume:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        Memory
+    SizeLimit:     <unset>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  catalog-7dcbb6f4cf (0/0 replicas created)
+NewReplicaSet:   catalog-b5884f74 (1/1 replicas created)
+
+
+Name:                   checkout
+Namespace:              default
+CreationTimestamp:      Thu, 10 Dec 2026 11:48:43 +0100
+Labels:                 app.kubernetes.io/component=service
+                        app.kubernetes.io/instance=checkout
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=checkout
+                        app.kubernetes.io/owner=retail-store-sample
+                        helm.sh/chart=checkout-1.6.3
+Annotations:            deployment.kubernetes.io/revision: 2
+Selector:               app.kubernetes.io/component=service,app.kubernetes.io/instance=checkout,app.kubernetes.io/name=checkout,app.kubernetes.io/owner=retail-store-sample
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  1 max unavailable, 25% max surge
+Pod Template:
+  Labels:           admission.datadoghq.com/enabled=false
+                    app.kubernetes.io/component=service
+                    app.kubernetes.io/instance=checkout
+                    app.kubernetes.io/name=checkout
+                    app.kubernetes.io/owner=retail-store-sample
+  Annotations:      instrumentation.opentelemetry.io/inject-nodejs: opentelemetry-operator-system/opentelemetry-kube-stack
+                    prometheus.io/path: /metrics
+                    prometheus.io/port: 8080
+                    prometheus.io/scrape: true
+                    resource.opentelemetry.io/datadog.log.source: nodejs
+                    resource.opentelemetry.io/service.name: checkout
+                    resource.opentelemetry.io/service.namespace: retail-store-sample
+  Service Account:  checkout
+  Containers:
+   checkout:
+    Image:      public.ecr.aws/aws-containers/retail-store-sample-checkout:1.6.3-ddot
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      memory:  256Mi
+    Requests:
+      cpu:      128m
+      memory:   256Mi
+    Readiness:  http-get http://:8080/health delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      checkout  ConfigMap  Optional: false
+    Environment:
+      RETAIL_CHECKOUT_LOG_FORMAT:  json
+      DD_RUNTIME_METRICS_ENABLED:  true
+    Mounts:
+      /tmp from tmp-volume (rw)
+  Volumes:
+   tmp-volume:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        Memory
+    SizeLimit:     <unset>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  checkout-67c7b879f6 (0/0 replicas created)
+NewReplicaSet:   checkout-c59d8dd57 (1/1 replicas created)
+
+
+Name:                   checkout-redis
+Namespace:              default
+CreationTimestamp:      Thu, 10 Dec 2026 11:48:43 +0100
+Labels:                 app.kubernetes.io/component=redis
+                        app.kubernetes.io/instance=checkout
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=checkout
+                        app.kubernetes.io/owner=retail-store-sample
+                        helm.sh/chart=checkout-1.6.3
+Annotations:            deployment.kubernetes.io/revision: 2
+Selector:               app.kubernetes.io/component=redis,app.kubernetes.io/instance=checkout,app.kubernetes.io/name=checkout,app.kubernetes.io/owner=retail-store-sample
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:       app.kubernetes.io/component=redis
+                app.kubernetes.io/instance=checkout
+                app.kubernetes.io/name=checkout
+                app.kubernetes.io/owner=retail-store-sample
+  Annotations:  resource.opentelemetry.io/datadog.log.source: redis
+                resource.opentelemetry.io/service.name: checkout-redis
+                resource.opentelemetry.io/service.namespace: retail-store-sample
+  Containers:
+   redis:
+    Image:         redis:6.0-alpine
+    Port:          6379/TCP (redis)
+    Host Port:     0/TCP (redis)
+    Environment:   <none>
+    Mounts:        <none>
+  Volumes:         <none>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  checkout-redis-56bd4b9699 (0/0 replicas created)
+NewReplicaSet:   checkout-redis-6b7c7b9b5d (1/1 replicas created)
+
+
+Name:                   orders
+Namespace:              default
+CreationTimestamp:      Thu, 10 Dec 2026 11:48:43 +0100
+Labels:                 app.kubernetes.io/component=service
+                        app.kubernetes.io/instance=orders
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=orders
+                        app.kubernetes.io/owner=retail-store-sample
+                        helm.sh/chart=orders-1.6.3
+Annotations:            deployment.kubernetes.io/revision: 3
+Selector:               app.kubernetes.io/component=service,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  1 max unavailable, 25% max surge
+Pod Template:
+  Labels:           admission.datadoghq.com/enabled=false
+                    app.kubernetes.io/component=service
+                    app.kubernetes.io/instance=orders
+                    app.kubernetes.io/name=orders
+                    app.kubernetes.io/owner=retail-store-sample
+  Annotations:      instrumentation.opentelemetry.io/inject-java: opentelemetry-operator-system/opentelemetry-kube-stack
+                    prometheus.io/path: /actuator/prometheus
+                    prometheus.io/port: 8080
+                    prometheus.io/scrape: true
+                    resource.opentelemetry.io/datadog.log.source: java
+                    resource.opentelemetry.io/service.name: orders
+                    resource.opentelemetry.io/service.namespace: retail-store-sample
+  Service Account:  orders
+  Containers:
+   orders:
+    Image:      public.ecr.aws/aws-containers/retail-store-sample-orders:1.6.3-ddot
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      memory:  768Mi
+    Requests:
+      cpu:      256m
+      memory:   768Mi
+    Readiness:  http-get http://:8080/actuator/health/readiness delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      orders-rabbitmq  Secret     Optional: false
+      orders-db        Secret     Optional: false
+      orders           ConfigMap  Optional: false
+    Environment:
+      JAVA_OPTS:                          -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      LOGGING_STRUCTURED_FORMAT_CONSOLE:  logstash
+    Mounts:
+      /tmp from tmp-volume (rw)
+  Volumes:
+   tmp-volume:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        Memory
+    SizeLimit:     <unset>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  orders-57d684d69b (0/0 replicas created), orders-57b7fdd8c8 (0/0 replicas created)
+NewReplicaSet:   orders-5c547cbbcd (1/1 replicas created)
+
+
+Name:                   ui
+Namespace:              default
+CreationTimestamp:      Thu, 10 Dec 2026 11:48:43 +0100
+Labels:                 app.kubernetes.io/component=service
+                        app.kubernetes.io/instance=ui
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=ui
+                        app.kubernetes.io/owner=retail-store-sample
+                        helm.sh/chart=ui-1.6.3
+Annotations:            deployment.kubernetes.io/revision: 3
+Selector:               app.kubernetes.io/component=service,app.kubernetes.io/instance=ui,app.kubernetes.io/name=ui,app.kubernetes.io/owner=retail-store-sample
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  1 max unavailable, 25% max surge
+Pod Template:
+  Labels:           admission.datadoghq.com/enabled=false
+                    app.kubernetes.io/component=service
+                    app.kubernetes.io/instance=ui
+                    app.kubernetes.io/name=ui
+                    app.kubernetes.io/owner=retail-store-sample
+  Annotations:      instrumentation.opentelemetry.io/inject-java: opentelemetry-operator-system/opentelemetry-kube-stack
+                    prometheus.io/path: /actuator/prometheus
+                    prometheus.io/port: 8080
+                    prometheus.io/scrape: true
+                    resource.opentelemetry.io/datadog.log.source: java
+                    resource.opentelemetry.io/service.name: ui
+                    resource.opentelemetry.io/service.namespace: retail-store-sample
+  Service Account:  ui
+  Containers:
+   ui:
+    Image:      public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3-ddot
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      memory:  768Mi
+    Requests:
+      cpu:      128m
+      memory:   768Mi
+    Readiness:  http-get http://:8080/actuator/health/readiness delay=10s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment Variables from:
+      ui  ConfigMap  Optional: false
+    Environment:
+      JAVA_OPTS:                          -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      METADATA_KUBERNETES_POD_NAME:        (v1:metadata.name)
+      METADATA_KUBERNETES_NAMESPACE:       (v1:metadata.namespace)
+      METADATA_KUBERNETES_NODE_NAME:       (v1:spec.nodeName)
+      LOGGING_STRUCTURED_FORMAT_CONSOLE:  logstash
+    Mounts:
+      /tmp from tmp-volume (rw)
+  Volumes:
+   tmp-volume:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        Memory
+    SizeLimit:     <unset>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  ui-645c8547bf (0/0 replicas created), ui-9f5fb48d4 (0/0 replicas created)
+NewReplicaSet:   ui-79d9c98568 (1/1 replicas created)
+
+
+Name:                   catalog-mysql
+Namespace:              default
+CreationTimestamp:      Thu, 10 Dec 2026 11:48:43 +0100
+Selector:               app.kubernetes.io/component=mysql,app.kubernetes.io/instance=catalog,app.kubernetes.io/name=catalog,app.kubernetes.io/owner=retail-store-sample
+Labels:                 app.kubernetes.io/component=mysql
+                        app.kubernetes.io/instance=catalog
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=catalog
+                        app.kubernetes.io/owner=retail-store-sample
+                        helm.sh/chart=catalog-1.6.3
+Annotations:            <none>
+Service Name:           catalog-mysql
+Pod Management Policy:  OrderedReady
+Replicas:               1 desired | 1 total
+Update Strategy:        RollingUpdate
+  Partition:            0
+Persistent Volume Claim Retention Policy:
+  WhenDeleted:  Retain
+  WhenScaled:   Retain
+Pods Status:    1 Running / 0 Waiting / 0 Succeeded / 0 Failed
+Pod Template:
+  Labels:       app.kubernetes.io/component=mysql
+                app.kubernetes.io/instance=catalog
+                app.kubernetes.io/name=catalog
+                app.kubernetes.io/owner=retail-store-sample
+  Annotations:  resource.opentelemetry.io/datadog.log.source: mysql
+                resource.opentelemetry.io/service.name: catalog-mysql
+                resource.opentelemetry.io/service.namespace: retail-store-sample
+  Containers:
+   mysql:
+    Image:      public.ecr.aws/docker/library/mysql:8.0
+    Port:       3306/TCP (mysql)
+    Host Port:  0/TCP (mysql)
+    Environment:
+      MYSQL_ROOT_PASSWORD:  my-secret-pw
+      MYSQL_DATABASE:       catalog
+      MYSQL_USER:           <set to the key 'RETAIL_CATALOG_PERSISTENCE_USER' in secret 'catalog-db'>      Optional: false
+      MYSQL_PASSWORD:       <set to the key 'RETAIL_CATALOG_PERSISTENCE_PASSWORD' in secret 'catalog-db'>  Optional: false
+    Mounts:
+      /var/lib/mysql from data (rw)
+  Volumes:
+   data:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        
+    SizeLimit:     <unset>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Volume Claims:     <none>
+
+
+Name:                   orders-postgresql
+Namespace:              default
+CreationTimestamp:      Thu, 10 Dec 2026 11:48:43 +0100
+Selector:               app.kubernetes.io/component=postgresql,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+Labels:                 app.kubernetes.io/component=postgresql
+                        app.kubernetes.io/instance=orders
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=orders
+                        app.kubernetes.io/owner=retail-store-sample
+                        helm.sh/chart=orders-1.6.3
+Annotations:            <none>
+Service Name:           orders-postgresql
+Pod Management Policy:  OrderedReady
+Replicas:               1 desired | 1 total
+Update Strategy:        RollingUpdate
+  Partition:            0
+Persistent Volume Claim Retention Policy:
+  WhenDeleted:  Retain
+  WhenScaled:   Retain
+Pods Status:    1 Running / 0 Waiting / 0 Succeeded / 0 Failed
+Pod Template:
+  Labels:       app.kubernetes.io/component=postgresql
+                app.kubernetes.io/instance=orders
+                app.kubernetes.io/name=orders
+                app.kubernetes.io/owner=retail-store-sample
+  Annotations:  resource.opentelemetry.io/datadog.log.source: postgresql
+                resource.opentelemetry.io/service.name: orders-postgresql
+                resource.opentelemetry.io/service.namespace: retail-store-sample
+  Containers:
+   postgresql:
+    Image:      public.ecr.aws/docker/library/postgres:16.1
+    Port:       5432/TCP (postgresql)
+    Host Port:  0/TCP (postgresql)
+    Environment:
+      POSTGRES_DB:        orders
+      POSTGRES_USER:      <set to the key 'RETAIL_ORDERS_PERSISTENCE_USERNAME' in secret 'orders-db'>  Optional: false
+      POSTGRES_PASSWORD:  <set to the key 'RETAIL_ORDERS_PERSISTENCE_PASSWORD' in secret 'orders-db'>  Optional: false
+      PGDATA:             /data/pgdata
+    Mounts:
+      /data from data (rw)
+  Volumes:
+   data:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        
+    SizeLimit:     <unset>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Volume Claims:     <none>
+
+
+Name:                   orders-rabbitmq
+Namespace:              default
+CreationTimestamp:      Thu, 10 Dec 2026 11:48:43 +0100
+Selector:               app.kubernetes.io/component=rabbitmq,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+Labels:                 app.kubernetes.io/component=rabbitmq
+                        app.kubernetes.io/instance=orders
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=orders
+                        app.kubernetes.io/owner=retail-store-sample
+                        helm.sh/chart=orders-1.6.3
+Annotations:            <none>
+Service Name:           orders-rabbitmq
+Pod Management Policy:  OrderedReady
+Replicas:               1 desired | 1 total
+Update Strategy:        RollingUpdate
+  Partition:            0
+Persistent Volume Claim Retention Policy:
+  WhenDeleted:  Retain
+  WhenScaled:   Retain
+Pods Status:    1 Running / 0 Waiting / 0 Succeeded / 0 Failed
+Pod Template:
+  Labels:       app.kubernetes.io/component=rabbitmq
+                app.kubernetes.io/instance=orders
+                app.kubernetes.io/name=orders
+                app.kubernetes.io/owner=retail-store-sample
+  Annotations:  resource.opentelemetry.io/datadog.log.source: rabbitmq
+                resource.opentelemetry.io/service.name: orders-rabbitmq
+                resource.opentelemetry.io/service.namespace: retail-store-sample
+  Containers:
+   rabbitmq:
+    Image:        public.ecr.aws/docker/library/rabbitmq:3-management
+    Ports:        5672/TCP (amqp), 15672/TCP (http)
+    Host Ports:   0/TCP (amqp), 0/TCP (http)
+    Environment:  <none>
+    Mounts:
+      /var/lib/rabbitmq/mnesia from data (rw)
+  Volumes:
+   data:
+    Type:          EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:        
+    SizeLimit:     <unset>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Volume Claims:     <none>

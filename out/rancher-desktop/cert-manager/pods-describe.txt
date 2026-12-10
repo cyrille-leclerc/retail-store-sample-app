@@ -1,0 +1,197 @@
+Name:             cert-manager-55bb6b47cf-2tmms
+Namespace:        cert-manager
+Priority:         0
+Service Account:  cert-manager
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 11:50:17 +0100
+Labels:           app=cert-manager
+                  app.kubernetes.io/component=controller
+                  app.kubernetes.io/instance=cert-manager
+                  app.kubernetes.io/managed-by=Helm
+                  app.kubernetes.io/name=cert-manager
+                  app.kubernetes.io/version=v1.21.3
+                  helm.sh/chart=cert-manager-v1.21.3
+                  pod-template-hash=55bb6b47cf
+Annotations:      prometheus.io/path: /metrics
+                  prometheus.io/port: 9402
+                  prometheus.io/scrape: true
+Status:           Running
+SeccompProfile:   RuntimeDefault
+IP:               10.42.0.227
+IPs:
+  IP:           10.42.0.227
+Controlled By:  ReplicaSet/cert-manager-55bb6b47cf
+Containers:
+  cert-manager-controller:
+    Container ID:  docker://ff27b8f41d71c78eb49b44f694c3df27f8ced1bc30d9f6c0202f22f952011b75
+    Image:         quay.io/jetstack/cert-manager-controller:v1.21.3
+    Image ID:      docker-pullable://quay.io/jetstack/cert-manager-controller@sha256:9f4f96a33c7774cef24466fcd85031997531a03a8d117f151126baa8d1290dcc
+    Ports:         9402/TCP (http-metrics), 9403/TCP (http-healthz)
+    Host Ports:    0/TCP (http-metrics), 0/TCP (http-healthz)
+    Args:
+      --v=2
+      --cluster-resource-namespace=$(POD_NAMESPACE)
+      --leader-election-namespace=kube-system
+      --acme-http01-solver-image=quay.io/jetstack/cert-manager-acmesolver:v1.21.3
+      --max-concurrent-challenges=60
+    State:          Running
+      Started:      Thu, 10 Dec 2026 14:07:06 +0100
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Thu, 10 Dec 2026 13:55:51 +0100
+      Finished:     Thu, 10 Dec 2026 14:07:06 +0100
+    Ready:          True
+    Restart Count:  7
+    Liveness:       http-get http://:http-healthz/livez delay=10s timeout=15s period=10s successThreshold=1 failureThreshold=8
+    Environment:
+      POD_NAMESPACE:  cert-manager (v1:metadata.namespace)
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-k6hz9 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-k6hz9:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              kubernetes.io/os=linux
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             cert-manager-cainjector-7c84589448-nhtzc
+Namespace:        cert-manager
+Priority:         0
+Service Account:  cert-manager-cainjector
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 11:50:17 +0100
+Labels:           app=cainjector
+                  app.kubernetes.io/component=cainjector
+                  app.kubernetes.io/instance=cert-manager
+                  app.kubernetes.io/managed-by=Helm
+                  app.kubernetes.io/name=cainjector
+                  app.kubernetes.io/version=v1.21.3
+                  helm.sh/chart=cert-manager-v1.21.3
+                  pod-template-hash=7c84589448
+Annotations:      prometheus.io/path: /metrics
+                  prometheus.io/port: 9402
+                  prometheus.io/scrape: true
+Status:           Running
+SeccompProfile:   RuntimeDefault
+IP:               10.42.0.225
+IPs:
+  IP:           10.42.0.225
+Controlled By:  ReplicaSet/cert-manager-cainjector-7c84589448
+Containers:
+  cert-manager-cainjector:
+    Container ID:  docker://bb855d69e0023f5cfae9014f364bfabc440b07df1b04622cc6086217be04d7b3
+    Image:         quay.io/jetstack/cert-manager-cainjector:v1.21.3
+    Image ID:      docker-pullable://quay.io/jetstack/cert-manager-cainjector@sha256:083d0e906f8eb44e255fe4ff817ae54e49f9ed82e22f1011bb4e9e4f4b8a641f
+    Port:          9402/TCP (http-metrics)
+    Host Port:     0/TCP (http-metrics)
+    Args:
+      --v=2
+      --leader-election-namespace=kube-system
+    State:          Running
+      Started:      Thu, 10 Dec 2026 11:50:18 +0100
+    Ready:          True
+    Restart Count:  0
+    Environment:
+      POD_NAMESPACE:  cert-manager (v1:metadata.namespace)
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-2z7s9 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-2z7s9:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              kubernetes.io/os=linux
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+
+
+Name:             cert-manager-webhook-7949787cd9-hwvj5
+Namespace:        cert-manager
+Priority:         0
+Service Account:  cert-manager-webhook
+Node:             lima-rancher-desktop/192.168.5.15
+Start Time:       Thu, 10 Dec 2026 11:50:17 +0100
+Labels:           app=webhook
+                  app.kubernetes.io/component=webhook
+                  app.kubernetes.io/instance=cert-manager
+                  app.kubernetes.io/managed-by=Helm
+                  app.kubernetes.io/name=webhook
+                  app.kubernetes.io/version=v1.21.3
+                  helm.sh/chart=cert-manager-v1.21.3
+                  pod-template-hash=7949787cd9
+Annotations:      prometheus.io/path: /metrics
+                  prometheus.io/port: 9402
+                  prometheus.io/scrape: true
+Status:           Running
+SeccompProfile:   RuntimeDefault
+IP:               10.42.0.226
+IPs:
+  IP:           10.42.0.226
+Controlled By:  ReplicaSet/cert-manager-webhook-7949787cd9
+Containers:
+  cert-manager-webhook:
+    Container ID:  docker://516fd101845cbfc486f9a6b32d2dc0dbf8ac57f0ba5cb902b59822bceb1d5b17
+    Image:         quay.io/jetstack/cert-manager-webhook:v1.21.3
+    Image ID:      docker-pullable://quay.io/jetstack/cert-manager-webhook@sha256:055ac8e9de6a0ba6763794838fe38944acc650f68ebe1b01dd8be079e580f458
+    Ports:         10250/TCP (https), 6080/TCP (healthcheck), 9402/TCP (http-metrics)
+    Host Ports:    0/TCP (https), 0/TCP (healthcheck), 0/TCP (http-metrics)
+    Args:
+      --v=2
+      --secure-port=10250
+      --dynamic-serving-ca-secret-namespace=$(POD_NAMESPACE)
+      --dynamic-serving-ca-secret-name=cert-manager-webhook-ca
+      --dynamic-serving-dns-names=cert-manager-webhook
+      --dynamic-serving-dns-names=cert-manager-webhook.$(POD_NAMESPACE)
+      --dynamic-serving-dns-names=cert-manager-webhook.$(POD_NAMESPACE).svc
+    State:          Running
+      Started:      Thu, 10 Dec 2026 11:50:18 +0100
+    Ready:          True
+    Restart Count:  0
+    Liveness:       http-get http://:healthcheck/livez delay=60s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:      http-get http://:healthcheck/healthz delay=5s timeout=1s period=5s successThreshold=1 failureThreshold=3
+    Environment:
+      POD_NAMESPACE:  cert-manager (v1:metadata.namespace)
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-l4ksj (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-l4ksj:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              kubernetes.io/os=linux
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s

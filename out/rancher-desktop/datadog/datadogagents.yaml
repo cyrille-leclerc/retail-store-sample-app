@@ -1,0 +1,100 @@
+apiVersion: datadoghq.com/v2alpha1
+kind: DatadogAgent
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-10T10:50:32Z"
+  finalizers:
+    - finalizer.agent.datadoghq.com
+  labels:
+    install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+  name: datadog
+  namespace: datadog
+spec:
+  features:
+    apm:
+      instrumentation:
+        enabled: false
+    clusterChecks:
+      enabled: false
+    dynamicInstrumentation:
+      enabled: true
+    eventCollection:
+      collectKubernetesEvents: true
+    kubeStateMetricsCore:
+      enabled: false
+    liveProcessCollection:
+      enabled: false
+    logCollection:
+      enabled: false
+    orchestratorExplorer:
+      enabled: false
+    processDiscovery:
+      enabled: false
+  global:
+    clusterName: rancher-desktop
+    commonLabels:
+      install.datadoghq.com/install-flow: ddot
+      install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+      install.datadoghq.com/installer-version: v0.1.0
+    credentials:
+      apiSecret:
+        keyName: api-key
+        secretName: datadog-secret
+    site: datadoghq.eu
+    tags:
+      - env:production
+  override:
+    clusterAgent:
+      env:
+        - name: DD_LOG_FORMAT_JSON
+          value: "true"
+    nodeAgent:
+      containers:
+        agent:
+          env:
+            - name: DD_ORCHESTRATOR_EXPLORER_KUBELET_CONFIG_CHECK_ENABLED
+              value: "false"
+            - name: DD_DISCOVERY_ENABLED
+              value: "false"
+            - name: DD_APM_DEBUGGER_LOGS_ENABLED_OVERRIDE
+              value: "true"
+            - name: DD_IGNORE_AUTOCONF
+              value: kubernetes_state
+      env:
+        - name: DD_LOG_FORMAT_JSON
+          value: "true"
+      image:
+        tag: 7.86.0-jmx
+status:
+  agent:
+    available: 1
+    current: 1
+    desired: 1
+    lastUpdate: "2026-12-10T11:10:04Z"
+    ready: 1
+    state: Running
+    status: Running (1/1/1)
+    upToDate: 1
+  clusterAgent:
+    availableReplicas: 1
+    currentHash: ef6b5bd06b3e532521701462a5971d62
+    deploymentName: datadog-cluster-agent
+    generatedToken: iZapTbVchvDplAPmXFGLvKRzdprQOUHh
+    lastUpdate: "2026-12-10T11:10:04Z"
+    readyReplicas: 1
+    replicas: 1
+    state: Running
+    status: Running (1/1/1)
+    updatedReplicas: 1
+  clusterProvider: default
+  conditions:
+    - lastTransitionTime: "2026-12-10T11:10:18Z"
+      message: No cloud provider detected; provider-specific configuration not applied.
+      reason: NoProviderDetected
+      status: "True"
+      type: ClusterProviderDetected
+    - lastTransitionTime: "2026-12-10T11:10:14Z"
+      message: Datadog metrics forwarding ok
+      reason: MetricsForwardingSucceeded
+      status: "True"
+      type: ActiveDatadogMetrics

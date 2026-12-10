@@ -1,0 +1,314 @@
+Name:                   kube-state-metrics
+Namespace:              opentelemetry-operator-system
+CreationTimestamp:      Thu, 10 Dec 2026 11:50:34 +0100
+Labels:                 app.kubernetes.io/component=metrics
+                        app.kubernetes.io/instance=opentelemetry-kube-stack
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=kube-state-metrics
+                        app.kubernetes.io/part-of=kube-state-metrics
+                        app.kubernetes.io/version=2.17.0
+                        helm.sh/chart=kube-state-metrics-6.3.0
+                        release=opentelemetry-kube-stack
+Annotations:            deployment.kubernetes.io/revision: 1
+                        meta.helm.sh/release-name: opentelemetry-kube-stack
+                        meta.helm.sh/release-namespace: opentelemetry-operator-system
+Selector:               app.kubernetes.io/instance=opentelemetry-kube-stack,app.kubernetes.io/name=kube-state-metrics
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:           app.kubernetes.io/component=metrics
+                    app.kubernetes.io/instance=opentelemetry-kube-stack
+                    app.kubernetes.io/managed-by=Helm
+                    app.kubernetes.io/name=kube-state-metrics
+                    app.kubernetes.io/part-of=kube-state-metrics
+                    app.kubernetes.io/version=2.17.0
+                    helm.sh/chart=kube-state-metrics-6.3.0
+                    release=opentelemetry-kube-stack
+  Service Account:  kube-state-metrics
+  Containers:
+   kube-state-metrics:
+    Image:      registry.k8s.io/kube-state-metrics/kube-state-metrics:v2.17.0
+    Port:       8080/TCP (http)
+    Host Port:  0/TCP (http)
+    Args:
+      --port=8080
+      --resources=certificatesigningrequests,configmaps,cronjobs,daemonsets,deployments,endpoints,horizontalpodautoscalers,ingresses,jobs,leases,limitranges,mutatingwebhookconfigurations,namespaces,networkpolicies,nodes,persistentvolumeclaims,persistentvolumes,poddisruptionbudgets,pods,replicasets,replicationcontrollers,resourcequotas,secrets,services,statefulsets,storageclasses,validatingwebhookconfigurations,volumeattachments
+    Liveness:      http-get http://:8080/livez delay=5s timeout=5s period=10s successThreshold=1 failureThreshold=3
+    Readiness:     http-get http://:8081/readyz delay=5s timeout=5s period=10s successThreshold=1 failureThreshold=3
+    Environment:   <none>
+    Mounts:        <none>
+  Volumes:         <none>
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   kube-state-metrics-5fc6f898dc (1/1 replicas created)
+
+
+Name:                   opentelemetry-kube-stack-cluster-collector
+Namespace:              opentelemetry-operator-system
+CreationTimestamp:      Thu, 10 Dec 2026 11:50:38 +0100
+Labels:                 app.kubernetes.io/component=opentelemetry-collector
+                        app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-cluster
+                        app.kubernetes.io/managed-by=opentelemetry-operator
+                        app.kubernetes.io/name=opentelemetry-kube-stack-cluster-collector
+                        app.kubernetes.io/part-of=opentelemetry
+                        app.kubernetes.io/version=latest
+                        helm.sh/chart=opentelemetry-kube-stack-0.29.0
+                        install.datadoghq.com/install-flow=ddot
+                        install.datadoghq.com/installed-by=datadog-otel-onboarding-script
+                        install.datadoghq.com/installer-version=v0.1.0
+                        release=opentelemetry-kube-stack
+Annotations:            deployment.kubernetes.io/revision: 1
+                        meta.helm.sh/release-name: opentelemetry-kube-stack
+                        meta.helm.sh/release-namespace: opentelemetry-operator-system
+Selector:               app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-cluster,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:           app.kubernetes.io/component=opentelemetry-collector
+                    app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-cluster
+                    app.kubernetes.io/managed-by=opentelemetry-operator
+                    app.kubernetes.io/name=opentelemetry-kube-stack-cluster-collector
+                    app.kubernetes.io/part-of=opentelemetry
+                    app.kubernetes.io/version=latest
+                    helm.sh/chart=opentelemetry-kube-stack-0.29.0
+                    install.datadoghq.com/install-flow=ddot
+                    install.datadoghq.com/installed-by=datadog-otel-onboarding-script
+                    install.datadoghq.com/installer-version=v0.1.0
+                    release=opentelemetry-kube-stack
+  Annotations:      meta.helm.sh/release-name: opentelemetry-kube-stack
+                    meta.helm.sh/release-namespace: opentelemetry-operator-system
+                    opentelemetry-operator-config/sha256: b3acc1cf8bd30bb14a8915a66cca839afc4472bf44838b7e0845aa7107a89e03
+                    operator.opentelemetry.io/prometheus-annotations-added: true
+                    prometheus.io/path: /metrics
+                    prometheus.io/port: 8888
+                    prometheus.io/scrape: true
+  Service Account:  opentelemetry-kube-stack-cluster-collector
+  Containers:
+   otc-container:
+    Image:       datadog/ddot-collector:7.86.0
+    Ports:       13133/TCP (health-check), 8888/TCP (metrics), 4317/TCP (otlp-grpc), 4318/TCP (otlp-http)
+    Host Ports:  0/TCP (health-check), 0/TCP (metrics), 0/TCP (otlp-grpc), 0/TCP (otlp-http)
+    Args:
+      --config=/conf/collector.yaml
+    Limits:
+      cpu:     500m
+      memory:  1Gi
+    Requests:
+      cpu:      200m
+      memory:   500Mi
+    Liveness:   http-get http://:13133/ delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:13133/ delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Startup:    http-get http://:13133/ delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment:
+      K8S_NODE_NAME:                         (v1:spec.nodeName)
+      OTEL_K8S_NODE_NAME:                    (v1:spec.nodeName)
+      OTEL_K8S_NODE_IP:                      (v1:status.hostIP)
+      OTEL_K8S_NAMESPACE:                    (v1:metadata.namespace)
+      OTEL_K8S_POD_NAME:                     (v1:metadata.name)
+      OTEL_K8S_POD_IP:                       (v1:status.podIP)
+      OTEL_RESOURCE_ATTRIBUTES:             k8s.pod.name=$(OTEL_K8S_POD_NAME),k8s.namespace.name=$(OTEL_K8S_NAMESPACE),k8s.node.name=$(OTEL_K8S_NODE_NAME),host.name=$(OTEL_K8S_NODE_NAME),k8s.node.ip=$(OTEL_K8S_NODE_IP),k8s.pod.ip=$(OTEL_K8S_POD_IP),deployment.environment.name=production,k8s.cluster.name=rancher-desktop
+      DD_OTELCOLLECTOR_CONVERTER_FEATURES:  pprof,zpages
+      DD_API_KEY:                           <set to the key 'api-key' in secret 'datadog-secret'>  Optional: false
+      DD_SITE:                              <set to the key 'dd-site' in secret 'datadog-secret'>  Optional: true
+      POD_NAME:                              (v1:metadata.name)
+      GOMEMLIMIT:                           1073741824 (limits.memory)
+      GOMAXPROCS:                           1 (limits.cpu)
+    Mounts:
+      /conf from otc-internal (rw)
+  Volumes:
+   otc-internal:
+    Type:          ConfigMap (a volume populated by a ConfigMap)
+    Name:          opentelemetry-kube-stack-cluster-collector-b3acc1cf
+    Optional:      false
+  Node-Selectors:  <none>
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   opentelemetry-kube-stack-cluster-collector-6455d58569 (1/1 replicas created)
+
+
+Name:                   opentelemetry-kube-stack-opentelemetry-operator
+Namespace:              opentelemetry-operator-system
+CreationTimestamp:      Thu, 10 Dec 2026 11:50:34 +0100
+Labels:                 app.kubernetes.io/component=controller-manager
+                        app.kubernetes.io/instance=opentelemetry-kube-stack
+                        app.kubernetes.io/managed-by=Helm
+                        app.kubernetes.io/name=opentelemetry-operator
+                        app.kubernetes.io/part-of=opentelemetry-operator
+                        app.kubernetes.io/version=0.162.0
+                        helm.sh/chart=opentelemetry-operator-0.128.0
+Annotations:            deployment.kubernetes.io/revision: 1
+                        meta.helm.sh/release-name: opentelemetry-kube-stack
+                        meta.helm.sh/release-namespace: opentelemetry-operator-system
+Selector:               app.kubernetes.io/component=controller-manager,app.kubernetes.io/name=opentelemetry-operator
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:           app.kubernetes.io/component=controller-manager
+                    app.kubernetes.io/instance=opentelemetry-kube-stack
+                    app.kubernetes.io/managed-by=Helm
+                    app.kubernetes.io/name=opentelemetry-operator
+                    app.kubernetes.io/part-of=opentelemetry-operator
+                    app.kubernetes.io/version=0.162.0
+                    helm.sh/chart=opentelemetry-operator-0.128.0
+  Annotations:      kubectl.kubernetes.io/default-container: manager
+  Service Account:  opentelemetry-operator
+  Containers:
+   manager:
+    Image:           ghcr.io/open-telemetry/opentelemetry-operator/opentelemetry-operator:0.162.0
+    Ports:           8443/TCP (metrics), 9443/TCP (webhook-server)
+    Host Ports:      0/TCP (metrics), 0/TCP (webhook-server)
+    SeccompProfile:  RuntimeDefault
+    Command:
+      /manager
+    Args:
+      --metrics-addr=0.0.0.0:8443
+      --metrics-secure=true
+      --enable-leader-election
+      --health-probe-addr=:8081
+      --webhook-port=9443
+      --collector-image=datadog/ddot-collector:7.86.0
+      --target-allocator-image=ghcr.io/open-telemetry/opentelemetry-operator/target-allocator:0.162.0
+    Liveness:   http-get http://:8081/healthz delay=15s timeout=1s period=20s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:8081/readyz delay=5s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment:
+      NAMESPACE:              (v1:metadata.namespace)
+      SERVICE_ACCOUNT_NAME:   (v1:spec.serviceAccountName)
+      ENABLE_WEBHOOKS:       true
+    Mounts:
+      /tmp/k8s-webhook-server/serving-certs from cert (ro)
+  Volumes:
+   cert:
+    Type:          Secret (a volume populated by a Secret)
+    SecretName:    opentelemetry-kube-stack-opentelemetry-operator-controller-manager-service-cert
+    Optional:      false
+  Node-Selectors:  kubernetes.io/os=linux
+  Tolerations:     <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   opentelemetry-kube-stack-opentelemetry-operator-6f8955cb9 (1/1 replicas created)
+
+
+Name:           opentelemetry-kube-stack-daemon-collector
+Namespace:      opentelemetry-operator-system
+Selector:       app.kubernetes.io/component=opentelemetry-collector,app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-daemon,app.kubernetes.io/managed-by=opentelemetry-operator,app.kubernetes.io/part-of=opentelemetry
+Node-Selector:  <none>
+Labels:         app.kubernetes.io/component=opentelemetry-collector
+                app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-daemon
+                app.kubernetes.io/managed-by=opentelemetry-operator
+                app.kubernetes.io/name=opentelemetry-kube-stack-daemon-collector
+                app.kubernetes.io/part-of=opentelemetry
+                app.kubernetes.io/version=latest
+                helm.sh/chart=opentelemetry-kube-stack-0.29.0
+                install.datadoghq.com/install-flow=ddot
+                install.datadoghq.com/installed-by=datadog-otel-onboarding-script
+                install.datadoghq.com/installer-version=v0.1.0
+                release=opentelemetry-kube-stack
+Annotations:    deprecated.daemonset.template.generation: 1
+                meta.helm.sh/release-name: opentelemetry-kube-stack
+                meta.helm.sh/release-namespace: opentelemetry-operator-system
+Desired Number of Nodes Scheduled: 1
+Current Number of Nodes Scheduled: 1
+Number of Nodes Scheduled with Up-to-date Pods: 1
+Number of Nodes Scheduled with Available Pods: 1
+Number of Nodes Misscheduled: 0
+Pods Status:  1 Running / 0 Waiting / 0 Succeeded / 0 Failed
+Pod Template:
+  Labels:           app.kubernetes.io/component=opentelemetry-collector
+                    app.kubernetes.io/instance=opentelemetry-operator-system.opentelemetry-kube-stack-daemon
+                    app.kubernetes.io/managed-by=opentelemetry-operator
+                    app.kubernetes.io/name=opentelemetry-kube-stack-daemon-collector
+                    app.kubernetes.io/part-of=opentelemetry
+                    app.kubernetes.io/version=latest
+                    helm.sh/chart=opentelemetry-kube-stack-0.29.0
+                    install.datadoghq.com/install-flow=ddot
+                    install.datadoghq.com/installed-by=datadog-otel-onboarding-script
+                    install.datadoghq.com/installer-version=v0.1.0
+                    release=opentelemetry-kube-stack
+  Annotations:      meta.helm.sh/release-name: opentelemetry-kube-stack
+                    meta.helm.sh/release-namespace: opentelemetry-operator-system
+                    opentelemetry-operator-config/sha256: 450da7ea7b0a88914ee2b47ec3cb8f4ddc602c4c0d5d08bde7671e4e2eed3bd9
+                    operator.opentelemetry.io/prometheus-annotations-added: true
+                    prometheus.io/path: /metrics
+                    prometheus.io/port: 8888
+                    prometheus.io/scrape: true
+  Service Account:  opentelemetry-kube-stack-daemon-collector
+  Containers:
+   otc-container:
+    Image:       datadog/ddot-collector:7.86.0
+    Ports:       13133/TCP (health-check), 8888/TCP (metrics), 4317/TCP (otlp-grpc), 4318/TCP (otlp-http)
+    Host Ports:  0/TCP (health-check), 0/TCP (metrics), 0/TCP (otlp-grpc), 0/TCP (otlp-http)
+    Args:
+      --config=/conf/collector.yaml
+    Limits:
+      cpu:     500m
+      memory:  1Gi
+    Requests:
+      cpu:      200m
+      memory:   500Mi
+    Liveness:   http-get http://:13133/ delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Readiness:  http-get http://:13133/ delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Startup:    http-get http://:13133/ delay=0s timeout=1s period=10s successThreshold=1 failureThreshold=3
+    Environment:
+      K8S_NODE_NAME:                         (v1:spec.nodeName)
+      OTEL_K8S_NODE_NAME:                    (v1:spec.nodeName)
+      OTEL_K8S_NODE_IP:                      (v1:status.hostIP)
+      OTEL_K8S_NAMESPACE:                    (v1:metadata.namespace)
+      OTEL_K8S_POD_NAME:                     (v1:metadata.name)
+      OTEL_K8S_POD_IP:                       (v1:status.podIP)
+      OTEL_RESOURCE_ATTRIBUTES:             k8s.pod.name=$(OTEL_K8S_POD_NAME),k8s.namespace.name=$(OTEL_K8S_NAMESPACE),k8s.node.name=$(OTEL_K8S_NODE_NAME),host.name=$(OTEL_K8S_NODE_NAME),k8s.node.ip=$(OTEL_K8S_NODE_IP),k8s.pod.ip=$(OTEL_K8S_POD_IP),deployment.environment.name=production,k8s.cluster.name=rancher-desktop
+      DD_OTELCOLLECTOR_CONVERTER_FEATURES:  infraattributes,pprof,zpages
+      DD_API_KEY:                           <set to the key 'api-key' in secret 'datadog-secret'>  Optional: false
+      DD_SITE:                              <set to the key 'dd-site' in secret 'datadog-secret'>  Optional: true
+      POD_NAME:                              (v1:metadata.name)
+      GOMEMLIMIT:                           1073741824 (limits.memory)
+      GOMAXPROCS:                           1 (limits.cpu)
+    Mounts:
+      /conf from otc-internal (rw)
+      /hostfs from hostfs (ro)
+      /var/lib/docker/containers from varlibdockercontainers (ro)
+      /var/lib/otelcol from varlibotelcol (rw)
+      /var/log/pods from varlogpods (ro)
+  Volumes:
+   otc-internal:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      opentelemetry-kube-stack-daemon-collector-450da7ea
+    Optional:  false
+   varlogpods:
+    Type:          HostPath (bare host directory volume)
+    Path:          /var/log/pods
+    HostPathType:  
+   varlibotelcol:
+    Type:          HostPath (bare host directory volume)
+    Path:          /var/lib/otelcol
+    HostPathType:  DirectoryOrCreate
+   varlibdockercontainers:
+    Type:          HostPath (bare host directory volume)
+    Path:          /var/lib/docker/containers
+    HostPathType:  
+   hostfs:
+    Type:          HostPath (bare host directory volume)
+    Path:          /
+    HostPathType:  
+  Node-Selectors:  <none>
+  Tolerations:     <none>
