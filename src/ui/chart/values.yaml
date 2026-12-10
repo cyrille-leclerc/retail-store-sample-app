@@ -24,6 +24,11 @@ serviceAccount:
 
 podAnnotations: {}
 
+podLabels: {}
+
+# Additional environment variables of the application container
+extraEnv: []
+
 podSecurityContext:
   fsGroup: 1000
 
@@ -137,6 +142,9 @@ istio:
 opentelemetry:
   enabled: false
   instrumentation: ""
+  # The language of the instrumentation.opentelemetry.io/inject-<language> annotation: sdk for an SDK
+  # bundled in the image, or java, nodejs, python, dotnet for an SDK that the OpenTelemetry Operator injects
+  injection: sdk
 
 podDisruptionBudget:
   enabled: false
