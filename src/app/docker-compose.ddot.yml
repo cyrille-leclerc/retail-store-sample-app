@@ -83,18 +83,19 @@ services:
       OTEL_SERVICE_NAME: ui
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${DD_ENV:-production},service.version=1.6.3
 
+  # Service name carts, as on Kubernetes (the carts.fullname of src/cart/chart) and as the hostname of the released compose
   cart:
     image: retail-store-sample-cart:1.6.3-ddot-compose
     labels:
-      com.datadoghq.tags.service: cart
+      com.datadoghq.tags.service: carts
       com.datadoghq.tags.env: ${DD_ENV:-production}
       com.datadoghq.tags.version: "1.6.3"
     environment:
       <<: *ddot-java-env
-      DD_SERVICE: cart
+      DD_SERVICE: carts
       DD_ENV: ${DD_ENV:-production}
       DD_VERSION: "1.6.3"
-      OTEL_SERVICE_NAME: cart
+      OTEL_SERVICE_NAME: carts
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${DD_ENV:-production},service.version=1.6.3
 
   orders:

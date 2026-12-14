@@ -36,6 +36,10 @@ directory, so the DDOT Collector fails with `read /etc/otelcol/config.yaml: is a
 
 ## Snapshot
 
+The snapshot was collected with the cart service named `cart`. `docker-compose.ddot.yml` now names it `carts`, as on
+Kubernetes, where the service name is the `carts.fullname` of `src/cart/chart`, and as the hostname of the released
+compose. The snapshot wasn't collected again after the rename.
+
 `snapshot/` is what the stack ran, collected by `collect.sh`, with the secrets redacted:
 
 - `compose-config.yaml`: the merged Compose configuration;
@@ -57,7 +61,10 @@ directory, so the DDOT Collector fails with `read /etc/otelcol/config.yaml: is a
 - **checkout writes plain-text logs** unless `RETAIL_CHECKOUT_LOGGING_JSON=true`, which writes JSON lines with
   `trace_id` and `span_id`. `docker-compose.ddot.yml` sets it.
 - **The Java operation names keep their Datadog names** with `DD_TRACE_OTEL_SEMANTICS_ENABLED=true`: see
-  `snapshot/datadog-apm.md`.
+  `snapshot/datadog-apm.md`. The Kubernetes dry runs of this application, with the same `dd-java-agent` 1.69.1, have
+  the same names. Documented in the guide by DataDog/opentelemetry-examples#608.
+- **The cart service had another name than on Kubernetes:** `cart` in the first version of `docker-compose.ddot.yml`,
+  `carts` on Kubernetes. Renamed to `carts`.
 
 Verified in Datadog: the traces of the five services, with context propagated from ui to cart, catalog, and checkout;
 the trace metrics of the `datadog` connector; the JVM runtime metrics over OTLP (`jvm.memory.used`); and the logs of
