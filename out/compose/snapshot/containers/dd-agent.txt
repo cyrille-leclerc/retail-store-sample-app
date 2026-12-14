@@ -1,0 +1,37 @@
+# dd-agent (retail-sample-dd-agent-1)
+
+## Image
+gcr.io/datadoghq/agent:7.86.0
+
+## Entrypoint and command
+null ["/bin/entrypoint.sh"]
+
+## Labels (com.datadoghq.*)
+
+## Effective environment (image and Compose), secrets redacted
+CURL_CA_BUNDLE=/opt/datadog-agent/embedded/ssl/certs/cacert.pem
+DD_API_KEY=<redacted>
+DD_APM_ENABLED=true
+DD_APM_NON_LOCAL_TRAFFIC=true
+DD_CONTAINER_EXCLUDE=name:^k8s_
+DD_CONTAINER_EXCLUDE_LOGS=name:dd-agent
+DD_DOGSTATSD_NON_LOCAL_TRAFFIC=true
+DD_ENV=ddot-compose-dryrun
+DD_GIT_COMMIT_SHA=175b2cacaa43b91350033a586838bbf7a213d77a
+DD_GIT_REPOSITORY_URL=https://github.com/DataDog/datadog-agent
+DD_HOSTNAME=retail-store-compose-dryrun
+DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL=true
+DD_LOGS_ENABLED=true
+DD_SECRET_BACKEND_COMMAND_ALLOW_GROUP_EXEC_PERM=<redacted>
+DD_SITE=datadoghq.eu
+DEBIAN_FRONTEND=noninteractive
+DOCKER_DD_AGENT=true
+JAVA_TOOL_OPTIONS=
+LD_PRELOAD=/opt/lib/nosys.so
+PATH=/opt/datadog-agent/bin/agent/:/opt/datadog-agent/embedded/bin/:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+S6_BEHAVIOUR_IF_STAGE2_FAILS=2
+S6_KEEP_ENV=1
+S6_LOGGING=0
+S6_READ_ONLY_ROOT=1
+
+## SDK startup lines

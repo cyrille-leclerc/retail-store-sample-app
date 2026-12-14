@@ -1,0 +1,20 @@
+# opensearch (retail-sample-opensearch-1)
+
+## Image
+opensearchproject/opensearch:3.5.0
+
+## Entrypoint and command
+["./opensearch-docker-entrypoint.sh"] ["opensearch"]
+
+## Labels (com.datadoghq.*)
+
+## Effective environment (image and Compose), secrets redacted
+DISABLE_INSTALL_DEMO_CONFIG=true
+JAVA_HOME=/usr/share/opensearch/jdk
+LD_LIBRARY_PATH=/usr/share/opensearch/plugins/opensearch-knn/lib
+OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/share/opensearch/jdk/bin:/usr/share/opensearch/bin
+discovery.type=single-node
+plugins.security.disabled=true
+
+## SDK startup lines

@@ -1,0 +1,152 @@
+# DDOT migration of the retail store sample app, as a Compose override file, following "Run the OpenTelemetry Collector
+# outside Kubernetes" of the DDOT adaptation guide (DataDog/opentelemetry-examples, ddot/ADAPT-EXISTING-CONFIG.md).
+# Tested on top of the released docker-compose.yaml of release 1.6.3, downloaded next to this file (out/compose/README.md).
+# The images are built from this branch, which adds the DDOT SDKs for Java and Node.js to them (out/compose/build.sh).
+# Start:    docker compose -f docker-compose.yaml -f docker-compose.ddot.yml up -d
+# Rollback: start without this file.
+
+x-ddot-sdk-env: &ddot-sdk-env # S-01: enable the DDOT SDKs
+  OTEL_TRACES_EXPORTER: otlp
+  DD_TRACE_OTEL_ENABLED: "true"
+  DD_LOGS_OTEL_ENABLED: "true"
+  DD_METRICS_OTEL_ENABLED: "true"
+  DD_TRACE_OTEL_SEMANTICS_ENABLED: "true"
+  DD_LOGS_INJECTION: "true"
+  OTEL_TRACES_SPAN_METRICS_ENABLED: "false"
+  # S-03: endpoint of the DDOT Collector service
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://ddot-collector:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  # S-04, S-05
+  OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: delta
+  OTEL_SEMCONV_STABILITY_OPT_IN: http,database,rpc,messaging
+  # S-02: Datadog-specific features go to the Datadog Agent
+  DD_AGENT_HOST: dd-agent
+
+x-ddot-java-env: &ddot-java-env
+  <<: *ddot-sdk-env
+  # S-09: one Java agent, the DDOT SDK Java agent bundled in the image
+  JAVA_TOOL_OPTIONS: -javaagent:/app/dd-java-agent.jar
+  # Don't set OTEL_SDK_DISABLED=true: the DDOT SDK Java agent reads it too, and turns tracing off. The app's
+  # OpenTelemetry Spring Boot starter is already off by default (otel.sdk.disabled: true in application.yml).
+  # S-10: JSON log lines with the trace IDs, tailed by the Datadog Agent
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+
+services:
+  ddot-collector:
+    image: datadog/ddot-collector:7.86.0 # collector.image in values.yaml
+    command: ["--config=/etc/otelcol/config.yaml"]
+    restart: always
+    environment:
+      DD_API_KEY: ${DD_API_KEY}
+      DD_SITE: ${DD_SITE:-datadoghq.com}
+      DD_ENV: ${DD_ENV:-production}
+      # The DDOT Collector ignores the hostname setting of the datadog exporter: same host as the Datadog Agent
+      DD_HOSTNAME: ${DD_HOSTNAME}
+      DD_OTELCOLLECTOR_CONVERTER_FEATURES: pprof,zpages
+    volumes:
+      - ./ddot-collector/config.yaml:/etc/otelcol/config.yaml:ro
+
+  # The released compose has no Datadog Agent: added for the container logs (S-10), the container metrics, and the
+  # Datadog-specific features of the SDKs (S-02).
+  dd-agent:
+    image: gcr.io/datadoghq/agent:7.86.0
+    restart: always
+    environment:
+      DD_API_KEY: ${DD_API_KEY}
+      DD_SITE: ${DD_SITE:-datadoghq.com}
+      DD_ENV: ${DD_ENV:-production}
+      DD_HOSTNAME: ${DD_HOSTNAME}
+      DD_LOGS_ENABLED: "true"
+      DD_LOGS_CONFIG_CONTAINER_COLLECT_ALL: "true"
+      DD_CONTAINER_EXCLUDE_LOGS: "name:dd-agent"
+      # Rancher Desktop runs its k3s containers in the same Docker engine
+      DD_CONTAINER_EXCLUDE: "name:^k8s_"
+      DD_APM_ENABLED: "true"
+      DD_APM_NON_LOCAL_TRAFFIC: "true"
+      DD_DOGSTATSD_NON_LOCAL_TRAFFIC: "true"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc/:/host/proc/:ro
+      - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro
+
+  ui:
+    image: retail-store-sample-ui:1.6.3-ddot-compose
+    labels:
+      com.datadoghq.tags.service: ui
+      com.datadoghq.tags.env: ${DD_ENV:-production}
+      com.datadoghq.tags.version: "1.6.3"
+    environment:
+      <<: *ddot-java-env
+      DD_SERVICE: ui
+      DD_ENV: ${DD_ENV:-production}
+      DD_VERSION: "1.6.3"
+      OTEL_SERVICE_NAME: ui
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${DD_ENV:-production},service.version=1.6.3
+
+  # Service name carts, as on Kubernetes (the carts.fullname of src/cart/chart) and as the hostname of the released compose
+  cart:
+    image: retail-store-sample-cart:1.6.3-ddot-compose
+    labels:
+      com.datadoghq.tags.service: carts
+      com.datadoghq.tags.env: ${DD_ENV:-production}
+      com.datadoghq.tags.version: "1.6.3"
+    environment:
+      <<: *ddot-java-env
+      DD_SERVICE: carts
+      DD_ENV: ${DD_ENV:-production}
+      DD_VERSION: "1.6.3"
+      OTEL_SERVICE_NAME: carts
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${DD_ENV:-production},service.version=1.6.3
+
+  orders:
+    image: retail-store-sample-orders:1.6.3-ddot-compose
+    labels:
+      com.datadoghq.tags.service: orders
+      com.datadoghq.tags.env: ${DD_ENV:-production}
+      com.datadoghq.tags.version: "1.6.3"
+    environment:
+      <<: *ddot-java-env
+      DD_SERVICE: orders
+      DD_ENV: ${DD_ENV:-production}
+      DD_VERSION: "1.6.3"
+      OTEL_SERVICE_NAME: orders
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${DD_ENV:-production},service.version=1.6.3
+      DD_DATA_STREAMS_ENABLED: "true"
+      # orders consumes the order events it publishes, which completes the Data Streams Monitoring pathway from the
+      # producer to the consumer, as the DATADOG_DATA_STREAMS_MONITORING switch of src/app/templates/orders.yaml.gotmpl
+      # does on Kubernetes. Off by default: the events then pile up in orders-orders-queue.
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_CONSUMER_ENABLED: "true"
+
+  checkout:
+    image: retail-store-sample-checkout:1.6.3-ddot-compose
+    labels:
+      com.datadoghq.tags.service: checkout
+      com.datadoghq.tags.env: ${DD_ENV:-production}
+      com.datadoghq.tags.version: "1.6.3"
+    environment:
+      <<: *ddot-sdk-env
+      NODE_OPTIONS: --require /opt/datadog/node_modules/dd-trace/init
+      # S-10: keep the trace IDs in the stdout log lines that the Datadog Agent tails
+      DD_LOGS_OTEL_ENABLED: "false"
+      # JSON log lines with the trace and span IDs (src/checkout/src/json-logger.ts)
+      RETAIL_CHECKOUT_LOGGING_JSON: "true"
+      DD_RUNTIME_METRICS_ENABLED: "true"
+      DD_SERVICE: checkout
+      DD_ENV: ${DD_ENV:-production}
+      DD_VERSION: "1.6.3"
+      OTEL_SERVICE_NAME: checkout
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${DD_ENV:-production},service.version=1.6.3
+
+  # Go: stays on the upstream OpenTelemetry SDK (traces only), Orchestrion waits on orchestrion#936
+  catalog:
+    image: retail-store-sample-catalog:1.6.3-ddot-compose
+    labels:
+      com.datadoghq.tags.service: catalog
+      com.datadoghq.tags.env: ${DD_ENV:-production}
+      com.datadoghq.tags.version: "1.6.3"
+    environment:
+      OTEL_SERVICE_NAME: catalog
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${DD_ENV:-production},service.version=1.6.3
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://ddot-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_SEMCONV_STABILITY_OPT_IN: http,database,rpc,messaging

@@ -1,0 +1,44 @@
+# checkout (retail-sample-checkout-1)
+
+## Image
+retail-store-sample-checkout:1.6.3-ddot-compose
+
+## Entrypoint and command
+["node","dist/main.js"] null
+
+## Labels (com.datadoghq.*)
+com.datadoghq.tags.env=ddot-compose-dryrun
+com.datadoghq.tags.service=checkout
+com.datadoghq.tags.version=1.6.3
+
+## Effective environment (image and Compose), secrets redacted
+APPGID=1000
+APPUID=1000
+APPUSER=appuser
+DD_AGENT_HOST=dd-agent
+DD_ENV=ddot-compose-dryrun
+DD_LOGS_INJECTION=true
+DD_LOGS_OTEL_ENABLED=false
+DD_METRICS_OTEL_ENABLED=true
+DD_RUNTIME_METRICS_ENABLED=true
+DD_SERVICE=checkout
+DD_TRACE_OTEL_ENABLED=true
+DD_TRACE_OTEL_SEMANTICS_ENABLED=true
+DD_VERSION=1.6.3
+NODE_OPTIONS=--require /opt/datadog/node_modules/dd-trace/init
+OTEL_EXPORTER_OTLP_ENDPOINT=http://ddot-collector:4318
+OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=ddot-compose-dryrun,service.version=1.6.3
+OTEL_SEMCONV_STABILITY_OPT_IN=http,database,rpc,messaging
+OTEL_SERVICE_NAME=checkout
+OTEL_TRACES_EXPORTER=otlp
+OTEL_TRACES_SPAN_METRICS_ENABLED=false
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RETAIL_CHECKOUT_ENDPOINTS_ORDERS=http://orders:8080
+RETAIL_CHECKOUT_LOGGING_JSON=true
+RETAIL_CHECKOUT_PERSISTENCE_PROVIDER=redis
+RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL=redis://checkout-redis:6379
+
+## SDK startup lines
+DATADOG TRACER CONFIGURATION - {"date":"2026-12-14T20:15:21.531Z","os_name":"Linux","os_version":"6.18.60-0-virt","architecture":"arm64","version":"6.23.0","lang":"nodejs","lang_version":"22.24.0","env":"ddot-compose-dryrun","service":"checkout","agent_url":"http://dd-agent:8126/","debug":false,"sample_rate":1,"sampling_rules":[{"matchers":[],"_sampler":{"_rate":1},"_limiter":{"_rateLimit":100,"_limiter":{"tokenBucket":{"bucketSize":100,"tokensPerInterval":100,"interval":1000,"parentBucket":null,"content":100,"lastDrip":1797279321529},"curIntervalStart":12238148,"tokensThisInterval":0},"_tokensRequested":0,"_prevIntervalTokens":0,"_prevTokensRequested":0},"discard":false}],"tags":{"env":"ddot-compose-dryrun","version":"1.6.3","service":"checkout","runtime-id":"dc22e0ee-3705-431d-9ddd-dd5397dfe069","_dd.rc.client_id":"17499230-5c5f-48df-afb5-c96e39e71978"},"log_injection_enabled":true,"runtime_metrics_enabled":true,"profiling_enabled":false,"data_streams_enabled":false,"otlp_traces_export_enabled":true,"otlp_metrics_export_enabled":true,"otlp_logs_export_enabled":false,"dd_version":"1.6.3"}

@@ -1,0 +1,55 @@
+# orders (retail-sample-orders-1)
+
+## Image
+retail-store-sample-orders:1.6.3-ddot-compose
+
+## Entrypoint and command
+["sh","-c","java $JAVA_OPTS -jar /app/app.jar"] null
+
+## Labels (com.datadoghq.*)
+com.datadoghq.tags.env=ddot-compose-dryrun
+com.datadoghq.tags.service=orders
+com.datadoghq.tags.version=1.6.3
+
+## Effective environment (image and Compose), secrets redacted
+APPGID=1000
+APPUID=1000
+APPUSER=appuser
+DD_AGENT_HOST=dd-agent
+DD_DATA_STREAMS_ENABLED=true
+DD_ENV=ddot-compose-dryrun
+DD_LOGS_INJECTION=true
+DD_LOGS_OTEL_ENABLED=true
+DD_METRICS_OTEL_ENABLED=true
+DD_SERVICE=orders
+DD_TRACE_OTEL_ENABLED=true
+DD_TRACE_OTEL_SEMANTICS_ENABLED=true
+DD_VERSION=1.6.3
+JAVA_TOOL_OPTIONS=-javaagent:/app/dd-java-agent.jar
+LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash
+OTEL_EXPORTER_OTLP_ENDPOINT=http://ddot-collector:4318
+OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=ddot-compose-dryrun,service.version=1.6.3
+OTEL_SEMCONV_STABILITY_OPT_IN=http,database,rpc,messaging
+OTEL_SERVICE_NAME=orders
+OTEL_TRACES_EXPORTER=otlp
+OTEL_TRACES_SPAN_METRICS_ENABLED=false
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RETAIL_ORDERS_MESSAGING_PROVIDER=rabbitmq
+RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES=rabbitmq:5672
+RETAIL_ORDERS_MESSAGING_RABBITMQ_CONSUMER_ENABLED=true
+RETAIL_ORDERS_MESSAGING_RABBITMQ_PASSWORD=<redacted>
+RETAIL_ORDERS_MESSAGING_RABBITMQ_USERNAME=rabbitmq
+RETAIL_ORDERS_PERSISTENCE_ENDPOINT=orders-db:5432
+RETAIL_ORDERS_PERSISTENCE_NAME=orders
+RETAIL_ORDERS_PERSISTENCE_PASSWORD=<redacted>
+RETAIL_ORDERS_PERSISTENCE_PROVIDER=postgres
+RETAIL_ORDERS_PERSISTENCE_USERNAME=orders_user
+SERVER_TOMCAT_ACCESSLOG_ENABLED=true
+SPRING_PROFILES_ACTIVE=prod
+reschedule=on-node-failure
+
+## SDK startup lines
+Picked up JAVA_TOOL_OPTIONS: -javaagent:/app/dd-java-agent.jar
+[dd.trace 2026-12-14 20:15:31:861 +0000] [dd-task-scheduler] INFO datadog.trace.agent.core.StatusLogger - DATADOG TRACER CONFIGURATION {"version":"1.69.1~797bef58d7","os_name":"Linux","os_version":"6.18.60-0-virt","architecture":"aarch64","lang":"jvm","lang_version":"21.0.13.1","jvm_vendor":"Amazon.com Inc.","jvm_version":"21.0.13.1+2-LTS","java_class_version":"65.0","http_nonProxyHosts":"null","http_proxyHost":"null","enabled":true,"service":"orders","agent_url":"http://dd-agent:8126","agent_error":false,"debug":false,"trace_propagation_style_extract":["datadog","tracecontext","baggage"],"trace_propagation_style_inject":["datadog","tracecontext","baggage"],"analytics_enabled":false,"priority_sampling_enabled":true,"logs_correlation_enabled":true,"profiling_enabled":false,"remote_config_enabled":true,"debugger_enabled":false,"debugger_exception_enabled":false,"debugger_span_origin_enabled":true,"debugger_distributed_debugger_enabled":false,"appsec_enabled":"ENABLED_INACTIVE","rasp_enabled":true,"telemetry_enabled":true,"telemetry_dependency_collection_enabled":true,"telemetry_log_collection_enabled":true,"dd_version":"1.6.3","health_checks_enabled":true,"configuration_file":"no config file present","runtime_id":"79b54d82-f603-453f-bc30-69aa0c6f05eb","logging_settings":{"levelInBrackets":false,"dateTimeFormat":"'[dd.trace 'yyyy-MM-dd HH:mm:ss:SSS Z']'","logFile":"System.err","configurationFile":"simplelogger.properties","showShortLogName":false,"showDateTime":true,"showLogName":true,"jsonEnabled":false,"showThreadName":true,"defaultLogLevel":"INFO","warnLevelString":"WARN","embedException":false},"cws_enabled":false,"cws_tls_refresh":5000,"datadog_profiler_enabled":false,"datadog_profiler_safe":true,"datadog_profiler_enabled_overridden":false,"data_streams_enabled":true,"otlp_traces_export_enabled":true,"otlp_metrics_export_enabled":true,"otlp_logs_export_enabled":true,"DD_TRACE_OTEL_ENABLED":true,"DD_METRICS_OTEL_ENABLED":true,"DD_LOGS_OTEL_ENABLED":true,"OTEL_TRACES_EXPORTER":"otlp","OTEL_METRICS_EXPORTER":"otlp","OTEL_LOGS_EXPORTER":"otlp","OTEL_LOG_LEVEL":"info","OTEL_SERVICE_NAME":"orders","OTEL_RESOURCE_ATTRIBUTES":{"service.name":"orders","deployment.environment.name":"ddot-compose-dryrun","service.version":"1.6.3","telemetry.sdk.name":"datadog","telemetry.sdk.version":"1.69.1~797bef58d7","telemetry.sdk.language":"java"},"OTEL_PROPAGATORS":"datadog,tracecontext,baggage","OTEL_TRACES_SAMPLER":"parentbased_always_on","OTEL_EXPORTER_OTLP_TRACES_ENDPOINT":"http://ddot-collector:4318/v1/traces","OTEL_EXPORTER_OTLP_TRACES_PROTOCOL":"http/protobuf","OTEL_EXPORTER_OTLP_TRACES_HEADERS":{},"OTEL_EXPORTER_OTLP_METRICS_ENDPOINT":"http://ddot-collector:4318/v1/metrics","OTEL_EXPORTER_OTLP_METRICS_PROTOCOL":"http/protobuf","OTEL_EXPORTER_OTLP_METRICS_HEADERS":{},"OTEL_METRIC_EXPORT_INTERVAL":10000,"OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE":"delta","OTEL_EXPORTER_OTLP_LOGS_ENDPOINT":"http://ddot-collector:4318/v1/logs","OTEL_EXPORTER_OTLP_LOGS_PROTOCOL":"http/protobuf","OTEL_EXPORTER_OTLP_LOGS_HEADERS":{},"OTEL_BLRP_SCHEDULE_DELAY":1000,"OTEL_BLRP_EXPORT_TIMEOUT":30000,"OTEL_BLRP_MAX_QUEUE_SIZE":2048,"OTEL_BLRP_MAX_EXPORT_BATCH_SIZE":512,"OTEL_EXPORTER_OTLP_ENDPOINT":"http://ddot-collector:4318/","OTEL_EXPORTER_OTLP_PROTOCOL":"http/protobuf","OTEL_EXPORTER_OTLP_HEADERS":{},"app_logs_collection_enabled":false}

@@ -1,0 +1,14 @@
+# carts-db (retail-sample-carts-db-1)
+
+## Image
+amazon/dynamodb-local:1.20.0
+
+## Entrypoint and command
+["java"] ["-jar","DynamoDBLocal.jar","-inMemory"]
+
+## Labels (com.datadoghq.*)
+
+## Effective environment (image and Compose), secrets redacted
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+## SDK startup lines

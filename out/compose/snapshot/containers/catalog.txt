@@ -1,0 +1,34 @@
+# catalog (retail-sample-catalog-1)
+
+## Image
+retail-store-sample-catalog:1.6.3-ddot-compose
+
+## Entrypoint and command
+["/app/main"] null
+
+## Labels (com.datadoghq.*)
+com.datadoghq.tags.env=ddot-compose-dryrun
+com.datadoghq.tags.service=catalog
+com.datadoghq.tags.version=1.6.3
+
+## Effective environment (image and Compose), secrets redacted
+APPGID=1000
+APPUID=1000
+APPUSER=appuser
+GIN_MODE=release
+OTEL_EXPORTER_OTLP_ENDPOINT=http://ddot-collector:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=ddot-compose-dryrun,service.version=1.6.3
+OTEL_SEMCONV_STABILITY_OPT_IN=http,database,rpc,messaging
+OTEL_SERVICE_NAME=catalog
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RETAIL_CATALOG_PERSISTENCE_ENDPOINT=catalog-db:3306
+RETAIL_CATALOG_PERSISTENCE_PASSWORD=<redacted>
+RETAIL_CATALOG_PERSISTENCE_PROVIDER=mysql
+RETAIL_CATALOG_SEARCH_ENABLED=false
+RETAIL_CATALOG_SEARCH_OS_ENDPOINT=http://opensearch:9200
+RETAIL_CATALOG_SEARCH_OS_INDEX=products
+RETAIL_CATALOG_SEARCH_OS_TLS_SKIP_VERIFY=true
+reschedule=on-node-failure
+
+## SDK startup lines

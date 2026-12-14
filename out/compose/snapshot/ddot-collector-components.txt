@@ -1,0 +1,8 @@
+otelcol.component.id:datadog,otelcol.component.kind:extension
+otelcol.component.id:datadog/connector,otelcol.component.kind:connector
+otelcol.component.id:datadog/exporter,otelcol.component.kind:exporter
+otelcol.component.id:dogtel/dd-autoconfigured,otelcol.component.kind:extension
+otelcol.component.id:health_check,otelcol.component.kind:extension
+otelcol.component.id:otlp,otelcol.component.kind:receiver
+otelcol.component.id:pprof/dd-autoconfigured,otelcol.component.kind:extension
+otelcol.component.id:zpages/dd-autoconfigured,otelcol.component.kind:extension
