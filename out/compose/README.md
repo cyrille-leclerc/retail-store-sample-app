@@ -66,7 +66,10 @@ compose. The snapshot wasn't collected again after the rename.
 - **orders didn't consume its order events:** the consumer of `orders-orders-queue` is off by default
   (`RETAIL_ORDERS_MESSAGING_RABBITMQ_CONSUMER_ENABLED`), so the snapshot has `amqp.command` publish spans and no
   `amqp.consume` or `spring.consume` span, and Data Streams Monitoring only sees the producer. `docker-compose.ddot.yml`
-  now turns it on, as the `DATADOG_DATA_STREAMS_MONITORING` switch does on Kubernetes. Not run again after the change.
+  now turns it on, as the `DATADOG_DATA_STREAMS_MONITORING` switch does on Kubernetes. Run again on 2026-12-14 at
+  20:15 UTC: orders has `amqp.consume`, `spring.consume`, and `basic.deliver` `amqp.command` spans, with the trace
+  context propagated through RabbitMQ, and the publish and deliver spans carry the `pathway.hash` tag of Data Streams
+  Monitoring. See "Second run: orders consumes its order events" in `snapshot/datadog-apm.md`.
 - **The cart service had another name than on Kubernetes:** `cart` in the first version of `docker-compose.ddot.yml`,
   `carts` on Kubernetes. Renamed to `carts`.
 

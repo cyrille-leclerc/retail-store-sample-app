@@ -127,6 +127,34 @@ The `trace.<operation name>.hits` metrics found for the operation names above.
 | `trace.mysql.query.hits`         | catalog  | 10372 |
 | `trace.amqp.command.hits`        | orders   | 68    |
 
+## Second run: orders consumes its order events
+
+Queried on 2026-12-14 from 20:14 UTC, after `RETAIL_ORDERS_MESSAGING_RABBITMQ_CONSUMER_ENABLED=true` was added to orders
+in `docker-compose.ddot.yml`, and after cart was renamed `carts`. The other operation names are unchanged.
+
+| Operation name   | Span kind   | Resource                                     | Indexed spans |
+| ---------------- | ----------- | -------------------------------------------- | ------------- |
+| `amqp.command`   | producer    | `basic.publish orders-exchange -> <all>`     | 19            |
+| `amqp.command`   | consumer    | `basic.deliver orders-orders-queue`          | 19            |
+| `amqp.command`   | client      | `basic.ack`, `queue.declare`, `basic.qos`, … | 11            |
+| `spring.consume` | consumer    | `RabbitMQOrdersEventConsumer.onOrderCreated` | 19            |
+| `amqp.consume`   | unspecified | `amqp.consume orders-orders-queue`           | 23            |
+
+| Metric                      | Service | Hits |
+| --------------------------- | ------- | ---- |
+| `trace.amqp.command.hits`   | orders  | 197  |
+| `trace.spring.consume.hits` | orders  | 61   |
+
+- **The trace context goes through RabbitMQ:** a single trace, such as `6b204e870000000004f63ff28221aec5`, goes from ui
+  to orders, with the publish, the deliver, and the consume spans.
+- **No `trace.amqp.consume.hits`:** the `amqp.consume` span has no span kind and starts no service, and the `datadog`
+  connector only computes trace metrics for spans that start a service and for the server, client, producer, and
+  consumer kinds.
+- **Data Streams Monitoring:** the publish and deliver spans carry `pathway.hash`, so `dd-java-agent` computes the
+  checkpoints. Its startup line has `"data_streams_enabled":true`, `"agent_url":"http://dd-agent:8126"`, and
+  `"agent_error":false`. The delivery of the pathway stats to Datadog wasn't checked: the Datadog MCP server has no
+  Data Streams Monitoring query. Check the Data Streams Monitoring page for `service:orders`.
+
 ## Observations
 
 - **Comparison with the Kubernetes dry runs** of this application (`env:production`, 2026-11-30 to 2026-12-10, `dd-java-agent` 1.69.1 with `DD_TRACE_OTEL_SEMANTICS_ENABLED=true`): the same Java operation names. Differences: the cart service is `carts` on Kubernetes (renamed in `docker-compose.ddot.yml` after this snapshot); `http.client.request` spans on ui and carts until 2026-12-10, the duplicate client spans of the upstream OkHttp and AWS SDK library instrumentations on the branches without commit 9d41261; and `amqp.consume`, `spring.consume`, and `dispatcherhandler.handle` on 2026-11-30 only.
