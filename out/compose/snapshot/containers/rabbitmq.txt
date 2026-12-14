@@ -1,0 +1,27 @@
+# rabbitmq (retail-sample-rabbitmq-1)
+
+## Image
+rabbitmq:3-management
+
+## Entrypoint and command
+["docker-entrypoint.sh"] ["rabbitmq-server"]
+
+## Labels (com.datadoghq.*)
+
+## Effective environment (image and Compose), secrets redacted
+ERLANG_INSTALL_PATH_PREFIX=/opt/erlang
+HOME=/var/lib/rabbitmq
+LANG=C.UTF-8
+LANGUAGE=C.UTF-8
+LC_ALL=C.UTF-8
+OPENSSL_INSTALL_PATH_PREFIX=/opt/openssl
+PATH=/opt/rabbitmq/sbin:/opt/erlang/bin:/opt/openssl/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RABBITMQ_DATA_DIR=/var/lib/rabbitmq
+RABBITMQ_DEFAULT_PASS=<redacted>
+RABBITMQ_DEFAULT_USER=rabbitmq
+RABBITMQ_HOME=/opt/rabbitmq
+RABBITMQ_PGP_KEY_ID=<redacted>
+RABBITMQ_VERSION=3.13.7
+RUNNING_UNDER_SYSTEMD=true
+
+## SDK startup lines

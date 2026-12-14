@@ -67,6 +67,12 @@ USER appuser
 COPY ./ATTRIBUTION.md ./LICENSES.md
 COPY --chown=appuser:appuser --from=build-env /app.jar .
 
+# DDOT SDK for Java (dd-java-agent), for deployments without the OpenTelemetry Operator, such as Docker Compose.
+# It only starts when JAVA_TOOL_OPTIONS adds -javaagent:/app/dd-java-agent.jar; the image runs without it otherwise.
+# https://docs.datadoghq.com/opentelemetry/instrument/dd_sdks/
+ARG DD_JAVA_AGENT_VERSION=1.69.1
+ADD --chown=appuser:appuser https://repo1.maven.org/maven2/com/datadoghq/dd-java-agent/${DD_JAVA_AGENT_VERSION}/dd-java-agent-${DD_JAVA_AGENT_VERSION}.jar /app/dd-java-agent.jar
+
 EXPOSE 8080
 
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/app.jar"]

@@ -1,0 +1,23 @@
+# orders-db (retail-sample-orders-db-1)
+
+## Image
+postgres:16.1
+
+## Entrypoint and command
+["docker-entrypoint.sh"] ["postgres"]
+
+## Labels (com.datadoghq.*)
+
+## Effective environment (image and Compose), secrets redacted
+GOSU_VERSION=1.16
+LANG=en_US.utf8
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/16/bin
+PGDATA=/var/lib/postgresql/data
+PG_MAJOR=16
+PG_VERSION=16.1-1.pgdg120+1
+POSTGRES_DB=orders
+POSTGRES_PASSWORD=<redacted>
+POSTGRES_USER=orders_user
+reschedule=on-node-failure
+
+## SDK startup lines

@@ -1,0 +1,16 @@
+# Docker Compose project retail-sample, collected 2026-12-14T16:26:06Z
+
+SERVICE          IMAGE                                             STATUS
+cart             retail-store-sample-cart:1.6.3-ddot-compose       Up 12 minutes (healthy)
+carts-db         amazon/dynamodb-local:1.20.0                      Up 54 minutes (healthy)
+catalog          retail-store-sample-catalog:1.6.3-ddot-compose    Up 54 minutes (healthy)
+catalog-db       mariadb:10.9                                      Up 54 minutes (healthy)
+checkout         retail-store-sample-checkout:1.6.3-ddot-compose   Up 11 minutes (healthy)
+checkout-redis   redis:6.0-alpine                                  Up 54 minutes (healthy)
+dd-agent         gcr.io/datadoghq/agent:7.86.0                     Up 54 minutes (healthy)
+ddot-collector   datadog/ddot-collector:7.86.0                     Up 16 minutes
+opensearch       opensearchproject/opensearch:3.5.0                Up 54 minutes (healthy)
+orders           retail-store-sample-orders:1.6.3-ddot-compose     Up 12 minutes (healthy)
+orders-db        postgres:16.1                                     Up 54 minutes (healthy)
+rabbitmq         rabbitmq:3-management                             Up 54 minutes
+ui               retail-store-sample-ui:1.6.3-ddot-compose         Up 12 minutes (healthy)

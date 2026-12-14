@@ -1,0 +1,23 @@
+# catalog-db (retail-sample-catalog-db-1)
+
+## Image
+mariadb:10.9
+
+## Entrypoint and command
+["docker-entrypoint.sh"] ["mariadbd"]
+
+## Labels (com.datadoghq.*)
+
+## Effective environment (image and Compose), secrets redacted
+GOSU_VERSION=1.14
+LANG=C.UTF-8
+MARIADB_VERSION=1:10.9.8+maria~ubu2204
+MYSQL_ALLOW_EMPTY_PASSWORD=<redacted>
+MYSQL_DATABASE=catalogdb
+MYSQL_PASSWORD=<redacted>
+MYSQL_ROOT_PASSWORD=<redacted>
+MYSQL_USER=catalog_user
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+reschedule=on-node-failure
+
+## SDK startup lines

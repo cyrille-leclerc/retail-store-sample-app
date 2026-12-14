@@ -1,0 +1,26 @@
+# ddot-collector (retail-sample-ddot-collector-1)
+
+## Image
+datadog/ddot-collector:7.86.0
+
+## Entrypoint and command
+["otel-agent"] ["--config=/etc/otelcol/config.yaml"]
+
+## Labels (com.datadoghq.*)
+
+## Effective environment (image and Compose), secrets redacted
+DD_API_KEY=<redacted>
+DD_ENV=ddot-compose-dryrun
+DD_GIT_COMMIT_SHA=175b2cacaa43b91350033a586838bbf7a213d77a
+DD_GIT_REPOSITORY_URL=https://github.com/DataDog/datadog-agent
+DD_HOSTNAME=retail-store-compose-dryrun
+DD_OTELCOLLECTOR_CONVERTER_FEATURES=pprof,zpages
+DD_OTELCOLLECTOR_ENABLED=true
+DD_OTEL_STANDALONE=true
+DD_SITE=datadoghq.eu
+DEBIAN_FRONTEND=noninteractive
+DOCKER_DD_AGENT=true
+LD_PRELOAD=/opt/lib/nosys.so
+PATH=/opt/datadog-agent/embedded/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+## SDK startup lines
