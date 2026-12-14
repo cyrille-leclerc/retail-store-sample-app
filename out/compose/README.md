@@ -63,6 +63,10 @@ compose. The snapshot wasn't collected again after the rename.
 - **The Java operation names keep their Datadog names** with `DD_TRACE_OTEL_SEMANTICS_ENABLED=true`: see
   `snapshot/datadog-apm.md`. The Kubernetes dry runs of this application, with the same `dd-java-agent` 1.69.1, have
   the same names. Documented in the guide by DataDog/opentelemetry-examples#608.
+- **orders didn't consume its order events:** the consumer of `orders-orders-queue` is off by default
+  (`RETAIL_ORDERS_MESSAGING_RABBITMQ_CONSUMER_ENABLED`), so the snapshot has `amqp.command` publish spans and no
+  `amqp.consume` or `spring.consume` span, and Data Streams Monitoring only sees the producer. `docker-compose.ddot.yml`
+  now turns it on, as the `DATADOG_DATA_STREAMS_MONITORING` switch does on Kubernetes. Not run again after the change.
 - **The cart service had another name than on Kubernetes:** `cart` in the first version of `docker-compose.ddot.yml`,
   `carts` on Kubernetes. Renamed to `carts`.
 

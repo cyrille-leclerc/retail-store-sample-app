@@ -112,6 +112,10 @@ services:
       OTEL_SERVICE_NAME: orders
       OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=${DD_ENV:-production},service.version=1.6.3
       DD_DATA_STREAMS_ENABLED: "true"
+      # orders consumes the order events it publishes, which completes the Data Streams Monitoring pathway from the
+      # producer to the consumer, as the DATADOG_DATA_STREAMS_MONITORING switch of src/app/templates/orders.yaml.gotmpl
+      # does on Kubernetes. Off by default: the events then pile up in orders-orders-queue.
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_CONSUMER_ENABLED: "true"
 
   checkout:
     image: retail-store-sample-checkout:1.6.3-ddot-compose
