@@ -30,7 +30,15 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o main main.go
+# DD_ORCHESTRION=true builds with Orchestrion, the compile-time instrumentation of the DDOT SDK for Go
+# (dd-trace-go), at the versions that go.mod pins through orchestrion.tool.go. The OpenTelemetry overlay of Docker
+# Compose sets it; the default build is unchanged.
+ARG DD_ORCHESTRION=false
+RUN if [ "$DD_ORCHESTRION" = "true" ]; then \
+      go run github.com/DataDog/orchestrion go build -o main . ; \
+    else \
+      go build -o main main.go ; \
+    fi
 
 # Final stage
 FROM public.ecr.aws/amazonlinux/amazonlinux:2023

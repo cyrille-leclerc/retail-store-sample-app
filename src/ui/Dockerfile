@@ -64,6 +64,16 @@ RUN useradd \
 ENV JAVA_TOOL_OPTIONS=
 ENV SPRING_PROFILES_ACTIVE=prod
 
+# DDOT SDK Java agent (dd-java-agent), pinned and checked, for the OpenTelemetry overlay of Docker Compose
+# (docker-compose.tracing.yml), which activates it with JAVA_TOOL_OPTIONS. Not loaded otherwise.
+# Version: the DDOT SDK image of the reference values.yaml (S-09 of Datadog's guide for coding agents).
+ARG DD_JAVA_AGENT_VERSION=1.69.1
+ARG DD_JAVA_AGENT_SHA256=07416b4005ce560893561b6a03d97f0674a8c7e721ecb517e2baeae60e85f673
+RUN curl -fsSL -o /opt/dd-java-agent.jar \
+      "https://repo1.maven.org/maven2/com/datadoghq/dd-java-agent/${DD_JAVA_AGENT_VERSION}/dd-java-agent-${DD_JAVA_AGENT_VERSION}.jar" \
+    && echo "${DD_JAVA_AGENT_SHA256}  /opt/dd-java-agent.jar" | sha256sum -c - \
+    && chmod 644 /opt/dd-java-agent.jar
+
 WORKDIR /app
 USER appuser
 
