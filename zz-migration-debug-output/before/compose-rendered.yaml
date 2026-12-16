@@ -1,0 +1,453 @@
+name: app
+services:
+  cart:
+    restart: always
+    cap_add:
+      - NET_BIND_SERVICE
+    cap_drop:
+      - all
+    environment:
+      AWS_ACCESS_KEY_ID: key
+      AWS_SECRET_ACCESS_KEY: dummy
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+      OTEL_SDK_DISABLED: "false"
+      OTEL_SERVICE_NAME: cart
+      RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE: "true"
+      RETAIL_CART_PERSISTENCE_DYNAMODB_ENDPOINT: http://carts-db:8000
+      RETAIL_CART_PERSISTENCE_PROVIDER: dynamodb
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+    hostname: carts
+    networks:
+      default: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid
+    build:
+      context: ~/src/aws/retail-store-sample-app/src/cart
+      dockerfile: Dockerfile
+    depends_on:
+      carts-db:
+        condition: service_healthy
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:8080/actuator/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 3
+      start_period: 15s
+  carts-db:
+    restart: always
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    cap_drop:
+      - all
+    hostname: carts-db
+    image: amazon/dynamodb-local:1.20.0
+    networks:
+      default: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - exit 0
+      timeout: 15s
+      interval: 5s
+      retries: 3
+  catalog:
+    develop:
+      watch:
+        - path: ~/src/aws/retail-store-sample-app/src/catalog
+          action: rebuild
+    restart: always
+    cap_drop:
+      - all
+    environment:
+      GIN_MODE: release
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+      OTEL_SDK_DISABLED: "false"
+      OTEL_SERVICE_NAME: catalog
+      RETAIL_CATALOG_PERSISTENCE_ENDPOINT: catalog-db:3306
+      RETAIL_CATALOG_PERSISTENCE_PASSWORD: <redacted>
+      RETAIL_CATALOG_PERSISTENCE_PROVIDER: mysql
+      RETAIL_CATALOG_SEARCH_ENABLED: "false"
+      RETAIL_CATALOG_SEARCH_OS_ENDPOINT: http://opensearch:9200
+      RETAIL_CATALOG_SEARCH_OS_INDEX: products
+      RETAIL_CATALOG_SEARCH_OS_TLS_SKIP_VERIFY: "true"
+      reschedule: on-node-failure
+    hostname: catalog
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+    build:
+      context: ~/src/aws/retail-store-sample-app/src/catalog
+      dockerfile: Dockerfile
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+        restart: true
+        required: true
+      opensearch:
+        condition: service_healthy
+        restart: true
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:8080/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 3
+  catalog-db:
+    restart: always
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "true"
+      MYSQL_DATABASE: catalogdb
+      MYSQL_PASSWORD: <redacted>
+      MYSQL_ROOT_PASSWORD: <redacted>
+      MYSQL_USER: catalog_user
+      reschedule: on-node-failure
+    hostname: catalog-db
+    image: mariadb:10.9
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - mysqladmin
+        - ping
+        - -h
+        - localhost
+        - -u
+        - catalog_user
+        - -p<redacted>
+      timeout: 5s
+      interval: 10s
+      retries: 3
+      start_period: 30s
+  checkout:
+    develop:
+      watch:
+        - path: ~/src/aws/retail-store-sample-app/src/checkout/src
+          action: rebuild
+        - path: ~/src/aws/retail-store-sample-app/src/checkout/package.json
+          action: rebuild
+    restart: always
+    cap_add:
+      - NET_BIND_SERVICE
+    cap_drop:
+      - all
+    environment:
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+      OTEL_SDK_DISABLED: "false"
+      OTEL_SERVICE_NAME: checkout
+      RETAIL_CHECKOUT_ENDPOINTS_ORDERS: http://orders:8080
+      RETAIL_CHECKOUT_PERSISTENCE_PROVIDER: redis
+      RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL: redis://checkout-redis:6379
+    hostname: checkout
+    networks:
+      default: null
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid
+    build:
+      context: ~/src/aws/retail-store-sample-app/src/checkout
+      dockerfile: Dockerfile
+    depends_on:
+      checkout-redis:
+        condition: service_healthy
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:8080/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 3
+  checkout-redis:
+    restart: always
+    hostname: checkout-redis
+    image: redis:6.0-alpine
+    networks:
+      default: null
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      timeout: 3s
+      interval: 1s
+      retries: 30
+  jaeger:
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    hostname: jaeger
+    image: jaegertracing/all-in-one:1.57
+    networks:
+      default: null
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --spider
+        - -q
+        - http://localhost:16686/
+      timeout: 5s
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    ports:
+      - mode: ingress
+        target: 16686
+        published: "16686"
+        protocol: tcp
+  opensearch:
+    restart: always
+    environment:
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      discovery.type: single-node
+      plugins.security.disabled: "true"
+    hostname: opensearch
+    image: opensearchproject/opensearch:3.5.0
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: opensearch-data
+        target: /usr/share/opensearch/data
+        volume: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:9200/_cluster/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 5
+      start_period: 1m0s
+    ports:
+      - mode: ingress
+        target: 9200
+        published: "9200"
+        protocol: tcp
+      - mode: ingress
+        target: 9600
+        published: "9600"
+        protocol: tcp
+  orders:
+    develop:
+      watch:
+        - path: ~/src/aws/retail-store-sample-app/src/orders/src
+          action: rebuild
+        - path: ~/src/aws/retail-store-sample-app/src/orders/pom.xml
+          action: rebuild
+    restart: always
+    cap_add:
+      - NET_BIND_SERVICE
+    cap_drop:
+      - all
+    environment:
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+      OTEL_SDK_DISABLED: "false"
+      OTEL_SERVICE_NAME: orders
+      RETAIL_ORDERS_MESSAGING_PROVIDER: rabbitmq
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES: rabbitmq:5672
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_PASSWORD: <redacted>
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_USERNAME: rabbitmq
+      RETAIL_ORDERS_PERSISTENCE_ENDPOINT: orders-db:5432
+      RETAIL_ORDERS_PERSISTENCE_NAME: orders
+      RETAIL_ORDERS_PERSISTENCE_PASSWORD: <redacted>
+      RETAIL_ORDERS_PERSISTENCE_PROVIDER: postgres
+      RETAIL_ORDERS_PERSISTENCE_USERNAME: orders_user
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+      reschedule: on-node-failure
+    hostname: orders
+    networks:
+      default: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid
+    build:
+      context: ~/src/aws/retail-store-sample-app/src/orders
+      dockerfile: Dockerfile
+    depends_on:
+      orders-db:
+        condition: service_healthy
+        restart: true
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:8080/actuator/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 3
+      start_period: 15s
+  orders-db:
+    restart: always
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_PASSWORD: <redacted>
+      POSTGRES_USER: orders_user
+      reschedule: on-node-failure
+    hostname: orders-db
+    image: postgres:16.1
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -d orders -U orders_user
+      timeout: 5s
+      interval: 10s
+      retries: 30
+  otel-collector:
+    restart: unless-stopped
+    command:
+      - --config=/etc/otel-collector-config.yml
+    hostname: otel-collector
+    image: otel/opentelemetry-collector-contrib:0.102.0
+    networks:
+      default: null
+    volumes:
+      - type: bind
+        source: ~/src/aws/retail-store-sample-app/src/app/otel-collector-config.yml
+        target: /etc/otel-collector-config.yml
+        bind: {}
+    depends_on:
+      jaeger:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        target: 4318
+        published: "4318"
+        protocol: tcp
+  rabbitmq:
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_PASS: <redacted>
+      RABBITMQ_DEFAULT_USER: rabbitmq
+    hostname: rabbitmq
+    image: rabbitmq:3-management
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+  ui:
+    develop:
+      watch:
+        - path: ~/src/aws/retail-store-sample-app/src/ui/src
+          action: rebuild
+        - path: ~/src/aws/retail-store-sample-app/src/ui/pom.xml
+          action: rebuild
+    restart: always
+    cap_drop:
+      - ALL
+    environment:
+      JAVA_OPTS: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+      OTEL_SDK_DISABLED: "false"
+      OTEL_SERVICE_NAME: ui
+      RETAIL_UI_ENDPOINTS_CARTS: http://carts:8080
+      RETAIL_UI_ENDPOINTS_CATALOG: http://catalog:8080
+      RETAIL_UI_ENDPOINTS_CHECKOUT: http://checkout:8080
+      RETAIL_UI_ENDPOINTS_ORDERS: http://orders:8080
+      RETAIL_UI_SEARCH_ENABLED: "false"
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+    hostname: ui
+    mem_limit: "536870912"
+    networks:
+      default: null
+    build:
+      context: ~/src/aws/retail-store-sample-app/src/ui
+      dockerfile: Dockerfile
+    depends_on:
+      cart:
+        condition: service_healthy
+        restart: true
+        required: true
+      catalog:
+        condition: service_healthy
+        restart: true
+        required: true
+      checkout:
+        condition: service_healthy
+        restart: true
+        required: true
+      orders:
+        condition: service_healthy
+        restart: true
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -s -f http://localhost:8080/actuator/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 3
+      start_period: 15s
+    ports:
+      - mode: ingress
+        target: 8080
+        published: "8888"
+        protocol: tcp
+networks:
+  default:
+    name: app_default
+volumes:
+  opensearch-data:
+    name: app_opensearch-data
+x-otel-env:
+  OTEL_BSP_SCHEDULE_DELAY: "200"
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_METRICS_EXPORTER: none
+  OTEL_PROPAGATORS: tracecontext,baggage
+  OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+  OTEL_SDK_DISABLED: "false"

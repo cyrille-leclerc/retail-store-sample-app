@@ -1,0 +1,4 @@
+# Temporary, during the canary only: the old otel-collector still holds host port 4318.
+services:
+  ddot-collector:
+    ports: !reset []

@@ -1,0 +1,5 @@
+ui after=9
+cart after=7
+orders after=7
+checkout after=0
+catalog after=6
