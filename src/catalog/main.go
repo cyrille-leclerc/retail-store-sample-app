@@ -19,6 +19,7 @@ package main
 import (
 	"context"
 	"fmt"
+	"github.com/DataDog/orchestrion/runtime/built"
 	"log"
 	"net/http"
 	"os"
@@ -63,7 +64,10 @@ func main() {
 
 	_, otelPresent := os.LookupEnv("OTEL_SERVICE_NAME")
 
-	if otelPresent {
+	// Built with Orchestrion, the DDOT SDK for Go traces the service: start the upstream OpenTelemetry SDK only
+	// without it. The OpenTelemetry overlay of Docker Compose sets OTEL_SERVICE_NAME for both (O-06 of Datadog's guide
+	// for coding agents).
+	if otelPresent && !built.WithOrchestrion {
 		_, err := initTracer(ctx)
 		if err != nil {
 			log.Fatal(err)

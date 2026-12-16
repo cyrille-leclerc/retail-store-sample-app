@@ -1,0 +1,16 @@
+NAME                   MEM USAGE / LIMIT     CPU %
+app-catalog-1          45.86MiB / 31.29GiB   0.12%
+app-ddot-collector-1   140.7MiB / 31.29GiB   1.25%
+app-dd-agent-1         143.1MiB / 31.29GiB   1.64%
+app-ui-1               426.2MiB / 512MiB     0.13%
+app-orders-1           344.1MiB / 31.29GiB   3.03%
+app-checkout-1         103.8MiB / 31.29GiB   0.46%
+app-otel-collector-1   140.8MiB / 31.29GiB   0.00%
+app-cart-1             364.2MiB / 31.29GiB   0.13%
+app-orders-db-1        41.83MiB / 31.29GiB   0.03%
+app-checkout-redis-1   6.484MiB / 31.29GiB   1.32%
+app-rabbitmq-1         135.2MiB / 31.29GiB   0.34%
+app-jaeger-1           1.922GiB / 31.29GiB   1.08%
+app-catalog-db-1       209.4MiB / 31.29GiB   0.02%
+app-opensearch-1       988.7MiB / 31.29GiB   0.63%
+app-carts-db-1         295.5MiB / 31.29GiB   1.27%

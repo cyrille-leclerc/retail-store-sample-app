@@ -1,0 +1,965 @@
+diff --git a/src/app/docker-compose.tracing.yml b/src/app/docker-compose.tracing.yml
+index 43c6422..234b1e4 100644
+--- a/src/app/docker-compose.tracing.yml
++++ b/src/app/docker-compose.tracing.yml
+@@ -2,35 +2,108 @@
+ # SPDX-License-Identifier: MIT-0
+ 
+ # Overlay that adds observability infrastructure and enables OTLP tracing on
+-# all services, mirroring the environment variables set by Terraform in
+-# production. Apply on top of docker-compose.yml and compose.override.yaml.
++# all services. Apply on top of docker-compose.yml and compose.override.yaml.
+ #
+-# Services export traces to the OTel Collector, which forwards to Jaeger.
+-# The Jaeger query API is used by assert-traces.sh to verify trace coverage.
++# The services run the DDOT SDKs, the Datadog SDKs configured to export OTLP with the OpenTelemetry semantic
++# conventions, and export to the DDOT Collector, Datadog's distribution of the OpenTelemetry Collector. The DDOT
++# Collector sends the traces, metrics, and logs to Datadog, and the traces also to Jaeger, whose query API is used by
++# assert-traces.sh. A Datadog Agent runs next to it for the Datadog features of the DDOT SDKs (runtime metrics through
++# DogStatsD, Remote Configuration), without log collection.
++#
++# Requires DD_API_KEY, and DD_SITE when it isn't datadoghq.com, in the environment or in .env (ignored by Git).
+ 
++# The DDOT SDK activation settings, from instrumentation.env of Datadog's reference values.yaml. Set all of them: a
++# partial set, such as only the OTLP export or only the OpenTelemetry semantics, isn't supported.
+ x-otel-env: &otel-env
+-  OTEL_SDK_DISABLED: "false"
++  OTEL_TRACES_EXPORTER: "otlp"
++  DD_TRACE_OTEL_ENABLED: "true"
++  # true for Java and Go: only the OpenTelemetry Logs API logs are exported, the other logs are read from the
++  # standard output by the DDOT Collector. checkout (Node.js) sets it to false.
++  DD_LOGS_OTEL_ENABLED: "true"
++  DD_METRICS_OTEL_ENABLED: "true"
++  DD_TRACE_OTEL_SEMANTICS_ENABLED: "true"
++  # Add the trace and span IDs to the logs written to the standard output, for trace-log correlation.
++  DD_LOGS_INJECTION: "true"
++  # Runtime metrics over OTLP: dd-trace-go v2.10.0 and dd-trace 5.107.0 and later. Default in the Java agent.
++  DD_RUNTIME_METRICS_ENABLED: "true"
++  # Let the DDOT Collector's Datadog connector compute the APM trace metrics.
++  OTEL_TRACES_SPAN_METRICS_ENABLED: "false"
++  OTEL_SEMCONV_STABILITY_OPT_IN: "http,database,rpc,messaging"
++  OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: "delta"
+   OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
+-  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
+-  OTEL_METRICS_EXPORTER: "none"
++  OTEL_EXPORTER_OTLP_ENDPOINT: "http://ddot-collector:4318"
+   OTEL_PROPAGATORS: "tracecontext,baggage"
+-  OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+   OTEL_BSP_SCHEDULE_DELAY: "200"
++  # The Datadog Agent, for the Datadog features of the DDOT SDKs.
++  DD_AGENT_HOST: "dd-agent"
++  DD_ENV: ${DD_ENV:-retail-dryrun}
++  DD_VERSION: ${APP_VERSION:-1.6.3}
++
++# Unified Service Tagging labels: the DDOT Collector reads them to set the service identity of the container logs.
++x-ust-labels: &ust-labels
++  com.datadoghq.tags.env: ${DD_ENV:-retail-dryrun}
++  com.datadoghq.tags.version: ${APP_VERSION:-1.6.3}
++
++x-otel-depends-on: &otel-depends-on
++  ddot-collector:
++    condition: service_started
++  dd-agent:
++    condition: service_healthy
+ 
+ services:
+-  otel-collector:
+-    image: otel/opentelemetry-collector-contrib:0.102.0
+-    hostname: otel-collector
++  ddot-collector:
++    image: datadog/ddot-collector:7.86.0 # opentelemetry-operator.manager.collectorImage in Datadog's reference values.yaml
++    hostname: ddot-collector
++    command: ["--config=/etc/otelcol/config.yaml"]
+     restart: unless-stopped
++    environment:
++      DD_API_KEY: ${DD_API_KEY:?DD_API_KEY is required}
++      DD_SITE: ${DD_SITE:-datadoghq.com}
++      DD_ENV: ${DD_ENV:-retail-dryrun}
++      # The DDOT Collector ignores the hostname setting of the datadog exporter: same host as the Datadog Agent.
++      DD_HOSTNAME: ${DD_HOSTNAME:?DD_HOSTNAME is required, the hostname of the Docker host}
++      # Workaround for OTEL-3513: leave out the converter's prometheus receiver, which would scrape :8888 where
++      # nothing listens. Once fixed, check the converter of the new version and remove this setting.
++      DD_OTELCOLLECTOR_CONVERTER_FEATURES: "pprof,zpages"
+     volumes:
+-      - ./otel-collector-config.yml:/etc/otel-collector-config.yml
+-    command: ["--config=/etc/otel-collector-config.yml"]
++      - ./otel-collector-config.yml:/etc/otelcol/config.yaml:ro
++      # Container discovery and metrics, container logs, and host metrics.
++      - /var/run/docker.sock:/var/run/docker.sock:ro
++      - /var/lib/docker/containers:/var/lib/docker/containers:ro
++      - /proc:/hostfs/proc:ro
++      - /sys:/hostfs/sys:ro
++      - /:/hostfs:ro
++      # Read positions of the container logs.
++      - ddot-collector-storage:/var/lib/otelcol/file_storage
+     ports:
+       - "4318:4318"
+     depends_on:
+       jaeger:
+         condition: service_healthy
+ 
++  dd-agent:
++    image: gcr.io/datadoghq/agent:7.86.0
++    hostname: dd-agent
++    restart: unless-stopped
++    environment:
++      DD_API_KEY: ${DD_API_KEY:?DD_API_KEY is required}
++      DD_SITE: ${DD_SITE:-datadoghq.com}
++      DD_ENV: ${DD_ENV:-retail-dryrun}
++      DD_HOSTNAME: ${DD_HOSTNAME:?DD_HOSTNAME is required, the hostname of the Docker host}
++      # Only for the Datadog features of the DDOT SDKs: the DDOT Collector collects the logs and the container
++      # metrics.
++      DD_APM_ENABLED: "true"
++      DD_APM_NON_LOCAL_TRAFFIC: "true"
++      DD_DOGSTATSD_NON_LOCAL_TRAFFIC: "true"
++      DD_REMOTE_CONFIGURATION_ENABLED: "true"
++      DD_LOGS_ENABLED: "false"
++      DD_PROCESS_CONFIG_PROCESS_COLLECTION_ENABLED: "false"
++      DD_CONTAINER_EXCLUDE_METRICS: "name:.*"
++    volumes:
++      - /var/run/docker.sock:/var/run/docker.sock:ro
++      - /proc/:/host/proc/:ro
++      - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro
++
+   jaeger:
+     image: jaegertracing/all-in-one:1.57
+     hostname: jaeger
+@@ -47,29 +120,79 @@ services:
+       start_period: 10s
+ 
+   ui:
++    # The DDOT SDK Java agent adds non-heap memory: 512m before.
++    mem_limit: 768m
+     environment:
+       <<: *otel-env
++      # The DDOT SDK Java agent, downloaded in the image (Dockerfile). The OpenTelemetry Spring Boot starter stays
++      # disabled by otel.sdk.disabled in application.yml: OTEL_SDK_DISABLED would also turn off the Java agent.
++      JAVA_TOOL_OPTIONS: "-javaagent:/opt/dd-java-agent.jar"
++      LOGGING_STRUCTURED_FORMAT_CONSOLE: "ecs"
+       OTEL_SERVICE_NAME: "ui"
+-      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
++      DD_SERVICE: "ui"
++      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DD_ENV:-retail-dryrun},service.version=${APP_VERSION:-1.6.3}"
++    labels:
++      <<: *ust-labels
++      com.datadoghq.tags.service: "ui"
++    depends_on: *otel-depends-on
+ 
+   catalog:
++    build:
++      args:
++        # Build with Orchestrion, the compile-time instrumentation of the DDOT SDK for Go.
++        DD_ORCHESTRION: "true"
+     environment:
+       <<: *otel-env
+       OTEL_SERVICE_NAME: "catalog"
++      DD_SERVICE: "catalog"
++      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DD_ENV:-retail-dryrun},service.version=${APP_VERSION:-1.6.3}"
++    labels:
++      <<: *ust-labels
++      com.datadoghq.tags.service: "catalog"
++    depends_on: *otel-depends-on
+ 
+   cart:
+     environment:
+       <<: *otel-env
++      JAVA_TOOL_OPTIONS: "-javaagent:/opt/dd-java-agent.jar"
++      LOGGING_STRUCTURED_FORMAT_CONSOLE: "ecs"
+       OTEL_SERVICE_NAME: "cart"
+-      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
++      DD_SERVICE: "cart"
++      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DD_ENV:-retail-dryrun},service.version=${APP_VERSION:-1.6.3}"
++    labels:
++      <<: *ust-labels
++      com.datadoghq.tags.service: "cart"
++    depends_on: *otel-depends-on
+ 
+   checkout:
+     environment:
+       <<: *otel-env
++      # The DDOT SDK for Node.js (dd-trace); main.ts starts the upstream NodeSDK only without it.
++      NODE_OPTIONS: "--require dd-trace/init"
++      # The DDOT SDK for Node.js exports its traces as OTLP HTTP/JSON only.
++      OTEL_EXPORTER_OTLP_TRACES_PROTOCOL: "http/json"
++      # Logs are read from the standard output: exported over OTLP too, they would reach Datadog twice.
++      DD_LOGS_OTEL_ENABLED: "false"
+       OTEL_SERVICE_NAME: "checkout"
++      DD_SERVICE: "checkout"
++      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DD_ENV:-retail-dryrun},service.version=${APP_VERSION:-1.6.3}"
++    labels:
++      <<: *ust-labels
++      com.datadoghq.tags.service: "checkout"
++    depends_on: *otel-depends-on
+ 
+   orders:
+     environment:
+       <<: *otel-env
++      JAVA_TOOL_OPTIONS: "-javaagent:/opt/dd-java-agent.jar"
++      LOGGING_STRUCTURED_FORMAT_CONSOLE: "ecs"
+       OTEL_SERVICE_NAME: "orders"
+-      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
++      DD_SERVICE: "orders"
++      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DD_ENV:-retail-dryrun},service.version=${APP_VERSION:-1.6.3}"
++    labels:
++      <<: *ust-labels
++      com.datadoghq.tags.service: "orders"
++    depends_on: *otel-depends-on
++
++volumes:
++  ddot-collector-storage:
+diff --git a/src/app/otel-collector-config.yml b/src/app/otel-collector-config.yml
+index 6d229bf..8202b03 100644
+--- a/src/app/otel-collector-config.yml
++++ b/src/app/otel-collector-config.yml
+@@ -1,15 +1,213 @@
++# Configuration of the DDOT Collector (datadog/ddot-collector), Datadog's distribution of the OpenTelemetry Collector.
++# Adapted from the `daemon` OpenTelemetry Collector of Datadog's reference values.yaml for Kubernetes, without its
++# Kubernetes components: it receives the OTLP telemetry of the services, and collects the container logs, the container
++# metrics, and the host metrics, like the `daemon` OpenTelemetry Collector does on a Kubernetes node.
++
+ receivers:
++  # Receive OTLP over both gRPC and HTTP.
+   otlp:
+     protocols:
++      grpc:
++        endpoint: 0.0.0.0:4317
+       http:
+         endpoint: 0.0.0.0:4318
+ 
++  # Container logs: one filelog receiver per running container, discovered through the Docker socket. The port-less
++  # endpoint of include_all_containers gives one receiver per container, whatever its number of exposed ports, so that
++  # each log line is read once. The services with Unified Service Tagging labels (com.datadoghq.tags.*) get their
++  # service identity from them; the other containers, such as the databases, are named after their image. A missing
++  # label is an empty string. The containers that cri-dockerd runs for a Kubernetes cluster on the same Docker engine
++  # (k8s_*) are left out: the cluster's own collection covers them.
++  receiver_creator/logs:
++    watch_observers: [docker_observer]
++    receivers:
++      filelog/ust:
++        rule: type == "container" && port == 0 && !(name matches "^k8s_") && labels["com.datadoghq.tags.service"] != ""
++        config: &filelog
++          include:
++            - /var/lib/docker/containers/`container_id`/`container_id`-json.log
++          # From the start of each file, so that the first lines of a new container aren't lost, with the read
++          # positions kept in file_storage, so that a restart of the DDOT Collector neither re-reads nor skips lines.
++          start_at: beginning
++          storage: file_storage
++          include_file_path: false
++          operators:
++            # Docker's json-file format: the log line, its stream, and its time.
++            - type: container
++              id: container-parser
++              format: docker
++              add_metadata_from_filepath: false
++            # Spring Boot structured logging (ECS): parse the JSON line, keep its message as the body and its level as the
++            # severity. The trace and span IDs that the DDOT SDK Java agent adds (DD_LOGS_INJECTION) stay as
++            # attributes. The ECS `log` object is removed: Datadog reads a `log` attribute as the message.
++            - type: json_parser
++              id: app-json-parser
++              if: body matches "^\\s*\\{"
++              parse_from: body
++              parse_to: attributes.app_log
++              timestamp:
++                parse_from: attributes.app_log.@timestamp
++                layout_type: gotime
++                layout: "2006-01-02T15:04:05.999999999Z07:00"
++              severity:
++                parse_from: attributes.app_log.log.level
++              on_error: send_quiet
++            - type: move
++              id: app-json-message
++              if: attributes["app_log"]?.message != nil
++              from: attributes.app_log.message
++              to: body
++            - type: move
++              id: app-json-logger
++              if: attributes["app_log"]?.log?.logger != nil
++              from: attributes.app_log.log.logger
++              to: attributes["logger.name"]
++            # Spring Boot's own ECS fields: its application version (0.0.1-SNAPSHOT), the ECS version, and what is
++            # already parsed.
++            - type: remove
++              id: app-json-log
++              if: attributes["app_log"]?.log != nil
++              field: attributes.app_log.log
++            - type: remove
++              id: app-json-service
++              if: attributes["app_log"]?.service != nil
++              field: attributes.app_log.service
++            - type: remove
++              id: app-json-timestamp
++              if: attributes["app_log"] != nil and attributes["app_log"]["@timestamp"] != nil
++              field: attributes.app_log.@timestamp
++            - type: remove
++              id: app-json-ecs
++              if: attributes["app_log"]?.ecs != nil
++              field: attributes.app_log.ecs
++            - type: flatten
++              id: app-json-flatten
++              if: attributes["app_log"] != nil
++              field: attributes.app_log
++        resource_attributes:
++          service.name: '`labels["com.datadoghq.tags.service"]`'
++          service.version: '`labels["com.datadoghq.tags.version"]`'
++          deployment.environment.name: '`labels["com.datadoghq.tags.env"]`'
++      filelog/other:
++        rule: type == "container" && port == 0 && !(name matches "^k8s_") && labels["com.datadoghq.tags.service"] == ""
++        config: *filelog
++        resource_attributes:
++          service.name: '`image`'
++
++  # Container metrics, from the Docker API.
++  docker_stats:
++    endpoint: unix:///var/run/docker.sock
++    collection_interval: 15s
++
++  # Host metrics of the Docker host, read from its /proc and /sys mounted under /hostfs.
++  host_metrics:
++    root_path: /hostfs
++    collection_interval: 15s
++    scrapers:
++      cpu:
++        metrics:
++          system.cpu.utilization:
++            enabled: true
++          system.cpu.physical.count:
++            enabled: true
++          system.cpu.frequency:
++            enabled: true
++      load: {}
++      memory:
++        metrics:
++          system.memory.utilization:
++            enabled: true
++      disk: {}
++      filesystem:
++        exclude_mount_points:
++          mount_points: [/dev/*, /proc/*, /sys/*, /run/*, /var/lib/docker/*, /hostfs/proc/*, /hostfs/sys/*]
++          match_type: regexp
++        exclude_fs_types:
++          fs_types: [autofs, binfmt_misc, bpf, cgroup2, configfs, debugfs, devpts, devtmpfs, fusectl, hugetlbfs, iso9660, mqueue, nsfs, overlay, proc, procfs, pstore, rpc_pipefs, securityfs, selinuxfs, squashfs, sysfs, tracefs]
++          match_type: strict
++      network: {}
++      paging:
++        metrics:
++          system.paging.utilization:
++            enabled: true
++      processes: {}
++
++processors:
++  # Only for the telemetry that has no deployment.environment.name: insert keeps the SDK's value.
++  resource/global:
++    attributes:
++      - action: insert
++        key: deployment.environment.name
++        value: ${env:DD_ENV}
++  # Leave out the containers that cri-dockerd runs for a Kubernetes cluster on the same Docker engine, as for the logs.
++  filter/k8s_containers:
++    error_mode: ignore
++    metrics:
++      metric:
++        - IsMatch(resource.attributes["container.name"], "^k8s_")
++  # The Docker and host metrics are cumulative: Datadog expects delta.
++  cumulative_to_delta: {}
++
++connectors:
++  # APM trace metrics, computed on all the traces, before any sampling.
++  datadog/connector:
++    traces:
++      compute_stats_by_span_kind: true
++      compute_top_level_by_span_kind: true
++      peer_tags_aggregation: true
++
+ exporters:
+-  otlphttp/jaeger:
++  datadog/exporter:
++    api:
++      key: ${env:DD_API_KEY}
++      site: ${env:DD_SITE}
++  # Kept from the original configuration: the traces still go to Jaeger, which the e2e trace assertions query.
++  otlp_http/jaeger:
+     endpoint: http://jaeger:4318
+ 
++extensions:
++  # Reports the DDOT Collector to Datadog Fleet Automation.
++  datadog:
++    api:
++      key: ${env:DD_API_KEY}
++      site: ${env:DD_SITE}
++  health_check:
++    endpoint: 0.0.0.0:13133
++  docker_observer:
++    endpoint: unix:///var/run/docker.sock
++    include_all_containers: true
++  # Read positions of the container logs, in the ddot-collector-storage volume.
++  file_storage:
++    directory: /var/lib/otelcol/file_storage
++    create_directory: true
++
+ service:
++  extensions: [health_check, datadog, docker_observer, file_storage]
+   pipelines:
+     traces:
+       receivers: [otlp]
+-      exporters: [otlphttp/jaeger]
++      processors: [resource/global]
++      exporters: [datadog/connector, otlp_http/jaeger]
++    # Add sampling processors here if needed.
++    traces/sampling:
++      receivers: [datadog/connector]
++      exporters: [datadog/exporter]
++    metrics/span_metrics:
++      receivers: [datadog/connector]
++      exporters: [datadog/exporter]
++    metrics:
++      receivers: [otlp, docker_stats, host_metrics]
++      processors: [filter/k8s_containers, resource/global, cumulative_to_delta]
++      exporters: [datadog/exporter]
++    logs:
++      receivers: [otlp, receiver_creator/logs]
++      processors: [resource/global]
++      exporters: [datadog/exporter]
++  telemetry:
++    metrics:
++      readers:
++        - periodic:
++            exporter:
++              otlp:
++                endpoint: http://localhost:4318
++                protocol: http/protobuf
+diff --git a/src/cart/Dockerfile b/src/cart/Dockerfile
+index 6e0153d..4911c56 100644
+--- a/src/cart/Dockerfile
++++ b/src/cart/Dockerfile
+@@ -61,6 +61,16 @@ RUN useradd \
+ ENV JAVA_TOOL_OPTIONS=
+ ENV SPRING_PROFILES_ACTIVE=prod
+ 
++# DDOT SDK Java agent (dd-java-agent), pinned and checked, for the OpenTelemetry overlay of Docker Compose
++# (docker-compose.tracing.yml), which activates it with JAVA_TOOL_OPTIONS. Not loaded otherwise.
++# Version: the DDOT SDK image of the reference values.yaml (S-09 of Datadog's guide for coding agents).
++ARG DD_JAVA_AGENT_VERSION=1.69.1
++ARG DD_JAVA_AGENT_SHA256=07416b4005ce560893561b6a03d97f0674a8c7e721ecb517e2baeae60e85f673
++RUN curl -fsSL -o /opt/dd-java-agent.jar \
++      "https://repo1.maven.org/maven2/com/datadoghq/dd-java-agent/${DD_JAVA_AGENT_VERSION}/dd-java-agent-${DD_JAVA_AGENT_VERSION}.jar" \
++    && echo "${DD_JAVA_AGENT_SHA256}  /opt/dd-java-agent.jar" | sha256sum -c - \
++    && chmod 644 /opt/dd-java-agent.jar
++
+ WORKDIR /app
+ USER appuser
+ 
+diff --git a/src/cart/pom.xml b/src/cart/pom.xml
+index af2619b..c855b12 100644
+--- a/src/cart/pom.xml
++++ b/src/cart/pom.xml
+@@ -142,9 +142,8 @@
+     </dependency>
+     <dependency>
+       <groupId>io.opentelemetry.instrumentation</groupId>
+-      <artifactId>opentelemetry-aws-sdk-2.2-autoconfigure</artifactId>
++      <artifactId>opentelemetry-aws-sdk-2.2</artifactId>
+       <version>2.17.1-alpha</version>
+-      <scope>runtime</scope>
+     </dependency>
+   </dependencies>
+ 
+diff --git a/src/cart/src/main/java/com/amazon/sample/carts/config/DynamoDBConfiguration.java b/src/cart/src/main/java/com/amazon/sample/carts/config/DynamoDBConfiguration.java
+index 87d9b42..e7645f3 100644
+--- a/src/cart/src/main/java/com/amazon/sample/carts/config/DynamoDBConfiguration.java
++++ b/src/cart/src/main/java/com/amazon/sample/carts/config/DynamoDBConfiguration.java
+@@ -22,6 +22,10 @@ import com.amazon.sample.carts.services.CartService;
+ import com.amazon.sample.carts.services.DynamoDBCartService;
+ import java.net.URI;
+ import lombok.extern.slf4j.Slf4j;
++import io.opentelemetry.api.OpenTelemetry;
++import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
++import org.springframework.beans.factory.ObjectProvider;
++import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
+@@ -41,7 +45,11 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClientBuilder;
+ public class DynamoDBConfiguration {
+ 
+   @Bean
+-  DynamoDbClient dynamoDbClient(DynamoDBProperties properties) {
++  DynamoDbClient dynamoDbClient(
++    DynamoDBProperties properties,
++    ObjectProvider<OpenTelemetry> openTelemetry,
++    @Value("${otel.sdk.disabled:false}") boolean otelSdkDisabled
++  ) {
+     log.info("Using DynamoDB persistence");
+     log.info("DynamoDB table: {}", properties.getTableName());
+ 
+@@ -54,6 +62,17 @@ public class DynamoDBConfiguration {
+       builder.endpointOverride(URI.create(properties.getEndpoint()));
+     }
+ 
++    // The AWS SDK instrumentation library replaces opentelemetry-aws-sdk-2.2-autoconfigure, which registered itself
++    // with the service loader also under the DDOT SDK Java agent: a second span next to each call. Register it only when
++    // the starter's SDK runs (Adapt applications, step 1, of Datadog's guide for coding agents).
++    if (!otelSdkDisabled) {
++      builder.overrideConfiguration(c ->
++        c.addExecutionInterceptor(
++          AwsSdkTelemetry.create(openTelemetry.getObject()).newExecutionInterceptor()
++        )
++      );
++    }
++
+     return builder.build();
+   }
+ 
+diff --git a/src/catalog/Dockerfile b/src/catalog/Dockerfile
+index aab738c..114157e 100644
+--- a/src/catalog/Dockerfile
++++ b/src/catalog/Dockerfile
+@@ -30,7 +30,15 @@ RUN go mod download
+ 
+ COPY . .
+ 
+-RUN go build -o main main.go
++# DD_ORCHESTRION=true builds with Orchestrion, the compile-time instrumentation of the DDOT SDK for Go
++# (dd-trace-go), at the versions that go.mod pins through orchestrion.tool.go. The OpenTelemetry overlay of Docker
++# Compose sets it; the default build is unchanged.
++ARG DD_ORCHESTRION=false
++RUN if [ "$DD_ORCHESTRION" = "true" ]; then \
++      go run github.com/DataDog/orchestrion go build -o main . ; \
++    else \
++      go build -o main main.go ; \
++    fi
+ 
+ # Final stage
+ FROM public.ecr.aws/amazonlinux/amazonlinux:2023
+diff --git a/src/catalog/go.mod b/src/catalog/go.mod
+index 77c8693..483c6e7 100644
+--- a/src/catalog/go.mod
++++ b/src/catalog/go.mod
+@@ -1,19 +1,24 @@
+ module github.com/aws-containers/retail-store-sample-app/catalog
+ 
+-go 1.25.0
++go 1.26.0
+ 
+ require (
++	github.com/DataDog/dd-trace-go/contrib/database/sql/v2 v2.12.0
++	github.com/DataDog/dd-trace-go/contrib/gin-gonic/gin/v2 v2.12.0
++	github.com/DataDog/dd-trace-go/contrib/gorm.io/gorm.v1/v2 v2.12.0
++	github.com/DataDog/dd-trace-go/v2 v2.12.0
++	github.com/DataDog/orchestrion v1.15.0
+ 	github.com/gin-gonic/gin v1.10.1
+ 	github.com/go-sql-driver/mysql v1.8.1
+ 	github.com/opensearch-project/opensearch-go/v2 v2.3.0
+ 	github.com/sethvargo/go-envconfig v0.1.1
+-	github.com/stretchr/testify v1.11.1
++	github.com/stretchr/testify v1.12.1
+ 	github.com/testcontainers/testcontainers-go v0.35.0
+ 	github.com/zsais/go-gin-prometheus v0.1.0
+ 	go.opentelemetry.io/contrib/detectors/aws/ec2 v1.34.0
+-	go.opentelemetry.io/otel v1.44.0
++	go.opentelemetry.io/otel v1.46.0
+ 	go.opentelemetry.io/otel/exporters/otlp/otlptrace v1.44.0
+-	go.opentelemetry.io/otel/sdk v1.44.0
++	go.opentelemetry.io/otel/sdk v1.45.0
+ 	gorm.io/driver/mysql v1.5.7
+ 	gorm.io/driver/sqlite v1.5.7
+ 	gorm.io/gorm v1.25.12
+@@ -24,37 +29,76 @@ require (
+ 	filippo.io/edwards25519 v1.1.1 // indirect
+ 	github.com/AdaLogics/go-fuzz-headers v0.0.0-20230811130428-ced1acdcaa24 // indirect
+ 	github.com/Azure/go-ansiterm v0.0.0-20230124172434-306776ec8161 // indirect
++	github.com/DataDog/datadog-agent/comp/core/tagger/origindetection v0.82.3 // indirect
++	github.com/DataDog/datadog-agent/pkg/obfuscate v0.82.3 // indirect
++	github.com/DataDog/datadog-agent/pkg/opentelemetry-mapping-go/otlp/attributes v0.82.3 // indirect
++	github.com/DataDog/datadog-agent/pkg/proto v0.82.3 // indirect
++	github.com/DataDog/datadog-agent/pkg/remoteconfig/state v0.82.3 // indirect
++	github.com/DataDog/datadog-agent/pkg/trace v0.82.3 // indirect
++	github.com/DataDog/datadog-agent/pkg/trace/log v0.82.3 // indirect
++	github.com/DataDog/datadog-agent/pkg/trace/stats v0.82.3 // indirect
++	github.com/DataDog/datadog-agent/pkg/trace/traceutil v0.82.3 // indirect
++	github.com/DataDog/datadog-go/v5 v5.9.1 // indirect
++	github.com/DataDog/go-libddwaf/v5 v5.0.1 // indirect
++	github.com/DataDog/go-runtime-metrics-internal v0.0.4-0.20260217080614-b0f4edc38a6d // indirect
++	github.com/DataDog/go-sqllexer v0.2.4 // indirect
++	github.com/DataDog/go-tuf v1.1.1-0.5.2 // indirect
++	github.com/DataDog/sketches-go v1.4.8 // indirect
+ 	github.com/Microsoft/go-winio v0.6.2 // indirect
++	github.com/antithesishq/antithesis-sdk-go v0.8.0 // indirect
+ 	github.com/aws/aws-sdk-go v1.55.6 // indirect
++	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
++	github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb // indirect
+ 	github.com/bytedance/sonic v1.12.7 // indirect
+ 	github.com/bytedance/sonic/loader v0.2.3 // indirect
+ 	github.com/cenkalti/backoff/v4 v4.3.0 // indirect
+ 	github.com/cenkalti/backoff/v5 v5.0.3 // indirect
++	github.com/charmbracelet/colorprofile v0.4.3 // indirect
++	github.com/charmbracelet/lipgloss v1.1.0 // indirect
++	github.com/charmbracelet/x/ansi v0.11.8 // indirect
++	github.com/charmbracelet/x/cellbuf v0.0.15 // indirect
++	github.com/charmbracelet/x/term v0.2.2 // indirect
++	github.com/cihub/seelog v0.0.0-20170130134532-f561c5e57575 // indirect
++	github.com/clipperhouse/displaywidth v0.11.0 // indirect
++	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
+ 	github.com/cloudwego/base64x v0.1.5 // indirect
+ 	github.com/containerd/log v0.1.0 // indirect
+ 	github.com/containerd/platforms v0.2.1 // indirect
+ 	github.com/cpuguy83/dockercfg v0.3.2 // indirect
+-	github.com/davecgh/go-spew v1.1.1 // indirect
++	github.com/cpuguy83/go-md2man/v2 v2.0.7 // indirect
++	github.com/dave/dst v0.27.4 // indirect
+ 	github.com/distribution/reference v0.6.0 // indirect
+ 	github.com/docker/docker v28.0.0+incompatible // indirect
+ 	github.com/docker/go-connections v0.5.0 // indirect
+ 	github.com/docker/go-units v0.5.0 // indirect
++	github.com/dustin/go-humanize v1.0.1 // indirect
++	github.com/ebitengine/purego v0.11.0 // indirect
+ 	github.com/felixge/httpsnoop v1.0.4 // indirect
++	github.com/fsnotify/fsnotify v1.10.1 // indirect
+ 	github.com/gabriel-vasile/mimetype v1.4.8 // indirect
+-	github.com/go-logr/logr v1.4.3 // indirect
++	github.com/go-logr/logr v1.4.4 // indirect
+ 	github.com/go-logr/stdr v1.2.2 // indirect
+-	github.com/go-ole/go-ole v1.2.6 // indirect
++	github.com/go-ole/go-ole v1.3.0 // indirect
++	github.com/goccy/go-yaml v1.19.2 // indirect
+ 	github.com/gogo/protobuf v1.3.2 // indirect
++	github.com/google/go-tpm v0.9.8 // indirect
+ 	github.com/google/uuid v1.6.0 // indirect
+ 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0 // indirect
++	github.com/hashicorp/go-version v1.9.0 // indirect
+ 	github.com/jinzhu/inflection v1.0.0 // indirect
+ 	github.com/jinzhu/now v1.1.5 // indirect
+ 	github.com/jmespath/go-jmespath v0.4.0 // indirect
+-	github.com/klauspost/compress v1.17.11 // indirect
+-	github.com/klauspost/cpuid/v2 v2.2.9 // indirect
+-	github.com/lufia/plan9stats v0.0.0-20211012122336-39d0f177ccd0 // indirect
++	github.com/klauspost/compress v1.20.1 // indirect
++	github.com/klauspost/cpuid/v2 v2.4.0 // indirect
++	github.com/linkdata/deadlock v0.5.5 // indirect
++	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
++	github.com/lufia/plan9stats v0.0.0-20260802145828-341c2f0c90b5 // indirect
+ 	github.com/magiconair/properties v1.8.7 // indirect
++	github.com/mattn/go-colorable v0.1.15 // indirect
++	github.com/mattn/go-runewidth v0.0.28 // indirect
+ 	github.com/mattn/go-sqlite3 v1.14.24 // indirect
++	github.com/minio/highwayhash v1.0.4 // indirect
++	github.com/minio/simdjson-go v0.4.5 // indirect
+ 	github.com/moby/docker-image-spec v1.3.1 // indirect
+ 	github.com/moby/patternmatcher v0.6.0 // indirect
+ 	github.com/moby/sys/sequential v0.5.0 // indirect
+@@ -62,29 +106,69 @@ require (
+ 	github.com/moby/sys/userns v0.1.0 // indirect
+ 	github.com/moby/term v0.5.0 // indirect
+ 	github.com/morikuni/aec v1.0.0 // indirect
++	github.com/muesli/termenv v0.16.0 // indirect
+ 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
++	github.com/nats-io/jwt/v2 v2.8.2 // indirect
++	github.com/nats-io/nats-server/v2 v2.14.5 // indirect
++	github.com/nats-io/nats.go v1.53.1 // indirect
++	github.com/nats-io/nkeys v0.4.16 // indirect
++	github.com/nats-io/nuid v1.0.1 // indirect
+ 	github.com/opencontainers/go-digest v1.0.0 // indirect
+ 	github.com/opencontainers/image-spec v1.1.0 // indirect
++	github.com/outcaste-io/ristretto v0.2.3 // indirect
++	github.com/petermattis/goid v0.0.0-20260820044319-269ab09b5261 // indirect
++	github.com/philhofer/fwd v1.2.0 // indirect
+ 	github.com/pkg/errors v0.9.1 // indirect
+-	github.com/pmezard/go-difflib v1.0.0 // indirect
+-	github.com/power-devops/perfstat v0.0.0-20210106213030-5aafc221ea8c // indirect
+-	github.com/prometheus/client_golang v1.20.5 // indirect
++	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
++	github.com/polyfloyd/go-errorlint v1.8.1-0.20250906200200-9b25878c4dea // indirect
++	github.com/power-devops/perfstat v0.0.0-20260805114148-88456608a4f6 // indirect
++	github.com/prometheus/client_golang v1.23.3-0.20251103151724-a5ae20370e5e // indirect
++	github.com/puzpuzpuz/xsync/v4 v4.5.0 // indirect
++	github.com/rivo/uniseg v0.4.7 // indirect
++	github.com/rs/zerolog v1.35.1 // indirect
++	github.com/russross/blackfriday/v2 v2.1.0 // indirect
++	github.com/secure-systems-lab/go-securesystemslib v0.11.1 // indirect
+ 	github.com/shirou/gopsutil/v3 v3.23.12 // indirect
++	github.com/shirou/gopsutil/v4 v4.26.8 // indirect
+ 	github.com/shoenig/go-m1cpu v0.1.6 // indirect
+-	github.com/tklauser/go-sysconf v0.3.12 // indirect
+-	github.com/tklauser/numcpus v0.6.1 // indirect
++	github.com/tinylib/msgp v1.6.4 // indirect
++	github.com/tklauser/go-sysconf v0.4.0 // indirect
++	github.com/tklauser/numcpus v0.12.0 // indirect
++	github.com/trailofbits/go-mutexasserts v0.0.0-20250514102930-c1f3d2e37561 // indirect
+ 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
+-	github.com/yusufpapurcu/wmi v1.2.3 // indirect
++	github.com/urfave/cli/v2 v2.27.7 // indirect
++	github.com/xeipuuv/gojsonpointer v0.0.0-20190905194746-02993c407bfb // indirect
++	github.com/xeipuuv/gojsonreference v0.0.0-20180127040603-bd5ef7bd5415 // indirect
++	github.com/xeipuuv/gojsonschema v1.2.0 // indirect
++	github.com/xo/terminfo v1.0.0 // indirect
++	github.com/xrash/smetrics v0.0.0-20250705151800-55b8f293f342 // indirect
++	github.com/yusufpapurcu/wmi v1.2.4 // indirect
+ 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
+-	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.61.0 // indirect
+-	go.opentelemetry.io/otel/metric v1.44.0 // indirect
+-	go.opentelemetry.io/otel/trace v1.44.0 // indirect
+-	go.opentelemetry.io/proto/otlp v1.10.0 // indirect
++	go.opentelemetry.io/collector/component v1.65.0 // indirect
++	go.opentelemetry.io/collector/featuregate v1.65.0 // indirect
++	go.opentelemetry.io/collector/pdata v1.65.0 // indirect
++	go.opentelemetry.io/collector/pdata/pprofile v0.159.0 // indirect
++	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.68.0 // indirect
++	go.opentelemetry.io/otel/metric v1.46.0 // indirect
++	go.opentelemetry.io/otel/trace v1.46.0 // indirect
++	go.opentelemetry.io/proto/otlp v1.11.0 // indirect
++	go.uber.org/atomic v1.11.0 // indirect
++	go.uber.org/mock v0.6.0 // indirect
++	go.uber.org/multierr v1.11.0 // indirect
++	go.uber.org/zap v1.28.0 // indirect
++	go.yaml.in/yaml/v3 v3.0.5 // indirect
+ 	golang.org/x/arch v0.13.0 // indirect
+-	golang.org/x/time v0.0.0-20220210224613-90d013bbcef8 // indirect
+-	google.golang.org/genproto/googleapis/api v0.0.0-20260526163538-3dc84a4a5aaa // indirect
+-	google.golang.org/genproto/googleapis/rpc v0.0.0-20260526163538-3dc84a4a5aaa // indirect
++	golang.org/x/exp v0.0.0-20260813180055-c1d0aacb2297 // indirect
++	golang.org/x/mod v0.41.0 // indirect
++	golang.org/x/sync v0.23.0 // indirect
++	golang.org/x/term v0.46.0 // indirect
++	golang.org/x/time v0.15.0 // indirect
++	golang.org/x/tools v0.51.0 // indirect
++	golang.org/x/xerrors v0.0.0-20240903120638-7835f813f4da // indirect
++	google.golang.org/genproto/googleapis/api v0.0.0-20260803160001-6ac0973c030d // indirect
++	google.golang.org/genproto/googleapis/rpc v0.0.0-20260831171406-18b4a7587f8a // indirect
+ 	google.golang.org/grpc v1.83.2 // indirect
++	gopkg.in/yaml.v2 v2.4.0 // indirect
+ )
+ 
+ require (
+@@ -97,23 +181,23 @@ require (
+ 	github.com/goccy/go-json v0.10.4 // indirect
+ 	github.com/json-iterator/go v1.1.12 // indirect
+ 	github.com/leodido/go-urn v1.4.0 // indirect
+-	github.com/mattn/go-isatty v0.0.20 // indirect
++	github.com/mattn/go-isatty v0.0.24 // indirect
+ 	github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd // indirect
+-	github.com/modern-go/reflect2 v1.0.2 // indirect
++	github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee // indirect
+ 	github.com/pelletier/go-toml/v2 v2.2.3 // indirect
+-	github.com/prometheus/client_model v0.6.1 // indirect
+-	github.com/prometheus/common v0.62.0 // indirect
+-	github.com/prometheus/procfs v0.15.1 // indirect
++	github.com/prometheus/client_model v0.6.2 // indirect
++	github.com/prometheus/common v0.69.0 // indirect
++	github.com/prometheus/procfs v0.21.1 // indirect
+ 	github.com/sirupsen/logrus v1.9.3 // indirect
+ 	github.com/ugorji/go/codec v1.2.12 // indirect
+ 	go.opentelemetry.io/contrib/instrumentation/github.com/gin-gonic/gin/otelgin v0.59.0
+ 	go.opentelemetry.io/contrib/propagators/aws v1.34.0
+ 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracehttp v1.44.0
+-	golang.org/x/crypto v0.55.0 // indirect
+-	golang.org/x/net v0.58.0 // indirect
+-	golang.org/x/sys v0.47.0 // indirect
+-	golang.org/x/text v0.41.0 // indirect
+-	google.golang.org/protobuf v1.36.11 // indirect
++	golang.org/x/crypto v0.57.0 // indirect
++	golang.org/x/net v0.60.0 // indirect
++	golang.org/x/sys v0.48.0 // indirect
++	golang.org/x/text v0.42.0 // indirect
++	google.golang.org/protobuf v1.36.12 // indirect
+ 	gopkg.in/yaml.v3 v3.0.1 // indirect
+ 	gorm.io/plugin/opentelemetry v0.1.12
+ )
+diff --git a/src/catalog/main.go b/src/catalog/main.go
+index ca0a262..39f9c09 100644
+--- a/src/catalog/main.go
++++ b/src/catalog/main.go
+@@ -19,6 +19,7 @@ package main
+ import (
+ 	"context"
+ 	"fmt"
++	"github.com/DataDog/orchestrion/runtime/built"
+ 	"log"
+ 	"net/http"
+ 	"os"
+@@ -63,7 +64,10 @@ func main() {
+ 
+ 	_, otelPresent := os.LookupEnv("OTEL_SERVICE_NAME")
+ 
+-	if otelPresent {
++	// Built with Orchestrion, the DDOT SDK for Go traces the service: start the upstream OpenTelemetry SDK only
++	// without it. The OpenTelemetry overlay of Docker Compose sets OTEL_SERVICE_NAME for both (O-06 of Datadog's guide
++	// for coding agents).
++	if otelPresent && !built.WithOrchestrion {
+ 		_, err := initTracer(ctx)
+ 		if err != nil {
+ 			log.Fatal(err)
+diff --git a/src/checkout/Dockerfile b/src/checkout/Dockerfile
+index f646058..4a76bb7 100644
+--- a/src/checkout/Dockerfile
++++ b/src/checkout/Dockerfile
+@@ -1,4 +1,4 @@
+-FROM node:20-alpine AS build
++FROM node:22-alpine AS build
+ WORKDIR /usr/src/app
+ COPY --chown=node:node package*.json ./
+ COPY --chown=node:node . .
+@@ -23,7 +23,7 @@ FROM public.ecr.aws/amazonlinux/amazonlinux:2023
+ RUN dnf --releasever=latest upgrade -q -y \
+     && \
+     dnf --setopt=install_weak_deps=False install -q -y \
+-    nodejs20 \
++    nodejs22 \
+     shadow-utils \
+     && \
+     dnf clean all
+diff --git a/src/checkout/package.json b/src/checkout/package.json
+index 3c5dab8..ae7494b 100644
+--- a/src/checkout/package.json
++++ b/src/checkout/package.json
+@@ -36,6 +36,7 @@
+     "@willsoto/nestjs-prometheus": "^6.0.2",
+     "class-transformer": "^0.5.1",
+     "class-validator": "^0.14.2",
++    "dd-trace": "6.27.0",
+     "ioredis": "^5.9.2",
+     "nestjs-otel": "^8.1.1",
+     "prom-client": "^15.1.3",
+diff --git a/src/checkout/src/main.ts b/src/checkout/src/main.ts
+index 8682374..3ed85c5 100644
+--- a/src/checkout/src/main.ts
++++ b/src/checkout/src/main.ts
+@@ -25,7 +25,12 @@ import { CheckoutModule } from './checkout/checkout.module';
+ 
+ async function bootstrap() {
+   // Start SDK before nestjs factory create
+-  await otelSDK.start();
++  // The DDOT SDK for Node.js, loaded with NODE_OPTIONS=--require dd-trace/init by the OpenTelemetry overlay of Docker
++  // Compose, sets global._ddtrace: start the upstream OpenTelemetry SDK only without it, so that one SDK runs
++  // (Adapt applications of Datadog's guide for coding agents).
++  if (!(globalThis as { _ddtrace?: unknown })._ddtrace) {
++    await otelSDK.start();
++  }
+ 
+   const app = await NestFactory.create(AppModule);
+   app.useGlobalPipes(new ValidationPipe());
+diff --git a/src/orders/Dockerfile b/src/orders/Dockerfile
+index 1caa30c..fb337fd 100644
+--- a/src/orders/Dockerfile
++++ b/src/orders/Dockerfile
+@@ -66,6 +66,16 @@ RUN useradd \
+ ENV JAVA_TOOL_OPTIONS=
+ ENV SPRING_PROFILES_ACTIVE=prod
+ 
++# DDOT SDK Java agent (dd-java-agent), pinned and checked, for the OpenTelemetry overlay of Docker Compose
++# (docker-compose.tracing.yml), which activates it with JAVA_TOOL_OPTIONS. Not loaded otherwise.
++# Version: the DDOT SDK image of the reference values.yaml (S-09 of Datadog's guide for coding agents).
++ARG DD_JAVA_AGENT_VERSION=1.69.1
++ARG DD_JAVA_AGENT_SHA256=07416b4005ce560893561b6a03d97f0674a8c7e721ecb517e2baeae60e85f673
++RUN curl -fsSL -o /opt/dd-java-agent.jar \
++      "https://repo1.maven.org/maven2/com/datadoghq/dd-java-agent/${DD_JAVA_AGENT_VERSION}/dd-java-agent-${DD_JAVA_AGENT_VERSION}.jar" \
++    && echo "${DD_JAVA_AGENT_SHA256}  /opt/dd-java-agent.jar" | sha256sum -c - \
++    && chmod 644 /opt/dd-java-agent.jar
++
+ WORKDIR /app
+ USER appuser
+ 
+diff --git a/src/orders/pom.xml b/src/orders/pom.xml
+index 62c054e..65b1f9b 100644
+--- a/src/orders/pom.xml
++++ b/src/orders/pom.xml
+@@ -180,9 +180,8 @@
+         </dependency>
+         <dependency>
+             <groupId>io.opentelemetry.instrumentation</groupId>
+-            <artifactId>opentelemetry-aws-sdk-2.2-autoconfigure</artifactId>
++            <artifactId>opentelemetry-aws-sdk-2.2</artifactId>
+             <version>2.17.1-alpha</version>
+-            <scope>runtime</scope>
+         </dependency>
+     </dependencies>
+ 
+diff --git a/src/orders/src/main/java/com/amazon/sample/orders/config/messaging/SqsMessagingConfig.java b/src/orders/src/main/java/com/amazon/sample/orders/config/messaging/SqsMessagingConfig.java
+index f037904..f064822 100644
+--- a/src/orders/src/main/java/com/amazon/sample/orders/config/messaging/SqsMessagingConfig.java
++++ b/src/orders/src/main/java/com/amazon/sample/orders/config/messaging/SqsMessagingConfig.java
+@@ -23,7 +23,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
+ import io.awspring.cloud.autoconfigure.sqs.SqsAutoConfiguration;
+ import io.awspring.cloud.autoconfigure.sqs.SqsProperties;
+ import io.awspring.cloud.sqs.operations.SqsTemplate;
++import io.opentelemetry.api.OpenTelemetry;
++import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
+ import lombok.extern.slf4j.Slf4j;
++import org.springframework.beans.factory.ObjectProvider;
+ import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+ import org.springframework.context.annotation.Bean;
+@@ -47,8 +50,22 @@ public class SqsMessagingConfig extends SqsAutoConfiguration {
+   private String messageQueueTopic;
+ 
+   @Bean
+-  public SqsAsyncClient sqsQueue() {
+-    return SqsAsyncClient.builder().build();
++  public SqsAsyncClient sqsQueue(
++    ObjectProvider<OpenTelemetry> openTelemetry,
++    @Value("${otel.sdk.disabled:false}") boolean otelSdkDisabled
++  ) {
++    var builder = SqsAsyncClient.builder();
++    // The AWS SDK instrumentation library replaces opentelemetry-aws-sdk-2.2-autoconfigure, which registered itself
++    // with the service loader also under the DDOT SDK Java agent: a second span next to each call. Register it only when
++    // the starter's SDK runs (Adapt applications, step 1, of Datadog's guide for coding agents).
++    if (!otelSdkDisabled) {
++      builder.overrideConfiguration(c ->
++        c.addExecutionInterceptor(
++          AwsSdkTelemetry.create(openTelemetry.getObject()).newExecutionInterceptor()
++        )
++      );
++    }
++    return builder.build();
+   }
+ 
+   @Bean
+diff --git a/src/ui/Dockerfile b/src/ui/Dockerfile
+index a876f79..bab3d1a 100644
+--- a/src/ui/Dockerfile
++++ b/src/ui/Dockerfile
+@@ -64,6 +64,16 @@ RUN useradd \
+ ENV JAVA_TOOL_OPTIONS=
+ ENV SPRING_PROFILES_ACTIVE=prod
+ 
++# DDOT SDK Java agent (dd-java-agent), pinned and checked, for the OpenTelemetry overlay of Docker Compose
++# (docker-compose.tracing.yml), which activates it with JAVA_TOOL_OPTIONS. Not loaded otherwise.
++# Version: the DDOT SDK image of the reference values.yaml (S-09 of Datadog's guide for coding agents).
++ARG DD_JAVA_AGENT_VERSION=1.69.1
++ARG DD_JAVA_AGENT_SHA256=07416b4005ce560893561b6a03d97f0674a8c7e721ecb517e2baeae60e85f673
++RUN curl -fsSL -o /opt/dd-java-agent.jar \
++      "https://repo1.maven.org/maven2/com/datadoghq/dd-java-agent/${DD_JAVA_AGENT_VERSION}/dd-java-agent-${DD_JAVA_AGENT_VERSION}.jar" \
++    && echo "${DD_JAVA_AGENT_SHA256}  /opt/dd-java-agent.jar" | sha256sum -c - \
++    && chmod 644 /opt/dd-java-agent.jar
++
+ WORKDIR /app
+ USER appuser
+ 
+diff --git a/src/ui/src/main/java/com/amazon/sample/ui/config/StoreServices.java b/src/ui/src/main/java/com/amazon/sample/ui/config/StoreServices.java
+index 397f419..fe83405 100644
+--- a/src/ui/src/main/java/com/amazon/sample/ui/config/StoreServices.java
++++ b/src/ui/src/main/java/com/amazon/sample/ui/config/StoreServices.java
+@@ -44,6 +44,7 @@ import io.opentelemetry.instrumentation.okhttp.v3_0.OkHttpTelemetry;
+ import okhttp3.Call;
+ import okhttp3.OkHttpClient;
+ import org.springframework.beans.factory.annotation.Autowired;
++import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
+ import org.springframework.util.StringUtils;
+@@ -71,7 +72,16 @@ public class StoreServices {
+   }
+ 
+   @Bean
+-  public Call.Factory tracedClientFactory(OpenTelemetry openTelemetry) {
++  public Call.Factory tracedClientFactory(
++    OpenTelemetry openTelemetry,
++    @Value("${otel.sdk.disabled:false}") boolean otelSdkDisabled
++  ) {
++    // Under the DDOT SDK Java agent, the OpenTelemetry bean is the agent's, and the agent already instruments
++    // OkHttp: OkHttpTelemetry would add a second client span per call. Register it only when the starter's SDK runs
++    // (Adapt applications, step 1, and S-09 of Datadog's guide for coding agents).
++    if (otelSdkDisabled) {
++      return new OkHttpClient.Builder().build();
++    }
+     return OkHttpTelemetry.builder(openTelemetry)
+       .build()
+       .newCallFactory(new OkHttpClient.Builder().build());

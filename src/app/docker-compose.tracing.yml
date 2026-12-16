@@ -2,34 +2,107 @@
 # SPDX-License-Identifier: MIT-0
 
 # Overlay that adds observability infrastructure and enables OTLP tracing on
-# all services, mirroring the environment variables set by Terraform in
-# production. Apply on top of docker-compose.yml and compose.override.yaml.
+# all services. Apply on top of docker-compose.yml and compose.override.yaml.
 #
-# Services export traces to the OTel Collector, which forwards to Jaeger.
-# The Jaeger query API is used by assert-traces.sh to verify trace coverage.
+# The services run the DDOT SDKs, the Datadog SDKs configured to export OTLP with the OpenTelemetry semantic
+# conventions, and export to the DDOT Collector, Datadog's distribution of the OpenTelemetry Collector. The DDOT
+# Collector sends the traces, metrics, and logs to Datadog, and the traces also to Jaeger, whose query API is used by
+# assert-traces.sh. A Datadog Agent runs next to it for the Datadog features of the DDOT SDKs (runtime metrics through
+# DogStatsD, Remote Configuration), without log collection.
+#
+# Requires DD_API_KEY, and DD_SITE when it isn't datadoghq.com, in the environment or in .env (ignored by Git).
 
+# The DDOT SDK activation settings, from instrumentation.env of Datadog's reference values.yaml. Set all of them: a
+# partial set, such as only the OTLP export or only the OpenTelemetry semantics, isn't supported.
 x-otel-env: &otel-env
-  OTEL_SDK_DISABLED: "false"
+  OTEL_TRACES_EXPORTER: "otlp"
+  DD_TRACE_OTEL_ENABLED: "true"
+  # true for Java and Go: only the OpenTelemetry Logs API logs are exported, the other logs are read from the
+  # standard output by the DDOT Collector. checkout (Node.js) sets it to false.
+  DD_LOGS_OTEL_ENABLED: "true"
+  DD_METRICS_OTEL_ENABLED: "true"
+  DD_TRACE_OTEL_SEMANTICS_ENABLED: "true"
+  # Add the trace and span IDs to the logs written to the standard output, for trace-log correlation.
+  DD_LOGS_INJECTION: "true"
+  # Runtime metrics over OTLP: dd-trace-go v2.10.0 and dd-trace 5.107.0 and later. Default in the Java agent.
+  DD_RUNTIME_METRICS_ENABLED: "true"
+  # Let the DDOT Collector's Datadog connector compute the APM trace metrics.
+  OTEL_TRACES_SPAN_METRICS_ENABLED: "false"
+  OTEL_SEMCONV_STABILITY_OPT_IN: "http,database,rpc,messaging"
+  OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: "delta"
   OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf"
-  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4318"
-  OTEL_METRICS_EXPORTER: "none"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://ddot-collector:4318"
   OTEL_PROPAGATORS: "tracecontext,baggage"
-  OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
   OTEL_BSP_SCHEDULE_DELAY: "200"
+  # The Datadog Agent, for the Datadog features of the DDOT SDKs.
+  DD_AGENT_HOST: "dd-agent"
+  DD_ENV: ${DD_ENV:-retail-dryrun}
+  DD_VERSION: ${APP_VERSION:-1.6.3}
+
+# Unified Service Tagging labels: the DDOT Collector reads them to set the service identity of the container logs.
+x-ust-labels: &ust-labels
+  com.datadoghq.tags.env: ${DD_ENV:-retail-dryrun}
+  com.datadoghq.tags.version: ${APP_VERSION:-1.6.3}
+
+x-otel-depends-on: &otel-depends-on
+  ddot-collector:
+    condition: service_started
+  dd-agent:
+    condition: service_healthy
 
 services:
-  otel-collector:
-    image: otel/opentelemetry-collector-contrib:0.102.0
-    hostname: otel-collector
+  ddot-collector:
+    image: datadog/ddot-collector:7.86.0 # opentelemetry-operator.manager.collectorImage in Datadog's reference values.yaml
+    hostname: ddot-collector
+    command: ["--config=/etc/otelcol/config.yaml"]
     restart: unless-stopped
+    environment:
+      DD_API_KEY: ${DD_API_KEY:?DD_API_KEY is required}
+      DD_SITE: ${DD_SITE:-datadoghq.com}
+      DD_ENV: ${DD_ENV:-retail-dryrun}
+      # The DDOT Collector ignores the hostname setting of the datadog exporter: same host as the Datadog Agent.
+      DD_HOSTNAME: ${DD_HOSTNAME:?DD_HOSTNAME is required, the hostname of the Docker host}
+      # Workaround for OTEL-3513: leave out the converter's prometheus receiver, which would scrape :8888 where
+      # nothing listens. Once fixed, check the converter of the new version and remove this setting.
+      DD_OTELCOLLECTOR_CONVERTER_FEATURES: "pprof,zpages"
     volumes:
-      - ./otel-collector-config.yml:/etc/otel-collector-config.yml
-    command: ["--config=/etc/otel-collector-config.yml"]
+      - ./otel-collector-config.yml:/etc/otelcol/config.yaml:ro
+      # Container discovery and metrics, container logs, and host metrics.
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /proc:/hostfs/proc:ro
+      - /sys:/hostfs/sys:ro
+      - /:/hostfs:ro
+      # Read positions of the container logs.
+      - ddot-collector-storage:/var/lib/otelcol/file_storage
     ports:
       - "4318:4318"
     depends_on:
       jaeger:
         condition: service_healthy
+
+  dd-agent:
+    image: gcr.io/datadoghq/agent:7.86.0
+    hostname: dd-agent
+    restart: unless-stopped
+    environment:
+      DD_API_KEY: ${DD_API_KEY:?DD_API_KEY is required}
+      DD_SITE: ${DD_SITE:-datadoghq.com}
+      DD_ENV: ${DD_ENV:-retail-dryrun}
+      DD_HOSTNAME: ${DD_HOSTNAME:?DD_HOSTNAME is required, the hostname of the Docker host}
+      # Only for the Datadog features of the DDOT SDKs: the DDOT Collector collects the logs and the container
+      # metrics.
+      DD_APM_ENABLED: "true"
+      DD_APM_NON_LOCAL_TRAFFIC: "true"
+      DD_DOGSTATSD_NON_LOCAL_TRAFFIC: "true"
+      DD_REMOTE_CONFIGURATION_ENABLED: "true"
+      DD_LOGS_ENABLED: "false"
+      DD_PROCESS_CONFIG_PROCESS_COLLECTION_ENABLED: "false"
+      DD_CONTAINER_EXCLUDE_METRICS: "name:.*"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /proc/:/host/proc/:ro
+      - /sys/fs/cgroup/:/host/sys/fs/cgroup:ro
 
   jaeger:
     image: jaegertracing/all-in-one:1.57
@@ -47,29 +120,79 @@ services:
       start_period: 10s
 
   ui:
+    # The DDOT SDK Java agent adds non-heap memory: 512m before.
+    mem_limit: 768m
     environment:
       <<: *otel-env
+      # The DDOT SDK Java agent, downloaded in the image (Dockerfile). The OpenTelemetry Spring Boot starter stays
+      # disabled by otel.sdk.disabled in application.yml: OTEL_SDK_DISABLED would also turn off the Java agent.
+      JAVA_TOOL_OPTIONS: "-javaagent:/opt/dd-java-agent.jar"
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: "ecs"
       OTEL_SERVICE_NAME: "ui"
-      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
+      DD_SERVICE: "ui"
+      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DD_ENV:-retail-dryrun},service.version=${APP_VERSION:-1.6.3}"
+    labels:
+      <<: *ust-labels
+      com.datadoghq.tags.service: "ui"
+    depends_on: *otel-depends-on
 
   catalog:
+    build:
+      args:
+        # Build with Orchestrion, the compile-time instrumentation of the DDOT SDK for Go.
+        DD_ORCHESTRION: "true"
     environment:
       <<: *otel-env
       OTEL_SERVICE_NAME: "catalog"
+      DD_SERVICE: "catalog"
+      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DD_ENV:-retail-dryrun},service.version=${APP_VERSION:-1.6.3}"
+    labels:
+      <<: *ust-labels
+      com.datadoghq.tags.service: "catalog"
+    depends_on: *otel-depends-on
 
   cart:
     environment:
       <<: *otel-env
+      JAVA_TOOL_OPTIONS: "-javaagent:/opt/dd-java-agent.jar"
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: "ecs"
       OTEL_SERVICE_NAME: "cart"
-      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
+      DD_SERVICE: "cart"
+      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DD_ENV:-retail-dryrun},service.version=${APP_VERSION:-1.6.3}"
+    labels:
+      <<: *ust-labels
+      com.datadoghq.tags.service: "cart"
+    depends_on: *otel-depends-on
 
   checkout:
     environment:
       <<: *otel-env
+      # The DDOT SDK for Node.js (dd-trace); main.ts starts the upstream NodeSDK only without it.
+      NODE_OPTIONS: "--require dd-trace/init"
+      # The DDOT SDK for Node.js exports its traces as OTLP HTTP/JSON only.
+      OTEL_EXPORTER_OTLP_TRACES_PROTOCOL: "http/json"
+      # Logs are read from the standard output: exported over OTLP too, they would reach Datadog twice.
+      DD_LOGS_OTEL_ENABLED: "false"
       OTEL_SERVICE_NAME: "checkout"
+      DD_SERVICE: "checkout"
+      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DD_ENV:-retail-dryrun},service.version=${APP_VERSION:-1.6.3}"
+    labels:
+      <<: *ust-labels
+      com.datadoghq.tags.service: "checkout"
+    depends_on: *otel-depends-on
 
   orders:
     environment:
       <<: *otel-env
+      JAVA_TOOL_OPTIONS: "-javaagent:/opt/dd-java-agent.jar"
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: "ecs"
       OTEL_SERVICE_NAME: "orders"
-      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
+      DD_SERVICE: "orders"
+      OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DD_ENV:-retail-dryrun},service.version=${APP_VERSION:-1.6.3}"
+    labels:
+      <<: *ust-labels
+      com.datadoghq.tags.service: "orders"
+    depends_on: *otel-depends-on
+
+volumes:
+  ddot-collector-storage:

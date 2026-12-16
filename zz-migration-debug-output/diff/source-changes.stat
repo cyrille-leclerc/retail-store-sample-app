@@ -1,0 +1,19 @@
+ src/app/docker-compose.tracing.yml                 | 155 ++++++-
+ src/app/otel-collector-config.yml                  | 202 ++++++++-
+ src/cart/Dockerfile                                |  10 +
+ src/cart/pom.xml                                   |   3 +-
+ .../sample/carts/config/DynamoDBConfiguration.java |  21 +-
+ src/catalog/Dockerfile                             |  10 +-
+ src/catalog/go.mod                                 | 150 ++++--
+ src/catalog/go.sum                                 | 408 ++++++++++++++---
+ src/catalog/main.go                                |   6 +-
+ src/checkout/Dockerfile                            |   4 +-
+ src/checkout/package.json                          |   1 +
+ src/checkout/src/main.ts                           |   7 +-
+ src/checkout/yarn.lock                             | 502 +++++++++++++++++++++
+ src/orders/Dockerfile                              |  10 +
+ src/orders/pom.xml                                 |   3 +-
+ .../config/messaging/SqsMessagingConfig.java       |  21 +-
+ src/ui/Dockerfile                                  |  10 +
+ .../com/amazon/sample/ui/config/StoreServices.java |  12 +-
+ 18 files changed, 1408 insertions(+), 127 deletions(-)

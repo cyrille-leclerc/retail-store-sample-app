@@ -23,7 +23,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.autoconfigure.sqs.SqsAutoConfiguration;
 import io.awspring.cloud.autoconfigure.sqs.SqsProperties;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
+import io.opentelemetry.api.OpenTelemetry;
+import io.opentelemetry.instrumentation.awssdk.v2_2.AwsSdkTelemetry;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -47,8 +50,22 @@ public class SqsMessagingConfig extends SqsAutoConfiguration {
   private String messageQueueTopic;
 
   @Bean
-  public SqsAsyncClient sqsQueue() {
-    return SqsAsyncClient.builder().build();
+  public SqsAsyncClient sqsQueue(
+    ObjectProvider<OpenTelemetry> openTelemetry,
+    @Value("${otel.sdk.disabled:false}") boolean otelSdkDisabled
+  ) {
+    var builder = SqsAsyncClient.builder();
+    // The AWS SDK instrumentation library replaces opentelemetry-aws-sdk-2.2-autoconfigure, which registered itself
+    // with the service loader also under the DDOT SDK Java agent: a second span next to each call. Register it only when
+    // the starter's SDK runs (Adapt applications, step 1, of Datadog's guide for coding agents).
+    if (!otelSdkDisabled) {
+      builder.overrideConfiguration(c ->
+        c.addExecutionInterceptor(
+          AwsSdkTelemetry.create(openTelemetry.getObject()).newExecutionInterceptor()
+        )
+      );
+    }
+    return builder.build();
   }
 
   @Bean

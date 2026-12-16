@@ -1,0 +1,8 @@
+ui: 2 error-like lines
+      1 software.amazon.awssdk.core.exception.SdkClientException: Unable to load region from any of the providers in the chain software.amazon.awssdk.regions.providers.DefaultAwsRegionProviderChain@e1
+      1 	at software.amazon.awssdk.core.exception.SdkClientException$BuilderImpl.build(SdkClientException.java:130) ~[sdk-core-2.31.65.jar!/:?]
+catalog: 0 error-like lines
+cart: 0 error-like lines
+checkout: 0 error-like lines
+orders: 0 error-like lines
+otel-collector: 0 error-like lines

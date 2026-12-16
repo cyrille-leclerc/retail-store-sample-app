@@ -25,7 +25,12 @@ import { CheckoutModule } from './checkout/checkout.module';
 
 async function bootstrap() {
   // Start SDK before nestjs factory create
-  await otelSDK.start();
+  // The DDOT SDK for Node.js, loaded with NODE_OPTIONS=--require dd-trace/init by the OpenTelemetry overlay of Docker
+  // Compose, sets global._ddtrace: start the upstream OpenTelemetry SDK only without it, so that one SDK runs
+  // (Adapt applications of Datadog's guide for coding agents).
+  if (!(globalThis as { _ddtrace?: unknown })._ddtrace) {
+    await otelSDK.start();
+  }
 
   const app = await NestFactory.create(AppModule);
   app.useGlobalPipes(new ValidationPipe());

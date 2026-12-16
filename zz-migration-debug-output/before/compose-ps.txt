@@ -1,0 +1,14 @@
+SERVICE          IMAGE                                          STATE     STATUS
+cart             app-cart                                       running   Up 52 seconds (healthy)
+carts-db         amazon/dynamodb-local:1.20.0                   running   Up 57 seconds (healthy)
+catalog          app-catalog                                    running   Up 42 seconds (healthy)
+catalog-db       mariadb:10.9                                   running   Up 57 seconds (healthy)
+checkout         app-checkout                                   running   Up 56 seconds (healthy)
+checkout-redis   redis:6.0-alpine                               running   Up 57 seconds (healthy)
+jaeger           jaegertracing/all-in-one:1.57                  running   Up 57 seconds (healthy)
+opensearch       opensearchproject/opensearch:3.5.0             running   Up 57 seconds (healthy)
+orders           app-orders                                     running   Up 47 seconds (healthy)
+orders-db        postgres:16.1                                  running   Up 57 seconds (healthy)
+otel-collector   otel/opentelemetry-collector-contrib:0.102.0   running   Up 52 seconds
+rabbitmq         rabbitmq:3-management                          running   Up 57 seconds
+ui               app-ui                                         running   Up 31 seconds (healthy)
