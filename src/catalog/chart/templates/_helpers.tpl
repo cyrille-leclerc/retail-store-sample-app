@@ -173,3 +173,22 @@ app.kubernetes.io/owner: retail-store-sample
 {{- .Values.app.search.endpoint -}}
 {{- end -}}
 {{- end -}}
+
+{{/*
+The MySQL check of the Datadog Agent, with Database Monitoring: https://docs.datadoghq.com/database_monitoring/setup_mysql/selfhosted/
+*/}}
+{{- define "catalog.mysql.datadogCheck" -}}
+{{- $secret := printf "%s-datadog" (include "catalog.mysql.fullname" .) -}}
+{"mysql": {"instances": [{"dbm": true, "host": "%%host%%", "port": 3306, "username": "datadog", "password": "ENC[k8s_secret@{{ .Release.Namespace }}/{{ $secret }}/password]"}]}}
+{{- end -}}
+
+{{- define "catalog.mysql.datadogArgs" -}}
+- --performance-schema=ON
+- --max-digest-length=4096
+- --performance-schema-max-digest-length=4096
+- --performance-schema-max-sql-text-length=4096
+- --performance-schema-consumer-events-statements-current=ON
+- --performance-schema-consumer-events-waits-current=ON
+- --performance-schema-consumer-events-statements-history-long=ON
+- --performance-schema-consumer-events-statements-history=ON
+{{- end -}}

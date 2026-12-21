@@ -1,0 +1,12 @@
+{{ if env "OPENTELEMETRY_INSTRUMENTATION" }}
+# Configures the services with the Instrumentation of the OpenTelemetry Operator, <namespace>/<name>, for example
+# OPENTELEMETRY_INSTRUMENTATION=opentelemetry-operator-system/opentelemetry-kube-stack for the Instrumentation of the
+# OpenTelemetry Kube Stack Helm chart. Set OPENTELEMETRY_INJECTION=sdk to keep the OpenTelemetry SDKs of the images
+# instead of the SDKs of the Instrumentation, such as the DDOT SDKs.
+opentelemetry:
+  enabled: true
+  instrumentation: {{ env "OPENTELEMETRY_INSTRUMENTATION" }}
+# JSON log lines with the trace and span IDs, which link the logs to their traces
+logging:
+  json: true
+{{ end }}

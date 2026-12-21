@@ -4,6 +4,10 @@ kind: ConfigMap
 metadata:
   name: {{ include "catalog.configMapName" . }}
 data:
+  {{- if .Values.logging.json }}
+  # JSON access log lines with the trace and span IDs
+  RETAIL_CATALOG_LOGGING_JSON: "true"
+  {{- end }}
   RETAIL_CATALOG_PERSISTENCE_PROVIDER: {{ .Values.app.persistence.provider }}
   {{- if (eq "mysql" .Values.app.persistence.provider) }}
   RETAIL_CATALOG_PERSISTENCE_ENDPOINT: {{ include "catalog.mysql.endpoint" . }}

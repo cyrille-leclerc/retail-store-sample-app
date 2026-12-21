@@ -4,6 +4,10 @@ kind: ConfigMap
 metadata:
   name: {{ include "carts.configMapName" . }}
 data:
+  {{- if .Values.logging.json }}
+  # Spring Boot structured logging, in the Logstash JSON format, with the MDC, which has the trace and span IDs
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+  {{- end }}
   RETAIL_CART_PERSISTENCE_PROVIDER: {{ .Values.app.persistence.provider }}
   {{- if (eq "dynamodb" .Values.app.persistence.provider) }}
   RETAIL_CART_PERSISTENCE_DYNAMODB_TABLE_NAME: {{ .Values.app.persistence.dynamodb.tableName }}

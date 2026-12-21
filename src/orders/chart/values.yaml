@@ -90,6 +90,10 @@ app:
     rabbitmq:
       addresses: []
 
+      # Consumes the order events of the orders-orders-queue queue in orders, and logs them
+      consumer:
+        enabled: false
+
       secret:
         create: true
         name: orders-rabbitmq
@@ -98,6 +102,19 @@ app:
 
 postgresql:
   create: false
+
+  # Datadog Database Monitoring of this database: creates a monitoring user, datadog, with its password in the
+  # <release>-postgresql-datadog Secret, sets the server settings it needs, and adds the check of the Datadog Agent. The
+  # chart lets the Datadog Agent read this Secret, with a Role and a RoleBinding. The services that query the
+  # database also need DD_DBM_PROPAGATION_MODE to link the queries to their traces. The Datadog Agent needs its secrets
+  # backend, for example spec.global.secretBackend.command: /readsecret_multiple_providers.sh in the DatadogAgent.
+  datadog:
+    databaseMonitoring:
+      enabled: false
+      # The ServiceAccount of the Datadog Agent DaemonSet, which reads the password of the monitoring user
+      agentServiceAccount:
+        name: datadog-agent
+        namespace: datadog
 
   image:
     repository: public.ecr.aws/docker/library/postgres
@@ -108,7 +125,9 @@ postgresql:
     type: ClusterIP
     port: 5432
 
-  podAnnotations: {}
+  podAnnotations:
+    # The source tag of the logs in Datadog, which selects the log integration pipeline
+    resource.opentelemetry.io/datadog.log.source: postgresql
 
   nodeSelector: {}
 
@@ -140,7 +159,9 @@ rabbitmq:
     http:
       port: 15672
 
-  podAnnotations: {}
+  podAnnotations:
+    # The source tag of the logs in Datadog, which selects the log integration pipeline
+    resource.opentelemetry.io/datadog.log.source: rabbitmq
 
   nodeSelector: {}
 
@@ -162,9 +183,26 @@ securityGroups:
 
   securityGroupIds: []
 
+# Log one JSON object per line, with the trace and span IDs of the request, so that the logs link to their traces
+logging:
+  json: false
+
 opentelemetry:
   enabled: false
+  # <namespace>/<name> of the Instrumentation of the OpenTelemetry Operator
   instrumentation: ""
+  # The annotation of the OpenTelemetry Operator is instrumentation.opentelemetry.io/inject-<injection>:
+  # - sdk: the image contains the OpenTelemetry SDK, and the OpenTelemetry Operator only injects its configuration;
+  # - java or nodejs: the OpenTelemetry Operator injects the SDK of the Instrumentation, for example a DDOT SDK, and
+  #   its configuration. The SDK of the image must then not start: the OpenTelemetry Spring Boot starter of the Java
+  #   services stays disabled unless OTEL_SDK_DISABLED=false, and checkout doesn't start its SDK when the DDOT SDK
+  #   for Node.js is loaded (src/tracing.ts).
+  injection: sdk
+  # The service.namespace resource attribute, which groups the services of the application
+  serviceNamespace: retail-store-sample
+  # Extra environment variables of the container, when enabled: for example, the optional Datadog features of the
+  # DDOT SDKs, such as DD_DATA_STREAMS_ENABLED
+  env: []
 
 podDisruptionBudget:
   enabled: false

@@ -23,6 +23,7 @@ The following environment variables are available for configuring the service:
 | `RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES` | Endpoints for RabbitMQ messaging provider, format `host:port`                           | `""`          |
 | `RETAIL_ORDERS_MESSAGING_RABBITMQ_USERNAME`  | Username for RabbitMQ messaging provider                                                | `""`          |
 | `RETAIL_ORDERS_MESSAGING_RABBITMQ_PASSWORD`  | Password for RabbitMQ messaging provider                                                | `""`          |
+| `RETAIL_ORDERS_MESSAGING_RABBITMQ_CONSUMER_ENABLED` | Consume and log the order events of the RabbitMQ queue | `false` |
 
 ## Endpoints
 

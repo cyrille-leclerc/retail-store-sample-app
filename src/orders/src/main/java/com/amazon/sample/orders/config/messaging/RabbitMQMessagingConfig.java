@@ -20,6 +20,7 @@ package com.amazon.sample.orders.config.messaging;
 
 import com.amazon.sample.orders.messaging.MessagingProvider;
 import com.amazon.sample.orders.messaging.rabbitmq.RabbitMQMessagingProvider;
+import com.amazon.sample.orders.messaging.rabbitmq.RabbitMQOrdersEventConsumer;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Binding;
 import org.springframework.amqp.core.BindingBuilder;
@@ -69,6 +70,18 @@ public class RabbitMQMessagingConfig
     );
 
     return new RabbitMQMessagingProvider(template);
+  }
+
+  // Consumes the order events of the queue, when retail.orders.messaging.rabbitmq.consumer.enabled is true
+  @Bean
+  @ConditionalOnProperty(
+    prefix = RabbitMQProperties.PREFIX,
+    name = "consumer.enabled",
+    havingValue = "true"
+  )
+  public RabbitMQOrdersEventConsumer ordersEventConsumer() {
+    log.info("Consuming the order events of {}", ORDERS_ORDERS_QUEUE);
+    return new RabbitMQOrdersEventConsumer();
   }
 
   @Bean

@@ -44,6 +44,7 @@ import io.opentelemetry.instrumentation.okhttp.v3_0.OkHttpTelemetry;
 import okhttp3.Call;
 import okhttp3.OkHttpClient;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.util.StringUtils;
@@ -70,11 +71,22 @@ public class StoreServices {
     return adapter;
   }
 
+  /**
+   * Instruments the HTTP client with the OpenTelemetry OkHttp library only when the SDK of the OpenTelemetry Spring
+   * Boot starter is enabled (OTEL_SDK_DISABLED=false). When it's disabled, a Java agent instruments OkHttp itself,
+   * for example the DDOT SDK Java agent, which also implements the OpenTelemetry API: the library instrumentation
+   * would then create a second client span for each request.
+   */
   @Bean
-  public Call.Factory tracedClientFactory(OpenTelemetry openTelemetry) {
-    return OkHttpTelemetry.builder(openTelemetry)
-      .build()
-      .newCallFactory(new OkHttpClient.Builder().build());
+  public Call.Factory tracedClientFactory(
+    OpenTelemetry openTelemetry,
+    @Value("${otel.sdk.disabled:false}") boolean otelSdkDisabled
+  ) {
+    OkHttpClient client = new OkHttpClient.Builder().build();
+    if (otelSdkDisabled) {
+      return client;
+    }
+    return OkHttpTelemetry.builder(openTelemetry).build().newCallFactory(client);
   }
 
   @Bean

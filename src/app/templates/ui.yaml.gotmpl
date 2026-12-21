@@ -3,3 +3,8 @@ image:
   repository: retail-store-sample-ui
   tag: dev
 {{end}}
+
+{{ if env "OPENTELEMETRY_INSTRUMENTATION" }}
+opentelemetry:
+  injection: {{ env "OPENTELEMETRY_INJECTION" | default "java" }}
+{{ end }}

@@ -13,9 +13,17 @@ spec:
       {{- include "catalog.mysql.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      {{- with .Values.mysql.podAnnotations }}
+      {{- if or .Values.mysql.podAnnotations .Values.mysql.datadog.databaseMonitoring.enabled }}
       annotations:
+        {{- with .Values.mysql.podAnnotations }}
         {{- toYaml . | nindent 8 }}
+        {{- end }}
+        {{- if .Values.mysql.datadog.databaseMonitoring.enabled }}
+        # Datadog Database Monitoring: the check of the Datadog Agent, which reads the password of its monitoring user
+        # from the Secret with the secrets backend of the Datadog Agent
+        ad.datadoghq.com/mysql.checks: |
+          {{- include "catalog.mysql.datadogCheck" . | nindent 10 }}
+        {{- end }}
       {{- end }}
       labels:
         {{- include "catalog.mysql.selectorLabels" . | nindent 8 }}
@@ -28,6 +36,11 @@ spec:
         - name: mysql
           image: "{{ .Values.mysql.image.repository }}:{{ .Values.mysql.image.tag }}"
           imagePullPolicy: {{ .Values.mysql.image.pullPolicy }}
+          {{- if .Values.mysql.datadog.databaseMonitoring.enabled }}
+          # Server settings of Datadog Database Monitoring
+          args:
+            {{- include "catalog.mysql.datadogArgs" . | nindent 12 }}
+          {{- end }}
           env:
             - name: MYSQL_ROOT_PASSWORD
               value: my-secret-pw
@@ -43,9 +56,23 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.app.persistence.secret.name }}
                   key: RETAIL_CATALOG_PERSISTENCE_PASSWORD
+            {{- if .Values.mysql.datadog.databaseMonitoring.enabled }}
+            # The password of the monitoring user of Datadog Database Monitoring, for the init script
+            - name: DATADOG_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "catalog.mysql.fullname" . }}-datadog
+                  key: password
+            {{- end }}
           volumeMounts:
             - name: data
               mountPath: /var/lib/mysql
+            {{- if .Values.mysql.datadog.databaseMonitoring.enabled }}
+            # Creates the monitoring user of Datadog Database Monitoring at the first start of the database
+            - name: datadog-initdb
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+            {{- end }}
           ports:
             - name: mysql
               containerPort: 3306
@@ -61,6 +88,18 @@ spec:
       {{- with .Values.mysql.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if or (not .Values.mysql.persistentVolume.enabled) .Values.mysql.datadog.databaseMonitoring.enabled }}
+      volumes:
+      {{- if not .Values.mysql.persistentVolume.enabled }}
+      - name: data
+        emptyDir: {}
+      {{- end }}
+      {{- if .Values.mysql.datadog.databaseMonitoring.enabled }}
+      - name: datadog-initdb
+        configMap:
+          name: {{ include "catalog.mysql.fullname" . }}-datadog-initdb
+      {{- end }}
       {{- end }}
 {{- if .Values.mysql.persistentVolume.enabled }}
   volumeClaimTemplates:
@@ -87,9 +126,5 @@ spec:
         storageClassName: "{{ .Values.mysql.persistentVolume.storageClass }}"
       {{- end }}
       {{- end }}
-{{- else }}
-      volumes:
-      - name: data
-        emptyDir: {}
 {{- end }}
 {{- end }}

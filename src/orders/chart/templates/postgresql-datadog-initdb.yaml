@@ -1,0 +1,39 @@
+{{- if and .Values.postgresql.create .Values.postgresql.datadog.databaseMonitoring.enabled }}
+# Creates the monitoring user of Datadog Database Monitoring, its schema, and its explain function, at the first start of
+# PostgreSQL: https://docs.datadoghq.com/database_monitoring/setup_postgres/selfhosted/
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "orders.postgresql.fullname" . }}-datadog-initdb
+  labels:
+    {{- include "orders.postgresql.labels" . | nindent 4 }}
+data:
+  10-datadog-database-monitoring.sh: |
+    psql -v ON_ERROR_STOP=1 -v dd_password="$DATADOG_PASSWORD" --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'EOSQL'
+    CREATE USER datadog WITH PASSWORD :'dd_password';
+    CREATE SCHEMA datadog;
+    GRANT USAGE ON SCHEMA datadog TO datadog;
+    GRANT USAGE ON SCHEMA public TO datadog;
+    GRANT pg_monitor TO datadog;
+    CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+    CREATE OR REPLACE FUNCTION datadog.explain_statement(
+       l_query TEXT,
+       OUT explain JSON
+    )
+    RETURNS SETOF JSON AS
+    $$
+    DECLARE
+    curs REFCURSOR;
+    plan JSON;
+    BEGIN
+       OPEN curs FOR EXECUTE pg_catalog.concat('EXPLAIN (FORMAT JSON) ', l_query);
+       FETCH curs INTO plan;
+       CLOSE curs;
+       RETURN QUERY SELECT plan;
+    END;
+    $$
+    LANGUAGE 'plpgsql'
+    RETURNS NULL ON NULL INPUT
+    SECURITY DEFINER;
+    EOSQL
+{{- end }}
