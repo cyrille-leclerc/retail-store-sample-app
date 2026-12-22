@@ -1,0 +1,27 @@
+NAMESPACE                       NAME                                                              READY   UP-TO-DATE   AVAILABLE   AGE
+cert-manager                    deployment.apps/cert-manager                                      1/1     1            1           36m
+cert-manager                    deployment.apps/cert-manager-cainjector                           1/1     1            1           36m
+cert-manager                    deployment.apps/cert-manager-webhook                              1/1     1            1           36m
+default                         deployment.apps/carts                                             1/1     1            1           39m
+default                         deployment.apps/carts-dynamodb                                    1/1     1            1           39m
+default                         deployment.apps/catalog                                           1/1     1            1           40m
+default                         deployment.apps/checkout                                          1/1     1            1           39m
+default                         deployment.apps/checkout-redis                                    1/1     1            1           39m
+default                         deployment.apps/orders                                            1/1     1            1           39m
+default                         deployment.apps/ui                                                1/1     1            1           38m
+kube-system                     deployment.apps/coredns                                           1/1     1            1           45m
+kube-system                     deployment.apps/local-path-provisioner                            1/1     1            1           45m
+kube-system                     deployment.apps/metrics-server                                    1/1     1            1           45m
+kube-system                     deployment.apps/traefik                                           1/1     1            1           45m
+opentelemetry-operator-system   deployment.apps/kube-state-metrics                                1/1     1            1           35m
+opentelemetry-operator-system   deployment.apps/opentelemetry-kube-stack-cluster-collector        1/1     1            1           35m
+opentelemetry-operator-system   deployment.apps/opentelemetry-kube-stack-opentelemetry-operator   1/1     1            1           35m
+
+NAMESPACE   NAME                                 READY   AGE
+default     statefulset.apps/catalog-mysql       1/1     40m
+default     statefulset.apps/orders-postgresql   1/1     39m
+default     statefulset.apps/orders-rabbitmq     1/1     39m
+
+NAMESPACE                       NAME                                                       DESIRED   CURRENT   READY   UP-TO-DATE   AVAILABLE   NODE SELECTOR   AGE
+kube-system                     daemonset.apps/svclb-traefik-8392bf56                      1         1         1       1            1           <none>          45m
+opentelemetry-operator-system   daemonset.apps/opentelemetry-kube-stack-daemon-collector   1         1         1       1            1           <none>          35m

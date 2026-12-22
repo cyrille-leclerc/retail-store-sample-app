@@ -22,7 +22,10 @@ serviceAccount:
   # If not set and create is true, a name is generated using the fullname template
   name: ''
 
-podAnnotations: {}
+# Selects the Datadog log integration pipeline of the logs that the OpenTelemetry Collector tails (C-03 of
+# ADAPT-EXISTING-CONFIG.md in DataDog/opentelemetry-examples)
+podAnnotations:
+  resource.opentelemetry.io/datadog.log.source: nodejs
 
 podSecurityContext:
   fsGroup: 1000
@@ -94,7 +97,11 @@ redis:
     type: ClusterIP
     port: 6379
 
-  podAnnotations: {}
+  # The middleware pods have the app.kubernetes.io/name label of the application: without these annotations, their
+  # logs show under the application's service (C-03 of ADAPT-EXISTING-CONFIG.md)
+  podAnnotations:
+    resource.opentelemetry.io/service.name: checkout-redis
+    resource.opentelemetry.io/datadog.log.source: redis
 
   nodeSelector: {}
 
@@ -110,6 +117,21 @@ securityGroups:
 opentelemetry:
   enabled: false
   instrumentation: ''
+  # Environment variables of the upstream OpenTelemetry SDK in the application, set in the container when
+  # opentelemetry.enabled is true. The instrumentation.opentelemetry.io/inject-sdk annotation only injects the spec.env
+  # of the Instrumentation, not its language sections, so these variables go in the container (S-14 of
+  # https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md).
+  env:
+    # The Instrumentation's endpoint is the OTLP/HTTP port 4318 (S-03), as in terraform/eks/default/opentelemetry.tf
+    - name: OTEL_EXPORTER_OTLP_PROTOCOL
+      value: http/protobuf
+    # The SDK leaves host.name unset in containers: the OpenTelemetry Collector sets the host (S-14). env comes last,
+    # so that OTEL_RESOURCE_ATTRIBUTES takes precedence
+    - name: OTEL_NODE_RESOURCE_DETECTORS
+      value: container,process,serviceinstance,env
+    # The daemon OpenTelemetry Collector tails the container logs: don't also export logs over OTLP (S-10)
+    - name: OTEL_LOGS_EXPORTER
+      value: none
 
 podDisruptionBudget:
   enabled: false

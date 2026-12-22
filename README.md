@@ -130,6 +130,28 @@ To remove the application use `kubectl` again:
 kubectl delete -f https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/kubernetes.yaml
 ```
 
+#### OpenTelemetry with Datadog
+
+The Helm charts of the components turn on the upstream OpenTelemetry SDKs of the application when
+`opentelemetry.enabled` is `true`. They then reference an `Instrumentation` custom resource of the OpenTelemetry
+Operator, with the `instrumentation.opentelemetry.io/inject-sdk` annotation, and export OTLP to the OpenTelemetry
+Collector that this `Instrumentation` points to.
+
+To send the traces, metrics, and logs to Datadog with upstream OpenTelemetry components only, without the Datadog Agent:
+
+1. Install the OpenTelemetry Kube Stack Helm chart, with the OpenTelemetry Operator and the OpenTelemetry Collector
+   Contrib, as the [Datadog guide](https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/INSTALL.md)
+   describes. It creates the `Instrumentation` `opentelemetry-operator-system/opentelemetry-kube-stack`.
+2. Deploy the application with `helmfile`, and name this `Instrumentation`:
+
+   ```
+   cd src/app
+   OPENTELEMETRY_INSTRUMENTATION=opentelemetry-operator-system/opentelemetry-kube-stack helmfile apply
+   ```
+
+Without `OPENTELEMETRY_INSTRUMENTATION`, the charts leave the OpenTelemetry SDKs off. To roll back, deploy again without
+the variable, or revert the commits of this change.
+
 ### Terraform
 
 The following options are available to deploy the application using Terraform:

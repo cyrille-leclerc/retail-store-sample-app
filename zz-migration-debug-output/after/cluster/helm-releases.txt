@@ -1,0 +1,8 @@
+NAME                    	NAMESPACE                    	REVISION	UPDATED                             	STATUS  	CHART                                   	APP VERSION
+carts                   	default                      	4       	2026-12-22 22:33:09.278331 +0100 CET	deployed	retail-store-sample-cart-chart-1.6.3    	           
+catalog                 	default                      	3       	2026-12-22 22:32:57.272885 +0100 CET	deployed	retail-store-sample-catalog-chart-1.6.3 	           
+cert-manager            	cert-manager                 	1       	2026-12-22 22:03:36.125284 +0100 CET	deployed	cert-manager-v1.21.3                    	v1.21.3    
+checkout                	default                      	3       	2026-12-22 22:33:32.700102 +0100 CET	deployed	retail-store-sample-checkout-chart-1.6.3	           
+opentelemetry-kube-stack	opentelemetry-operator-system	2       	2026-12-22 22:16:42.317437 +0100 CET	deployed	opentelemetry-kube-stack-0.29.0         	0.162.0    
+orders                  	default                      	4       	2026-12-22 22:33:21.068804 +0100 CET	deployed	retail-store-sample-orders-chart-1.6.3  	           
+ui                      	default                      	6       	2026-12-22 22:39:02.913817 +0100 CET	deployed	retail-store-sample-ui-chart-1.6.3      	           

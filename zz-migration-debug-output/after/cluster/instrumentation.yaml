@@ -1,0 +1,179 @@
+apiVersion: v1
+items:
+- apiVersion: opentelemetry.io/v1alpha1
+  kind: Instrumentation
+  metadata:
+    annotations:
+      instrumentation.opentelemetry.io/default-auto-instrumentation-apache-httpd-image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-apache-httpd:1.0.4
+      instrumentation.opentelemetry.io/default-auto-instrumentation-dotnet-image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-dotnet:1.17.0
+      instrumentation.opentelemetry.io/default-auto-instrumentation-go-image: ghcr.io/open-telemetry/opentelemetry-go-instrumentation/autoinstrumentation-go:v0.24.0
+      instrumentation.opentelemetry.io/default-auto-instrumentation-java-image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.32.0
+      instrumentation.opentelemetry.io/default-auto-instrumentation-nginx-image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-apache-httpd:1.0.4
+      instrumentation.opentelemetry.io/default-auto-instrumentation-nodejs-image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-nodejs:0.82.0-1
+      instrumentation.opentelemetry.io/default-auto-instrumentation-php-image: ghcr.io/opentelemetry-php/autoinstrumentation-php:1.4.1
+      instrumentation.opentelemetry.io/default-auto-instrumentation-python-image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-python:0.66b1
+      instrumentation.opentelemetry.io/default-auto-instrumentation-ruby-image: ghcr.io/open-telemetry/opentelemetry-ruby-instrumentation/autoinstrumentation-ruby:0.1.0
+      meta.helm.sh/release-name: opentelemetry-kube-stack
+      meta.helm.sh/release-namespace: opentelemetry-operator-system
+    labels:
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/version: 0.162.0
+      helm.sh/chart: opentelemetry-kube-stack-0.29.0
+      install.datadoghq.com/install-flow: upstream
+      install.datadoghq.com/installed-by: datadog-otel-onboarding-script
+      install.datadoghq.com/installer-version: v0.1.1
+      release: opentelemetry-kube-stack
+    name: opentelemetry-kube-stack
+    namespace: opentelemetry-operator-system
+  spec:
+    apacheHttpd:
+      configPath: /usr/local/apache2/conf
+      image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-apache-httpd:1.0.4
+      resourceRequirements:
+        limits:
+          cpu: 500m
+          memory: 256Mi
+        requests:
+          cpu: 1m
+          memory: 128Mi
+      version: "2.4"
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          resources: {}
+    defaults: {}
+    dotnet:
+      env:
+      - name: OTEL_DOTNET_AUTO_HOST_RESOURCE_DETECTOR_ENABLED
+        value: "false"
+      image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-dotnet:1.20.0
+      resourceRequirements:
+        limits:
+          cpu: 500m
+          memory: 256Mi
+        requests:
+          cpu: 50m
+          memory: 128Mi
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          resources: {}
+    env:
+    - name: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
+      value: delta
+    - name: OTEL_SEMCONV_STABILITY_OPT_IN
+      value: http,database,rpc,messaging
+    exporter:
+      endpoint: http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+    go:
+      image: ghcr.io/open-telemetry/opentelemetry-go-instrumentation/autoinstrumentation-go:v0.24.0
+      resourceRequirements:
+        limits:
+          cpu: 500m
+          memory: 256Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          resources: {}
+    java:
+      env:
+      - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
+        value: io.opentelemetry.instrumentation.resources.HostResourceProvider
+      image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-java:2.34.0
+      resources:
+        limits:
+          cpu: 500m
+          memory: 256Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          resources: {}
+    nginx:
+      configFile: /etc/nginx/nginx.conf
+      image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-apache-httpd:1.0.4
+      resourceRequirements:
+        limits:
+          cpu: 500m
+          memory: 256Mi
+        requests:
+          cpu: 1m
+          memory: 128Mi
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          resources: {}
+    nodejs:
+      env:
+      - name: OTEL_EXPORTER_OTLP_TRACES_PROTOCOL
+        value: http/protobuf
+      - name: OTEL_NODE_RESOURCE_DETECTORS
+        value: container,process,serviceinstance,env
+      image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-nodejs:0.84.1
+      resourceRequirements:
+        limits:
+          cpu: 500m
+          memory: 256Mi
+        requests:
+          cpu: 50m
+          memory: 128Mi
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          resources: {}
+    php:
+      image: ghcr.io/opentelemetry-php/autoinstrumentation-php:1.4.1
+      resourceRequirements:
+        limits:
+          cpu: 500m
+          memory: 256Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          resources: {}
+    propagators:
+    - tracecontext
+    - baggage
+    python:
+      image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-python:0.67b1
+      resourceRequirements:
+        limits:
+          cpu: 500m
+          memory: 256Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          resources: {}
+    resource:
+      addK8sUIDAttributes: true
+      resourceAttributes:
+        deployment.environment.name: retail-upstream-k8s
+        k8s.cluster.name: retail-store-upstream
+    ruby:
+      image: ghcr.io/open-telemetry/opentelemetry-ruby-instrumentation/autoinstrumentation-ruby:0.1.0
+      resourceRequirements:
+        limits:
+          cpu: 500m
+          memory: 256Mi
+        requests:
+          cpu: 50m
+          memory: 64Mi
+      volumeClaimTemplate:
+        metadata: {}
+        spec:
+          resources: {}
+    sampler:
+      type: parentbased_always_on
+kind: List
+metadata:

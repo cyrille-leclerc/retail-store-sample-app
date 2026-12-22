@@ -1,0 +1,6 @@
+NAME    	NAMESPACE	REVISION	UPDATED                             	STATUS  	CHART                                   	APP VERSION
+carts   	default  	1       	2026-12-22 21:59:46.323117 +0100 CET	deployed	retail-store-sample-cart-chart-1.6.3    	           
+catalog 	default  	1       	2026-12-22 21:59:24.721137 +0100 CET	deployed	retail-store-sample-catalog-chart-1.6.3 	           
+checkout	default  	1       	2026-12-22 22:00:31.607258 +0100 CET	deployed	retail-store-sample-checkout-chart-1.6.3	           
+orders  	default  	1       	2026-12-22 22:00:08.907113 +0100 CET	deployed	retail-store-sample-orders-chart-1.6.3  	           
+ui      	default  	1       	2026-12-22 22:01:12.383962 +0100 CET	deployed	retail-store-sample-ui-chart-1.6.3      	           

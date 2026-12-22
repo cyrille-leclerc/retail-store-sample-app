@@ -1,0 +1,11 @@
+NAME                              READY   STATUS    RESTARTS   AGE     IP            NODE                   NOMINATED NODE   READINESS GATES
+carts-547474799b-pvckw            1/1     Running   0          110s    10.42.0.234   lima-rancher-desktop   <none>           <none>
+carts-dynamodb-c7c95c599-t9xms    1/1     Running   0          110s    10.42.0.235   lima-rancher-desktop   <none>           <none>
+catalog-6f57ddffc8-4gqdq          1/1     Running   0          2m12s   10.42.0.232   lima-rancher-desktop   <none>           <none>
+catalog-mysql-0                   1/1     Running   0          2m12s   10.42.0.233   lima-rancher-desktop   <none>           <none>
+checkout-5755d695d9-44lxb         1/1     Running   0          65s     10.42.0.239   lima-rancher-desktop   <none>           <none>
+checkout-redis-5f4666946f-krff9   1/1     Running   0          65s     10.42.0.240   lima-rancher-desktop   <none>           <none>
+orders-7c44cf7df7-nxvnz           1/1     Running   0          87s     10.42.0.237   lima-rancher-desktop   <none>           <none>
+orders-postgresql-0               1/1     Running   0          87s     10.42.0.238   lima-rancher-desktop   <none>           <none>
+orders-rabbitmq-0                 1/1     Running   0          87s     10.42.0.236   lima-rancher-desktop   <none>           <none>
+ui-7b9bbc4fb4-sctgr               1/1     Running   0          24s     10.42.0.241   lima-rancher-desktop   <none>           <none>

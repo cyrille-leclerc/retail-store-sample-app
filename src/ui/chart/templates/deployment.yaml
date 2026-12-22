@@ -55,6 +55,11 @@ spec:
               valueFrom:
                 fieldRef:
                   fieldPath: spec.nodeName
+            {{- if .Values.opentelemetry.enabled }}
+            {{- with .Values.opentelemetry.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ include "ui.configMapName" . }}

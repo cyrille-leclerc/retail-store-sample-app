@@ -1,0 +1,26 @@
+NAME                             READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                                                             SELECTOR
+deployment.apps/carts            1/1     1            1           110s    carts        public.ecr.aws/aws-containers/retail-store-sample-cart:1.6.3       app.kubernetes.io/component=service,app.kubernetes.io/instance=carts,app.kubernetes.io/name=carts,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/carts-dynamodb   1/1     1            1           110s    dynamodb     public.ecr.aws/aws-dynamodb-local/aws-dynamodb-local:1.25.1        app.kubernetes.io/component=dynamodb,app.kubernetes.io/instance=carts,app.kubernetes.io/name=carts,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/catalog          1/1     1            1           2m12s   catalog      public.ecr.aws/aws-containers/retail-store-sample-catalog:1.6.3    app.kubernetes.io/component=service,app.kubernetes.io/instance=catalog,app.kubernetes.io/name=catalog,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/checkout         1/1     1            1           65s     checkout     public.ecr.aws/aws-containers/retail-store-sample-checkout:1.6.3   app.kubernetes.io/component=service,app.kubernetes.io/instance=checkout,app.kubernetes.io/name=checkout,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/checkout-redis   1/1     1            1           65s     redis        redis:6.0-alpine                                                   app.kubernetes.io/component=redis,app.kubernetes.io/instance=checkout,app.kubernetes.io/name=checkout,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/orders           1/1     1            1           87s     orders       public.ecr.aws/aws-containers/retail-store-sample-orders:1.6.3     app.kubernetes.io/component=service,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+deployment.apps/ui               1/1     1            1           24s     ui           public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3         app.kubernetes.io/component=service,app.kubernetes.io/instance=ui,app.kubernetes.io/name=ui,app.kubernetes.io/owner=retail-store-sample
+
+NAME                                 READY   AGE     CONTAINERS   IMAGES
+statefulset.apps/catalog-mysql       1/1     2m12s   mysql        public.ecr.aws/docker/library/mysql:8.0
+statefulset.apps/orders-postgresql   1/1     87s     postgresql   public.ecr.aws/docker/library/postgres:16.1
+statefulset.apps/orders-rabbitmq     1/1     87s     rabbitmq     public.ecr.aws/docker/library/rabbitmq:3-management
+
+NAME                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)              AGE     SELECTOR
+service/carts               ClusterIP   10.43.76.108    <none>        80/TCP               110s    app.kubernetes.io/component=service,app.kubernetes.io/instance=carts,app.kubernetes.io/name=carts,app.kubernetes.io/owner=retail-store-sample
+service/carts-dynamodb      ClusterIP   10.43.143.191   <none>        8000/TCP             110s    app.kubernetes.io/component=dynamodb,app.kubernetes.io/instance=carts,app.kubernetes.io/name=carts,app.kubernetes.io/owner=retail-store-sample
+service/catalog             ClusterIP   10.43.232.194   <none>        80/TCP               2m12s   app.kubernetes.io/component=service,app.kubernetes.io/instance=catalog,app.kubernetes.io/name=catalog,app.kubernetes.io/owner=retail-store-sample
+service/catalog-mysql       ClusterIP   10.43.51.222    <none>        3306/TCP             2m12s   app.kubernetes.io/component=mysql,app.kubernetes.io/instance=catalog,app.kubernetes.io/name=catalog,app.kubernetes.io/owner=retail-store-sample
+service/checkout            ClusterIP   10.43.73.32     <none>        80/TCP               65s     app.kubernetes.io/component=service,app.kubernetes.io/instance=checkout,app.kubernetes.io/name=checkout,app.kubernetes.io/owner=retail-store-sample
+service/checkout-redis      ClusterIP   10.43.110.193   <none>        6379/TCP             65s     app.kubernetes.io/component=redis,app.kubernetes.io/instance=checkout,app.kubernetes.io/name=checkout,app.kubernetes.io/owner=retail-store-sample
+service/kubernetes          ClusterIP   10.43.0.1       <none>        443/TCP              7m50s   <none>
+service/orders              ClusterIP   10.43.180.64    <none>        80/TCP               87s     app.kubernetes.io/component=service,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+service/orders-postgresql   ClusterIP   10.43.202.95    <none>        5432/TCP             87s     app.kubernetes.io/component=postgresql,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+service/orders-rabbitmq     ClusterIP   10.43.170.157   <none>        5672/TCP,15672/TCP   87s     app.kubernetes.io/component=rabbitmq,app.kubernetes.io/instance=orders,app.kubernetes.io/name=orders,app.kubernetes.io/owner=retail-store-sample
+service/ui                  ClusterIP   10.43.64.62     <none>        80/TCP               24s     app.kubernetes.io/component=service,app.kubernetes.io/instance=ui,app.kubernetes.io/name=ui,app.kubernetes.io/owner=retail-store-sample
