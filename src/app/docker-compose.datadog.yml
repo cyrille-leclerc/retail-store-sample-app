@@ -1,0 +1,130 @@
+# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+# SPDX-License-Identifier: MIT-0
+
+# Overlay that also exports the telemetry to Datadog, without a Datadog Agent. Apply it on top of docker-compose.yml,
+# compose.override.yaml, and docker-compose.tracing.yml:
+#
+#   DB_PASSWORD='<some password>' DD_API_KEY='<Datadog API key>' DD_SITE=datadoghq.com docker compose \
+#     -f docker-compose.yml -f compose.override.yaml -f docker-compose.tracing.yml -f docker-compose.datadog.yml up
+#
+# The upstream OpenTelemetry Collector Contrib of docker-compose.tracing.yml keeps exporting the traces to Jaeger, and
+# also exports the traces, the APM RED metrics of the span_metrics connector, the container logs, and the container and
+# host metrics to Datadog's OTLP intake. Set DD_API_KEY in the environment or in a .env file that Git ignores. Rule IDs,
+# such as C-15, refer to
+# https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
+
+x-otel-env: &otel-env
+  # The deployment environment and the version of every service (C-11)
+  OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DEPLOYMENT_ENVIRONMENT_NAME:-local},service.version=${APP_VERSION:-1.6.3}" # x-release-please-version
+  # The otel-collector service tails the container logs: don't also export logs over OTLP (S-10)
+  OTEL_LOGS_EXPORTER: "none"
+
+# The Java services: no host.name from the SDK in a container, the OpenTelemetry Collector sets the host (S-14), and
+# JSON log lines with the trace_id and span_id of the MDC, in the Logstash format that the Datadog Java log pipeline
+# maps (S-14)
+x-otel-java-env: &otel-java-env
+  OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: "io.opentelemetry.instrumentation.resources.HostResourceProvider"
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: "logstash"
+
+# Read by the otel-collector service: the service, environment, and version of the container logs
+x-otel-labels: &otel-labels
+  com.datadoghq.tags.env: "${DEPLOYMENT_ENVIRONMENT_NAME:-local}"
+  com.datadoghq.tags.version: "${APP_VERSION:-1.6.3}" # x-release-please-version
+
+services:
+  otel-collector:
+    # opentelemetry-operator.manager.collectorImage in upstream/values.yaml of the guide
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    # Reads the Docker socket and the container log files, which belong to root
+    user: "0:0"
+    environment:
+      DD_API_KEY: ${DD_API_KEY:?Set DD_API_KEY to export to Datadog}
+      DD_SITE: ${DD_SITE:-datadoghq.com}
+      DEPLOYMENT_ENVIRONMENT_NAME: ${DEPLOYMENT_ENVIRONMENT_NAME:-local}
+      # The host of the telemetry in Datadog: the SDKs and the containers don't set it (S-14)
+      DATADOG_HOST_NAME: ${DATADOG_HOST_NAME:-retail-store-compose}
+    volumes:
+      - ./otel-collector-config.datadog.yml:/etc/otel-collector-config.datadog.yml:ro
+      # Container discovery, docker_stats, and the container log files of the json-file logging driver
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      # host_metrics
+      - /:/hostfs:ro
+      # Read positions of the container log files
+      - otel-collector-storage:/var/lib/otelcol/file_storage
+    command: ["--config=/etc/otel-collector-config.datadog.yml"]
+
+  ui:
+    labels:
+      <<: *otel-labels
+      com.datadoghq.tags.service: "ui"
+      # Selects the Datadog log pipeline of the container logs (C-03)
+      resource.opentelemetry.io/datadog.log.source: "java"
+    depends_on:
+      otel-collector:
+        condition: service_started
+    environment:
+      <<: [*otel-env, *otel-java-env]
+
+  catalog:
+    labels:
+      <<: *otel-labels
+      com.datadoghq.tags.service: "catalog"
+      resource.opentelemetry.io/datadog.log.source: "go"
+    depends_on:
+      otel-collector:
+        condition: service_started
+    environment:
+      <<: *otel-env
+
+  cart:
+    labels:
+      <<: *otel-labels
+      com.datadoghq.tags.service: "cart"
+      resource.opentelemetry.io/datadog.log.source: "java"
+    depends_on:
+      otel-collector:
+        condition: service_started
+    environment:
+      <<: [*otel-env, *otel-java-env]
+
+  checkout:
+    labels:
+      <<: *otel-labels
+      com.datadoghq.tags.service: "checkout"
+      resource.opentelemetry.io/datadog.log.source: "nodejs"
+    depends_on:
+      otel-collector:
+        condition: service_started
+    environment:
+      <<: *otel-env
+      # No host.name from the SDK in a container (S-14). env comes last, so that OTEL_RESOURCE_ATTRIBUTES wins
+      OTEL_NODE_RESOURCE_DETECTORS: "container,process,serviceinstance,env"
+
+  orders:
+    labels:
+      <<: *otel-labels
+      com.datadoghq.tags.service: "orders"
+      resource.opentelemetry.io/datadog.log.source: "java"
+    depends_on:
+      otel-collector:
+        condition: service_started
+    environment:
+      <<: [*otel-env, *otel-java-env]
+
+  # The middleware: the source of their container logs selects the Datadog log pipeline of each integration (C-03)
+  catalog-db:
+    labels:
+      resource.opentelemetry.io/datadog.log.source: "mysql"
+  orders-db:
+    labels:
+      resource.opentelemetry.io/datadog.log.source: "postgresql"
+  checkout-redis:
+    labels:
+      resource.opentelemetry.io/datadog.log.source: "redis"
+  rabbitmq:
+    labels:
+      resource.opentelemetry.io/datadog.log.source: "rabbitmq"
+
+volumes:
+  otel-collector-storage:

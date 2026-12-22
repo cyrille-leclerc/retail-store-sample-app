@@ -102,6 +102,22 @@ To stop the containers in `docker compose` use Ctrl+C. To delete all the contain
 docker compose -f docker-compose.yaml down
 ```
 
+#### OpenTelemetry with Datadog
+
+`src/app/docker-compose.tracing.yml` turns on the upstream OpenTelemetry SDKs of the application and runs the
+OpenTelemetry Collector Contrib, which exports the traces to Jaeger. The `src/app/docker-compose.datadog.yml` overlay
+also exports the traces, the APM RED metrics, the container logs, and the container and host metrics to Datadog, with
+upstream OpenTelemetry components only, without the Datadog Agent:
+
+```
+cd src/app
+DB_PASSWORD='<some password>' DD_API_KEY='<Datadog API key>' DD_SITE=datadoghq.com docker compose \
+  -f docker-compose.yml -f compose.override.yaml -f docker-compose.tracing.yml -f docker-compose.datadog.yml up
+```
+
+Set `DEPLOYMENT_ENVIRONMENT_NAME` to name the environment in Datadog, `local` by default, and `DATADOG_HOST_NAME` to name
+the Docker host.
+
 ### Kubernetes
 
 This deployment method will run the application in an existing Kubernetes cluster.
