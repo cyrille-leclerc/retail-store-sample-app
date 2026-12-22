@@ -1,0 +1,370 @@
+diff --git a/README.md b/README.md
+index 39df8fd..21873f7 100644
+--- a/README.md
++++ b/README.md
+@@ -102,6 +102,22 @@ To stop the containers in `docker compose` use Ctrl+C. To delete all the contain
+ docker compose -f docker-compose.yaml down
+ ```
+ 
++#### OpenTelemetry with Datadog
++
++`src/app/docker-compose.tracing.yml` turns on the upstream OpenTelemetry SDKs of the application and runs the
++OpenTelemetry Collector Contrib, which exports the traces to Jaeger. The `src/app/docker-compose.datadog.yml` overlay
++also exports the traces, the APM RED metrics, the container logs, and the container and host metrics to Datadog, with
++upstream OpenTelemetry components only, without the Datadog Agent:
++
++```
++cd src/app
++DB_PASSWORD='<some password>' DD_API_KEY='<Datadog API key>' DD_SITE=datadoghq.com docker compose \
++  -f docker-compose.yml -f compose.override.yaml -f docker-compose.tracing.yml -f docker-compose.datadog.yml up
++```
++
++Set `DEPLOYMENT_ENVIRONMENT_NAME` to name the environment in Datadog, `local` by default, and `DATADOG_HOST_NAME` to name
++the Docker host.
++
+ ### Kubernetes
+ 
+ This deployment method will run the application in an existing Kubernetes cluster.
+diff --git a/src/app/docker-compose.datadog.yml b/src/app/docker-compose.datadog.yml
+new file mode 100644
+index 0000000..3780fc4
+--- /dev/null
++++ b/src/app/docker-compose.datadog.yml
+@@ -0,0 +1,130 @@
++# Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
++# SPDX-License-Identifier: MIT-0
++
++# Overlay that also exports the telemetry to Datadog, without a Datadog Agent. Apply it on top of docker-compose.yml,
++# compose.override.yaml, and docker-compose.tracing.yml:
++#
++#   DB_PASSWORD='<some password>' DD_API_KEY='<Datadog API key>' DD_SITE=datadoghq.com docker compose \
++#     -f docker-compose.yml -f compose.override.yaml -f docker-compose.tracing.yml -f docker-compose.datadog.yml up
++#
++# The upstream OpenTelemetry Collector Contrib of docker-compose.tracing.yml keeps exporting the traces to Jaeger, and
++# also exports the traces, the APM RED metrics of the span_metrics connector, the container logs, and the container and
++# host metrics to Datadog's OTLP intake. Set DD_API_KEY in the environment or in a .env file that Git ignores. Rule IDs,
++# such as C-15, refer to
++# https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
++
++x-otel-env: &otel-env
++  # The deployment environment and the version of every service (C-11)
++  OTEL_RESOURCE_ATTRIBUTES: "deployment.environment.name=${DEPLOYMENT_ENVIRONMENT_NAME:-local},service.version=${APP_VERSION:-1.6.3}" # x-release-please-version
++  # The otel-collector service tails the container logs: don't also export logs over OTLP (S-10)
++  OTEL_LOGS_EXPORTER: "none"
++
++# The Java services: no host.name from the SDK in a container, the OpenTelemetry Collector sets the host (S-14), and
++# JSON log lines with the trace_id and span_id of the MDC, in the Logstash format that the Datadog Java log pipeline
++# maps (S-14)
++x-otel-java-env: &otel-java-env
++  OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: "io.opentelemetry.instrumentation.resources.HostResourceProvider"
++  LOGGING_STRUCTURED_FORMAT_CONSOLE: "logstash"
++
++# Read by the otel-collector service: the service, environment, and version of the container logs
++x-otel-labels: &otel-labels
++  com.datadoghq.tags.env: "${DEPLOYMENT_ENVIRONMENT_NAME:-local}"
++  com.datadoghq.tags.version: "${APP_VERSION:-1.6.3}" # x-release-please-version
++
++services:
++  otel-collector:
++    # opentelemetry-operator.manager.collectorImage in upstream/values.yaml of the guide
++    image: otel/opentelemetry-collector-contrib:0.166.0
++    # Reads the Docker socket and the container log files, which belong to root
++    user: "0:0"
++    environment:
++      DD_API_KEY: ${DD_API_KEY:?Set DD_API_KEY to export to Datadog}
++      DD_SITE: ${DD_SITE:-datadoghq.com}
++      DEPLOYMENT_ENVIRONMENT_NAME: ${DEPLOYMENT_ENVIRONMENT_NAME:-local}
++      # The host of the telemetry in Datadog: the SDKs and the containers don't set it (S-14)
++      DATADOG_HOST_NAME: ${DATADOG_HOST_NAME:-retail-store-compose}
++    volumes:
++      - ./otel-collector-config.datadog.yml:/etc/otel-collector-config.datadog.yml:ro
++      # Container discovery, docker_stats, and the container log files of the json-file logging driver
++      - /var/run/docker.sock:/var/run/docker.sock:ro
++      - /var/lib/docker/containers:/var/lib/docker/containers:ro
++      # host_metrics
++      - /:/hostfs:ro
++      # Read positions of the container log files
++      - otel-collector-storage:/var/lib/otelcol/file_storage
++    command: ["--config=/etc/otel-collector-config.datadog.yml"]
++
++  ui:
++    labels:
++      <<: *otel-labels
++      com.datadoghq.tags.service: "ui"
++      # Selects the Datadog log pipeline of the container logs (C-03)
++      resource.opentelemetry.io/datadog.log.source: "java"
++    depends_on:
++      otel-collector:
++        condition: service_started
++    environment:
++      <<: [*otel-env, *otel-java-env]
++
++  catalog:
++    labels:
++      <<: *otel-labels
++      com.datadoghq.tags.service: "catalog"
++      resource.opentelemetry.io/datadog.log.source: "go"
++    depends_on:
++      otel-collector:
++        condition: service_started
++    environment:
++      <<: *otel-env
++
++  cart:
++    labels:
++      <<: *otel-labels
++      com.datadoghq.tags.service: "cart"
++      resource.opentelemetry.io/datadog.log.source: "java"
++    depends_on:
++      otel-collector:
++        condition: service_started
++    environment:
++      <<: [*otel-env, *otel-java-env]
++
++  checkout:
++    labels:
++      <<: *otel-labels
++      com.datadoghq.tags.service: "checkout"
++      resource.opentelemetry.io/datadog.log.source: "nodejs"
++    depends_on:
++      otel-collector:
++        condition: service_started
++    environment:
++      <<: *otel-env
++      # No host.name from the SDK in a container (S-14). env comes last, so that OTEL_RESOURCE_ATTRIBUTES wins
++      OTEL_NODE_RESOURCE_DETECTORS: "container,process,serviceinstance,env"
++
++  orders:
++    labels:
++      <<: *otel-labels
++      com.datadoghq.tags.service: "orders"
++      resource.opentelemetry.io/datadog.log.source: "java"
++    depends_on:
++      otel-collector:
++        condition: service_started
++    environment:
++      <<: [*otel-env, *otel-java-env]
++
++  # The middleware: the source of their container logs selects the Datadog log pipeline of each integration (C-03)
++  catalog-db:
++    labels:
++      resource.opentelemetry.io/datadog.log.source: "mysql"
++  orders-db:
++    labels:
++      resource.opentelemetry.io/datadog.log.source: "postgresql"
++  checkout-redis:
++    labels:
++      resource.opentelemetry.io/datadog.log.source: "redis"
++  rabbitmq:
++    labels:
++      resource.opentelemetry.io/datadog.log.source: "rabbitmq"
++
++volumes:
++  otel-collector-storage:
+diff --git a/src/app/otel-collector-config.datadog.yml b/src/app/otel-collector-config.datadog.yml
+new file mode 100644
+index 0000000..fd6a4ae
+--- /dev/null
++++ b/src/app/otel-collector-config.datadog.yml
+@@ -0,0 +1,201 @@
++# OpenTelemetry Collector Contrib of docker-compose.datadog.yml, in place of otel-collector-config.yml: receives the OTLP
++# of the services, tails the container logs, collects the container and host metrics, and exports to Jaeger, as
++# otel-collector-config.yml does, and to Datadog's OTLP intake, without a Datadog Agent. Rule IDs, such as C-15, refer to
++# https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md
++# Adapted from the daemon OpenTelemetry Collector of upstream/values.yaml in the same folder, without its Kubernetes
++# components, and from "Collect the container logs and metrics in Docker Compose".
++
++receivers:
++  otlp:
++    protocols:
++      # gRPC and HTTP (C-09)
++      grpc:
++        endpoint: 0.0.0.0:4317
++      http:
++        endpoint: 0.0.0.0:4318
++  # One file_log receiver per running container, discovered through the Docker socket
++  receiver_creator/logs:
++    watch_observers: [docker_observer]
++    receivers:
++      # The services with a service label. port == 0: the port-less endpoint of include_all_containers, one per
++      # container. !(name matches "^k8s_"): the containers of a Kubernetes cluster on the same Docker engine, such as
++      # Rancher Desktop, which the cluster's own collection covers
++      file_log/ust:
++        rule: type == "container" && port == 0 && !(name matches "^k8s_") && labels["com.datadoghq.tags.service"] != ""
++        config: &file_log
++          include:
++            - /var/lib/docker/containers/`container_id`/`container_id`-json.log
++          # From the start of each file, with the read positions in file_storage
++          start_at: beginning
++          storage: file_storage
++          include_file_path: false
++          operators:
++            # Docker's json-file format: the log line, its stream, and its time
++            - type: container
++              id: container-parser
++              format: docker
++              add_metadata_from_filepath: false
++        resource_attributes:
++          service.name: '`labels["com.datadoghq.tags.service"]`'
++          service.version: '`labels["com.datadoghq.tags.version"]`'
++          deployment.environment.name: '`labels["com.datadoghq.tags.env"]`'
++          # Selects the Datadog log integration pipeline (C-03)
++          datadog.log.source: '`labels["resource.opentelemetry.io/datadog.log.source"]`'
++      # The other containers, such as the databases, named after their image
++      file_log/other:
++        rule: type == "container" && port == 0 && !(name matches "^k8s_") && labels["com.datadoghq.tags.service"] == ""
++        config: *file_log
++        resource_attributes:
++          service.name: '`image`'
++          datadog.log.source: '`labels["resource.opentelemetry.io/datadog.log.source"]`'
++  docker_stats:
++    endpoint: unix:///var/run/docker.sock
++  host_metrics:
++    root_path: /hostfs
++    scrapers:
++      cpu: {}
++      disk: {}
++      filesystem:
++        exclude_mount_points:
++          mount_points: [/dev/*, /proc/*, /sys/*, /run/*, /var/lib/docker/*, /hostfs/proc/*, /hostfs/sys/*]
++          match_type: regexp
++        exclude_fs_types:
++          fs_types: [autofs, binfmt_misc, bpf, cgroup2, configfs, debugfs, devpts, devtmpfs, fusectl, hugetlbfs, iso9660, mqueue, nsfs, overlay, proc, procfs, pstore, rpc_pipefs, securityfs, selinuxfs, squashfs, sysfs, tracefs]
++          match_type: strict
++      load: {}
++      memory: {}
++      paging: {}
++      processes: {}
++
++processors:
++  # The docker_stats metrics of the containers of a Kubernetes cluster on the same Docker engine
++  filter/k8s_containers:
++    error_mode: ignore
++    metrics:
++      metric:
++        - IsMatch(resource.attributes["container.name"], "^k8s_")
++  # insert keeps the values of the SDKs (C-11). datadog.host.name: the SDKs leave host.name unset in containers (S-14),
++  # and Datadog's OTLP intake takes the host from this attribute
++  resource/global:
++    attributes:
++      - action: insert
++        key: deployment.environment.name
++        value: ${env:DEPLOYMENT_ENVIRONMENT_NAME}
++      - action: insert
++        key: datadog.host.name
++        value: ${env:DATADOG_HOST_NAME}
++  # docker_stats and host_metrics send cumulative metrics (C-06)
++  cumulative_to_delta: {}
++
++connectors:
++  forward: {}
++  # The APM RED metrics, before any sampling, with the dimensions of upstream/values.yaml (C-16)
++  span_metrics:
++    aggregation_temporality: AGGREGATION_TEMPORALITY_DELTA
++    add_resource_attributes: true
++    histogram:
++      exponential: {}
++      unit: s
++    dimensions:
++        - name: deployment.environment.name
++        - name: service.version
++        - name: http.response.status_code
++        - name: container.id
++        - name: aws.ecs.launchtype
++        - name: aws.ecs.task.arn
++        - name: cloud.provider
++        - name: cloud.account.id
++        - name: host.id
++        - name: host.name
++        - name: k8s.node.name
++        - name: k8s.cluster.name
++        - name: azure.resourcegroup.name
++        - name: aws.s3.bucket
++        - name: db.namespace
++        - name: messaging.destination.name
++        - name: messaging.system
++        - name: server.address
++        - name: operation.name
++        - name: http.request.method
++        - name: http.method
++        - name: db.system
++        - name: messaging.operation
++        - name: rpc.system
++        - name: rpc.service
++        - name: faas.invoked_provider
++        - name: faas.invoked_name
++        - name: faas.trigger
++        - name: graphql.operation.type
++        - name: network.protocol.name
++        - name: resource.name
++        - name: http.route
++        - name: messaging.destination
++        - name: rpc.method
++        - name: graphql.operation.name
++        - name: db.statement
++        - name: db.query.text
++
++exporters:
++  otlp_http/jaeger:
++    endpoint: http://jaeger:4318
++  # Datadog's OTLP intake (C-15)
++  otlp_http:
++    endpoint: https://otlp.${env:DD_SITE}
++    headers:
++      dd-api-key: ${env:DD_API_KEY}
++      dd-otel-metric-config: '{ "resource_attributes_as_tags": true, "instrumentation_scope_metadata_as_tags": true }'
++    compression: zstd
++    compression_params:
++      level: 3
++    sending_queue:
++      batch:
++        sizer: bytes
++        min_size: 2097152
++        max_size: 4194304
++
++extensions:
++  health_check:
++    endpoint: 0.0.0.0:13133
++  # Fleet Automation (C-07)
++  datadog:
++    api:
++      key: ${env:DD_API_KEY}
++      site: ${env:DD_SITE}
++  docker_observer:
++    endpoint: unix:///var/run/docker.sock
++    include_all_containers: true
++  file_storage:
++    directory: /var/lib/otelcol/file_storage
++    create_directory: true
++
++service:
++  extensions: [health_check, datadog, docker_observer, file_storage]
++  pipelines:
++    traces:
++      receivers: [otlp]
++      processors: [resource/global]
++      exporters: [otlp_http/jaeger, forward, span_metrics]
++    # Add sampling processors here, after the span_metrics connector (C-16)
++    traces/sampling:
++      receivers: [forward]
++      exporters: [otlp_http]
++    metrics/span_metrics:
++      receivers: [span_metrics]
++      exporters: [otlp_http]
++    metrics:
++      receivers: [otlp, docker_stats, host_metrics]
++      processors: [filter/k8s_containers, resource/global, cumulative_to_delta]
++      exporters: [otlp_http]
++    logs:
++      receivers: [otlp, receiver_creator/logs]
++      processors: [resource/global]
++      exporters: [otlp_http]
++  # The internal metrics of the OpenTelemetry Collector, through its own metrics pipeline (C-08)
++  telemetry:
++    metrics:
++      readers:
++        - periodic:
++            exporter:
++              otlp:
++                protocol: http/protobuf
++                endpoint: http://localhost:4318

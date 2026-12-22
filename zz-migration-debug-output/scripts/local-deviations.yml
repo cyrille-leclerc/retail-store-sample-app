@@ -1,0 +1,15 @@
+# Local deviations of the dry run, not part of the change: the published images of release 1.6.3, instead of building
+# them from source, and the ui on port 8890, because another process listens on 8888 on the dry run's workstation.
+services:
+  ui:
+    image: public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3
+    ports: !override
+      - 8890:8080
+  catalog:
+    image: public.ecr.aws/aws-containers/retail-store-sample-catalog:1.6.3
+  cart:
+    image: public.ecr.aws/aws-containers/retail-store-sample-cart:1.6.3
+  orders:
+    image: public.ecr.aws/aws-containers/retail-store-sample-orders:1.6.3
+  checkout:
+    image: public.ecr.aws/aws-containers/retail-store-sample-checkout:1.6.3
