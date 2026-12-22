@@ -40,6 +40,10 @@ spec:
         {{- toYaml .Values.podSecurityContext | nindent 8 }}
       containers:
         - name: {{ "catalog" }}
+          {{- if and .Values.opentelemetry.enabled .Values.opentelemetry.env }}
+          env:
+            {{- toYaml .Values.opentelemetry.env | nindent 12 }}
+          {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ include "catalog.configMapName" . }}

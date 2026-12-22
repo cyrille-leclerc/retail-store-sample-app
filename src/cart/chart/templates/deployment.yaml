@@ -43,6 +43,11 @@ spec:
           env:
             - name: JAVA_OPTS
               value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+            {{- if .Values.opentelemetry.enabled }}
+            {{- with .Values.opentelemetry.env }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+            {{- end }}
           envFrom:
             - configMapRef:
                 name: {{ include "carts.configMapName" . }}

@@ -22,7 +22,10 @@ serviceAccount:
   # If not set and create is true, a name is generated using the fullname template
   name: ""
 
-podAnnotations: {}
+# Selects the Datadog log integration pipeline of the logs that the OpenTelemetry Collector tails (C-03 of
+# ADAPT-EXISTING-CONFIG.md in DataDog/opentelemetry-examples)
+podAnnotations:
+  resource.opentelemetry.io/datadog.log.source: go
 
 podSecurityContext:
   fsGroup: 1000
@@ -104,7 +107,11 @@ mysql:
     type: ClusterIP
     port: 3306
 
-  podAnnotations: {}
+  # The middleware pods have the app.kubernetes.io/name label of the application: without these annotations, their
+  # logs show under the application's service (C-03 of ADAPT-EXISTING-CONFIG.md)
+  podAnnotations:
+    resource.opentelemetry.io/service.name: catalog-mysql
+    resource.opentelemetry.io/datadog.log.source: mysql
 
   nodeSelector: {}
 
@@ -132,7 +139,11 @@ opensearch:
     type: ClusterIP
     port: 9200
 
-  podAnnotations: {}
+  # The middleware pods have the app.kubernetes.io/name label of the application: without these annotations, their
+  # logs show under the application's service (C-03 of ADAPT-EXISTING-CONFIG.md)
+  podAnnotations:
+    resource.opentelemetry.io/service.name: catalog-opensearch
+    resource.opentelemetry.io/datadog.log.source: opensearch
 
   nodeSelector: {}
 
@@ -156,6 +167,13 @@ securityGroups:
 opentelemetry:
   enabled: false
   instrumentation: ""
+  # Environment variables of the upstream OpenTelemetry SDK in the application, set in the container when
+  # opentelemetry.enabled is true. The instrumentation.opentelemetry.io/inject-sdk annotation only injects the spec.env
+  # of the Instrumentation, not its language sections, so these variables go in the container (S-14 of
+  # https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md).
+  # The Go SDK is configured in main.go: traces only, turned on by OTEL_SERVICE_NAME, which the OpenTelemetry
+  # Operator injects
+  env: []
 
 podDisruptionBudget:
   enabled: false

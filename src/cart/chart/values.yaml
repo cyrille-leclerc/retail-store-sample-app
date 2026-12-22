@@ -22,7 +22,10 @@ serviceAccount:
   # If not set and create is true, a name is generated using the fullname template
   name: ""
 
-podAnnotations: {}
+# Selects the Datadog log integration pipeline of the logs that the OpenTelemetry Collector tails (C-03 of
+# ADAPT-EXISTING-CONFIG.md in DataDog/opentelemetry-examples)
+podAnnotations:
+  resource.opentelemetry.io/datadog.log.source: java
 
 podSecurityContext:
   fsGroup: 1000
@@ -91,7 +94,12 @@ dynamodb:
     type: ClusterIP
     port: 8000
 
-  podAnnotations: {}
+  # The middleware pods have the app.kubernetes.io/name label of the application: without these annotations, their
+  # logs show under the application's service (C-03 of ADAPT-EXISTING-CONFIG.md)
+  # DynamoDB Local runs on Java, and Datadog has no DynamoDB Local log pipeline
+  podAnnotations:
+    resource.opentelemetry.io/service.name: carts-dynamodb
+    resource.opentelemetry.io/datadog.log.source: java
 
   nodeSelector: {}
 
@@ -102,6 +110,31 @@ dynamodb:
 opentelemetry:
   enabled: false
   instrumentation: ""
+  # Environment variables of the upstream OpenTelemetry SDK in the application, set in the container when
+  # opentelemetry.enabled is true. The instrumentation.opentelemetry.io/inject-sdk annotation only injects the spec.env
+  # of the Instrumentation, not its language sections, so these variables go in the container (S-14 of
+  # https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md).
+  env:
+    # application.yml sets otel.sdk.disabled: true. The Instrumentation of terraform/eks/default/opentelemetry.tf sets
+    # these variables on EKS
+    - name: OTEL_SDK_DISABLED
+      value: "false"
+    - name: OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED
+      value: "true"
+    # The Instrumentation's endpoint is the OTLP/HTTP port 4318, and the Spring Boot starter exports over gRPC by
+    # default (S-03). terraform/eks/default/opentelemetry.tf sets it too
+    - name: OTEL_EXPORTER_OTLP_PROTOCOL
+      value: http/protobuf
+    # The SDK leaves host.name unset in containers: the OpenTelemetry Collector sets the host (S-14)
+    - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
+      value: io.opentelemetry.instrumentation.resources.HostResourceProvider
+    # The daemon OpenTelemetry Collector tails the container logs: don't also export the Logback logs over OTLP (S-10)
+    - name: OTEL_LOGS_EXPORTER
+      value: none
+    # JSON log lines with the trace_id and span_id of the MDC, to link the tailed logs to their traces (S-14). The
+    # Datadog Java log pipeline maps the Logstash format, and not the ECS format yet (OTEL-3528)
+    - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+      value: logstash
 
 podDisruptionBudget:
   enabled: false

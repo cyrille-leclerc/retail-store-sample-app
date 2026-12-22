@@ -6,3 +6,11 @@ image:
   repository: {{ env "IMAGE_REPOSITORY" }}
   {{end}}
   dummy: dummy
+{{- if env "OPENTELEMETRY_INSTRUMENTATION" }}
+# Turns on the OpenTelemetry SDKs, with the Instrumentation of the OpenTelemetry Kube Stack Helm chart, such as
+# opentelemetry-operator-system/opentelemetry-kube-stack. See "OpenTelemetry with Datadog" in README.md
+opentelemetry:
+  enabled: true
+  instrumentation: {{ env "OPENTELEMETRY_INSTRUMENTATION" }}
+{{- end }}
+
