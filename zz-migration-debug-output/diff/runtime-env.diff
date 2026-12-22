@@ -1,0 +1,121 @@
+--- /Users/cyrille.leclerc/src/aws/retail-store-upstream-k8s/zz-migration-debug-output/before/cluster/runtime-env.txt	2026-12-22 22:01:42
++++ /Users/cyrille.leclerc/src/aws/retail-store-upstream-k8s/zz-migration-debug-output/after/cluster/runtime-env.txt	2026-12-22 22:39:42
+@@ -1,37 +1,89 @@
+ == ui
+-JAVA_OPTS=-XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+ JAVA_TOOL_OPTIONS=
+-RETAIL_UI_ENDPOINTS_CARTS=http://carts
+-RETAIL_UI_ENDPOINTS_CATALOG=http://catalog
+-RETAIL_UI_ENDPOINTS_CHECKOUT=http://checkout
+-RETAIL_UI_ENDPOINTS_ORDERS=http://orders
+-RETAIL_UI_SEARCH_ENABLED=false
+-RETAIL_UI_THEME=default
++LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash
++OTEL_EXPORTER_OTLP_ENDPOINT=http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
++OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
++OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
++OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS=io.opentelemetry.instrumentation.resources.HostResourceProvider
++OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED=true
++OTEL_LOGS_EXPORTER=none
++OTEL_NODE_IP=192.168.5.15
++OTEL_POD_IP=10.42.0.29
++OTEL_PROPAGATORS=tracecontext,baggage
++OTEL_RESOURCE_ATTRIBUTES=datadog.log.source=java,deployment.environment.name=retail-upstream-k8s,k8s.cluster.name=retail-store-upstream,k8s.container.name=ui,k8s.deployment.name=ui,k8s.deployment.uid=3a29eedb-d4b2-4152-a73f-7d2d0e8762d0,k8s.namespace.name=default,k8s.node.name=lima-rancher-desktop,k8s.pod.name=ui-5cc4b9f8f8-pdwbf,k8s.pod.uid=dc01b644-7b20-46a8-910d-06b6c434d454,k8s.replicaset.name=ui-5cc4b9f8f8,k8s.replicaset.uid=42e4ba2c-6bb5-4a3e-a23c-198cd5c6c3ac,service.instance.id=default.ui-5cc4b9f8f8-pdwbf.ui,service.namespace=default,service.version=1.6.3
++OTEL_RESOURCE_ATTRIBUTES_NODE_NAME=lima-rancher-desktop
++OTEL_RESOURCE_ATTRIBUTES_POD_NAME=ui-5cc4b9f8f8-pdwbf
++OTEL_RESOURCE_ATTRIBUTES_POD_UID=dc01b644-7b20-46a8-910d-06b6c434d454
++OTEL_SDK_DISABLED=false
++OTEL_SEMCONV_STABILITY_OPT_IN=http,database,rpc,messaging
++OTEL_SERVICE_NAME=ui
++OTEL_TRACES_SAMPLER=parentbased_always_on
+ == carts
+-JAVA_OPTS=-XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+ JAVA_TOOL_OPTIONS=
+-RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE=true
+-RETAIL_CART_PERSISTENCE_DYNAMODB_ENDPOINT=http://carts-dynamodb:8000
+-RETAIL_CART_PERSISTENCE_DYNAMODB_TABLE_NAME=Items
+-RETAIL_CART_PERSISTENCE_PROVIDER=dynamodb
++LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash
++OTEL_EXPORTER_OTLP_ENDPOINT=http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
++OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
++OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
++OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS=io.opentelemetry.instrumentation.resources.HostResourceProvider
++OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED=true
++OTEL_LOGS_EXPORTER=none
++OTEL_NODE_IP=192.168.5.15
++OTEL_POD_IP=10.42.0.23
++OTEL_PROPAGATORS=tracecontext,baggage
++OTEL_RESOURCE_ATTRIBUTES=datadog.log.source=java,deployment.environment.name=retail-upstream-k8s,k8s.cluster.name=retail-store-upstream,k8s.container.name=carts,k8s.deployment.name=carts,k8s.deployment.uid=ad0b7b06-fad4-4136-b422-af618f6d5d65,k8s.namespace.name=default,k8s.node.name=lima-rancher-desktop,k8s.pod.name=carts-677b4b9546-wwnwx,k8s.pod.uid=d3496fd4-099b-441c-938c-3af20d5d5bb4,k8s.replicaset.name=carts-677b4b9546,k8s.replicaset.uid=5ec05f73-2233-4e9e-9cdd-0d5f074cf35e,service.instance.id=default.carts-677b4b9546-wwnwx.carts,service.namespace=default,service.version=1.6.3
++OTEL_RESOURCE_ATTRIBUTES_NODE_NAME=lima-rancher-desktop
++OTEL_RESOURCE_ATTRIBUTES_POD_NAME=carts-677b4b9546-wwnwx
++OTEL_RESOURCE_ATTRIBUTES_POD_UID=d3496fd4-099b-441c-938c-3af20d5d5bb4
++OTEL_SDK_DISABLED=false
++OTEL_SEMCONV_STABILITY_OPT_IN=http,database,rpc,messaging
++OTEL_SERVICE_NAME=carts
++OTEL_TRACES_SAMPLER=parentbased_always_on
+ == orders
+-JAVA_OPTS=-XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+ JAVA_TOOL_OPTIONS=
+-RETAIL_ORDERS_MESSAGING_PROVIDER=rabbitmq
+-RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES=orders-rabbitmq:5672
+-RETAIL_ORDERS_PERSISTENCE_ENDPOINT=orders-postgresql:5432
+-RETAIL_ORDERS_PERSISTENCE_NAME=orders
+-RETAIL_ORDERS_PERSISTENCE_PASSWORD=<redacted>
+-RETAIL_ORDERS_PERSISTENCE_PROVIDER=postgres
+-RETAIL_ORDERS_PERSISTENCE_USERNAME=orders
++LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash
++OTEL_EXPORTER_OTLP_ENDPOINT=http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
++OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
++OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
++OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS=io.opentelemetry.instrumentation.resources.HostResourceProvider
++OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED=true
++OTEL_LOGS_EXPORTER=none
++OTEL_NODE_IP=192.168.5.15
++OTEL_POD_IP=10.42.0.24
++OTEL_PROPAGATORS=tracecontext,baggage
++OTEL_RESOURCE_ATTRIBUTES=datadog.log.source=java,deployment.environment.name=retail-upstream-k8s,k8s.cluster.name=retail-store-upstream,k8s.container.name=orders,k8s.deployment.name=orders,k8s.deployment.uid=cd8427c5-ba9d-487c-9175-b1169778971f,k8s.namespace.name=default,k8s.node.name=lima-rancher-desktop,k8s.pod.name=orders-69d7484bc7-wmsfk,k8s.pod.uid=a43c9a84-a77e-420a-9a3d-485943ff4ee0,k8s.replicaset.name=orders-69d7484bc7,k8s.replicaset.uid=f231f31d-28dd-429c-acac-b8bd8f291324,service.instance.id=default.orders-69d7484bc7-wmsfk.orders,service.namespace=default,service.version=1.6.3
++OTEL_RESOURCE_ATTRIBUTES_NODE_NAME=lima-rancher-desktop
++OTEL_RESOURCE_ATTRIBUTES_POD_NAME=orders-69d7484bc7-wmsfk
++OTEL_RESOURCE_ATTRIBUTES_POD_UID=a43c9a84-a77e-420a-9a3d-485943ff4ee0
++OTEL_SDK_DISABLED=false
++OTEL_SEMCONV_STABILITY_OPT_IN=http,database,rpc,messaging
++OTEL_SERVICE_NAME=orders
++OTEL_TRACES_SAMPLER=parentbased_always_on
+ == checkout
+-RETAIL_CHECKOUT_ENDPOINTS_ORDERS=http://orders:80
+-RETAIL_CHECKOUT_PERSISTENCE_PROVIDER=redis
+-RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL=redis://checkout-redis:6379
++OTEL_EXPORTER_OTLP_ENDPOINT=http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
++OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
++OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
++OTEL_LOGS_EXPORTER=none
++OTEL_NODE_IP=192.168.5.15
++OTEL_NODE_RESOURCE_DETECTORS=container,process,serviceinstance,env
++OTEL_POD_IP=10.42.0.25
++OTEL_PROPAGATORS=tracecontext,baggage
++OTEL_RESOURCE_ATTRIBUTES=datadog.log.source=nodejs,deployment.environment.name=retail-upstream-k8s,k8s.cluster.name=retail-store-upstream,k8s.container.name=checkout,k8s.deployment.name=checkout,k8s.deployment.uid=d807e266-7418-4670-a9ad-2092ac74283a,k8s.namespace.name=default,k8s.node.name=lima-rancher-desktop,k8s.pod.name=checkout-564c98cd8d-6jzr4,k8s.pod.uid=6b84712a-6e11-47b1-9d26-ddc2b79fed02,k8s.replicaset.name=checkout-564c98cd8d,k8s.replicaset.uid=649b45fc-e486-4bc0-812d-619354f48f1e,service.instance.id=default.checkout-564c98cd8d-6jzr4.checkout,service.namespace=default,service.version=1.6.3
++OTEL_RESOURCE_ATTRIBUTES_NODE_NAME=lima-rancher-desktop
++OTEL_RESOURCE_ATTRIBUTES_POD_NAME=checkout-564c98cd8d-6jzr4
++OTEL_RESOURCE_ATTRIBUTES_POD_UID=6b84712a-6e11-47b1-9d26-ddc2b79fed02
++OTEL_SEMCONV_STABILITY_OPT_IN=http,database,rpc,messaging
++OTEL_SERVICE_NAME=checkout
++OTEL_TRACES_SAMPLER=parentbased_always_on
+ == catalog
+-RETAIL_CATALOG_PERSISTENCE_DB_NAME=catalog
+-RETAIL_CATALOG_PERSISTENCE_ENDPOINT=catalog-mysql:3306
+-RETAIL_CATALOG_PERSISTENCE_PASSWORD=<redacted>
+-RETAIL_CATALOG_PERSISTENCE_PROVIDER=mysql
+-RETAIL_CATALOG_PERSISTENCE_USER=catalog
+-RETAIL_CATALOG_SEARCH_ENABLED=false
++OTEL_EXPORTER_OTLP_ENDPOINT=http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
++OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE=delta
++OTEL_NODE_IP=192.168.5.15
++OTEL_POD_IP=10.42.0.26
++OTEL_PROPAGATORS=tracecontext,baggage
++OTEL_RESOURCE_ATTRIBUTES=datadog.log.source=go,deployment.environment.name=retail-upstream-k8s,k8s.cluster.name=retail-store-upstream,k8s.container.name=catalog,k8s.deployment.name=catalog,k8s.deployment.uid=8519d7ee-f007-4beb-a633-1e6991a4aa0d,k8s.namespace.name=default,k8s.node.name=lima-rancher-desktop,k8s.pod.name=catalog-6dfdccfcf4-txlhs,k8s.pod.uid=275d40d2-8097-46e0-b66a-4d2909601a50,k8s.replicaset.name=catalog-6dfdccfcf4,k8s.replicaset.uid=e8a4b746-2b46-4b7a-ad57-5970c5e960cc,service.instance.id=default.catalog-6dfdccfcf4-txlhs.catalog,service.namespace=default,service.version=1.6.3
++OTEL_RESOURCE_ATTRIBUTES_NODE_NAME=lima-rancher-desktop
++OTEL_RESOURCE_ATTRIBUTES_POD_NAME=catalog-6dfdccfcf4-txlhs
++OTEL_RESOURCE_ATTRIBUTES_POD_UID=275d40d2-8097-46e0-b66a-4d2909601a50
++OTEL_SEMCONV_STABILITY_OPT_IN=http,database,rpc,messaging
++OTEL_SERVICE_NAME=catalog
++OTEL_TRACES_SAMPLER=parentbased_always_on

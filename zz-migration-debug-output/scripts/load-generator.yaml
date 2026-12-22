@@ -1,0 +1,32 @@
+# The load generator of src/load-generator/README.md, in its own namespace, targeting the ui Service of default.
+# scenario.yml has a phase of duration 0: --overrides sets 10 minutes, 1 new user per second, as run-docker.sh does.
+# The Pod restarts after each Artillery run, so the traffic keeps flowing during the dry run.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: load-generator
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: load-generator
+  namespace: load-generator
+spec:
+  containers:
+  - name: artillery
+    image: artilleryio/artillery:2.0.22
+    args: ["run", "-t", "http://ui.default.svc", "--overrides", '{"config":{"phases":[{"duration":600,"arrivalRate":1}]}}', "/scripts/scenario.yml"]
+    volumeMounts:
+    - name: scripts
+      mountPath: /scripts
+  initContainers:
+  - name: setup
+    image: public.ecr.aws/aws-containers/retail-store-sample-utils:load-gen.1.2.1
+    command: ["bash"]
+    args: ["-c", "cp /artillery/* /scripts"]
+    volumeMounts:
+    - name: scripts
+      mountPath: /scripts
+  volumes:
+  - name: scripts
+    emptyDir: {}

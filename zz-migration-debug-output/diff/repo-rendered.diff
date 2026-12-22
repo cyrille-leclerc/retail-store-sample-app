@@ -1,0 +1,186 @@
+--- /Users/cyrille.leclerc/src/aws/retail-store-upstream-k8s/zz-migration-debug-output/before/repo-rendered/manifests.yaml	2026-12-22 22:01:36
++++ /Users/cyrille.leclerc/src/aws/retail-store-upstream-k8s/zz-migration-debug-output/after/repo-rendered/manifests.yaml	2026-12-22 22:39:42
+@@ -19,7 +19,7 @@
+   name: catalog-db
+ data:
+   RETAIL_CATALOG_PERSISTENCE_USER: "Y2F0YWxvZw=="
+-  RETAIL_CATALOG_PERSISTENCE_PASSWORD: "cHNyTGdCM3hHUWhOSFh1Sg=="
++  RETAIL_CATALOG_PERSISTENCE_PASSWORD: "a3o4SGh0YUdNdjlTNUFmZA=="
+ ---
+ # Source: retail-store-sample-catalog-chart/templates/configmap.yml
+ apiVersion: v1
+@@ -112,6 +112,8 @@
+         prometheus.io/path: /metrics
+         prometheus.io/port: "8080"
+         prometheus.io/scrape: "true"
++        resource.opentelemetry.io/datadog.log.source: go
++        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+       labels:
+         app.kubernetes.io/name: catalog
+         app.kubernetes.io/instance: catalog
+@@ -182,6 +184,9 @@
+       app.kubernetes.io/owner: retail-store-sample
+   template:
+     metadata:
++      annotations:
++        resource.opentelemetry.io/datadog.log.source: mysql
++        resource.opentelemetry.io/service.name: catalog-mysql
+       labels:
+         app.kubernetes.io/name: catalog
+         app.kubernetes.io/instance: catalog
+@@ -325,6 +330,8 @@
+         prometheus.io/path: /actuator/prometheus
+         prometheus.io/port: "8080"
+         prometheus.io/scrape: "true"
++        resource.opentelemetry.io/datadog.log.source: java
++        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+       labels:
+         app.kubernetes.io/name: carts
+         app.kubernetes.io/instance: carts
+@@ -339,6 +346,18 @@
+           env:
+             - name: JAVA_OPTS
+               value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
++            - name: OTEL_SDK_DISABLED
++              value: "false"
++            - name: OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED
++              value: "true"
++            - name: OTEL_EXPORTER_OTLP_PROTOCOL
++              value: http/protobuf
++            - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
++              value: io.opentelemetry.instrumentation.resources.HostResourceProvider
++            - name: OTEL_LOGS_EXPORTER
++              value: none
++            - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
++              value: logstash
+           envFrom:
+             - configMapRef:
+                 name: carts
+@@ -396,6 +415,9 @@
+       app.kubernetes.io/owner: retail-store-sample
+   template:
+     metadata:
++      annotations:
++        resource.opentelemetry.io/datadog.log.source: java
++        resource.opentelemetry.io/service.name: carts-dynamodb
+       labels:
+         app.kubernetes.io/name: carts
+         app.kubernetes.io/instance: carts
+@@ -439,7 +461,7 @@
+   name: orders-db
+ data:
+   RETAIL_ORDERS_PERSISTENCE_USERNAME: "b3JkZXJz"
+-  RETAIL_ORDERS_PERSISTENCE_PASSWORD: "V0VIaTNoTnY4c0lyaENrdA=="
++  RETAIL_ORDERS_PERSISTENCE_PASSWORD: "R1hxOWt5Mm9LYVA0bURXMw=="
+ ---
+ # Source: retail-store-sample-orders-chart/templates/configmap.yml
+ apiVersion: v1
+@@ -562,6 +584,8 @@
+         prometheus.io/path: /actuator/prometheus
+         prometheus.io/port: "8080"
+         prometheus.io/scrape: "true"
++        resource.opentelemetry.io/datadog.log.source: java
++        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+       labels:
+         app.kubernetes.io/name: orders
+         app.kubernetes.io/instance: orders
+@@ -576,6 +600,18 @@
+           env:
+             - name: JAVA_OPTS
+               value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
++            - name: OTEL_SDK_DISABLED
++              value: "false"
++            - name: OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED
++              value: "true"
++            - name: OTEL_EXPORTER_OTLP_PROTOCOL
++              value: http/protobuf
++            - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
++              value: io.opentelemetry.instrumentation.resources.HostResourceProvider
++            - name: OTEL_LOGS_EXPORTER
++              value: none
++            - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
++              value: logstash
+           envFrom:
+             - secretRef:
+                 name: orders-rabbitmq
+@@ -638,6 +674,9 @@
+       app.kubernetes.io/owner: retail-store-sample
+   template:
+     metadata:
++      annotations:
++        resource.opentelemetry.io/datadog.log.source: postgresql
++        resource.opentelemetry.io/service.name: orders-postgresql
+       labels:
+         app.kubernetes.io/name: orders
+         app.kubernetes.io/instance: orders
+@@ -697,6 +736,9 @@
+       app.kubernetes.io/owner: retail-store-sample
+   template:
+     metadata:
++      annotations:
++        resource.opentelemetry.io/datadog.log.source: rabbitmq
++        resource.opentelemetry.io/service.name: orders-rabbitmq
+       labels:
+         app.kubernetes.io/name: orders
+         app.kubernetes.io/instance: orders
+@@ -825,6 +867,8 @@
+         prometheus.io/path: /metrics
+         prometheus.io/port: "8080"
+         prometheus.io/scrape: "true"
++        resource.opentelemetry.io/datadog.log.source: nodejs
++        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+       labels:
+         app.kubernetes.io/name: checkout
+         app.kubernetes.io/instance: checkout
+@@ -836,6 +880,13 @@
+         fsGroup: 1000
+       containers:
+         - name: checkout
++          env:
++            - name: OTEL_EXPORTER_OTLP_PROTOCOL
++              value: http/protobuf
++            - name: OTEL_NODE_RESOURCE_DETECTORS
++              value: container,process,serviceinstance,env
++            - name: OTEL_LOGS_EXPORTER
++              value: none
+           envFrom:
+             - configMapRef:
+                 name: checkout
+@@ -892,6 +943,9 @@
+       app.kubernetes.io/owner: retail-store-sample
+   template:
+     metadata:
++      annotations:
++        resource.opentelemetry.io/datadog.log.source: redis
++        resource.opentelemetry.io/service.name: checkout-redis
+       labels:
+         app.kubernetes.io/name: checkout
+         app.kubernetes.io/instance: checkout
+@@ -989,6 +1043,8 @@
+         prometheus.io/path: /actuator/prometheus
+         prometheus.io/port: "8080"
+         prometheus.io/scrape: "true"
++        resource.opentelemetry.io/datadog.log.source: java
++        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+       labels:
+         app.kubernetes.io/name: ui
+         app.kubernetes.io/instance: ui
+@@ -1015,6 +1071,18 @@
+               valueFrom:
+                 fieldRef:
+                   fieldPath: spec.nodeName
++            - name: OTEL_SDK_DISABLED
++              value: "false"
++            - name: OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED
++              value: "true"
++            - name: OTEL_EXPORTER_OTLP_PROTOCOL
++              value: http/protobuf
++            - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
++              value: io.opentelemetry.instrumentation.resources.HostResourceProvider
++            - name: OTEL_LOGS_EXPORTER
++              value: none
++            - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
++              value: logstash
+           envFrom:
+             - configMapRef:
+                 name: ui

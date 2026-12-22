@@ -1,0 +1,41 @@
+--- /Users/cyrille.leclerc/src/aws/retail-store-upstream-k8s/zz-migration-debug-output/before/cluster/pods.txt	2026-12-22 22:01:36
++++ /Users/cyrille.leclerc/src/aws/retail-store-upstream-k8s/zz-migration-debug-output/after/cluster/pods.txt	2026-12-22 22:39:41
+@@ -1,11 +1,27 @@
+-NAME                              READY   STATUS    RESTARTS   AGE     IP            NODE                   NOMINATED NODE   READINESS GATES
+-carts-547474799b-pvckw            1/1     Running   0          110s    10.42.0.234   lima-rancher-desktop   <none>           <none>
+-carts-dynamodb-c7c95c599-t9xms    1/1     Running   0          110s    10.42.0.235   lima-rancher-desktop   <none>           <none>
+-catalog-6f57ddffc8-4gqdq          1/1     Running   0          2m12s   10.42.0.232   lima-rancher-desktop   <none>           <none>
+-catalog-mysql-0                   1/1     Running   0          2m12s   10.42.0.233   lima-rancher-desktop   <none>           <none>
+-checkout-5755d695d9-44lxb         1/1     Running   0          65s     10.42.0.239   lima-rancher-desktop   <none>           <none>
+-checkout-redis-5f4666946f-krff9   1/1     Running   0          65s     10.42.0.240   lima-rancher-desktop   <none>           <none>
+-orders-7c44cf7df7-nxvnz           1/1     Running   0          87s     10.42.0.237   lima-rancher-desktop   <none>           <none>
+-orders-postgresql-0               1/1     Running   0          87s     10.42.0.238   lima-rancher-desktop   <none>           <none>
+-orders-rabbitmq-0                 1/1     Running   0          87s     10.42.0.236   lima-rancher-desktop   <none>           <none>
+-ui-7b9bbc4fb4-sctgr               1/1     Running   0          24s     10.42.0.241   lima-rancher-desktop   <none>           <none>
++NAMESPACE                       NAME                                                              READY   STATUS      RESTARTS        AGE     IP            NODE                   NOMINATED NODE   READINESS GATES
++cert-manager                    cert-manager-bc8ddc9f6-xxhl2                                      1/1     Running     0               36m     10.42.0.243   lima-rancher-desktop   <none>           <none>
++cert-manager                    cert-manager-cainjector-557444dc8d-ngqwx                          1/1     Running     0               36m     10.42.0.242   lima-rancher-desktop   <none>           <none>
++cert-manager                    cert-manager-webhook-bf7f8b575-nc6fv                              1/1     Running     0               36m     10.42.0.244   lima-rancher-desktop   <none>           <none>
++default                         carts-677b4b9546-wwnwx                                            1/1     Running     0               5m45s   10.42.0.23    lima-rancher-desktop   <none>           <none>
++default                         carts-dynamodb-849885f7f7-tcxwg                                   1/1     Running     0               6m32s   10.42.0.16    lima-rancher-desktop   <none>           <none>
++default                         catalog-6dfdccfcf4-txlhs                                          1/1     Running     0               5m45s   10.42.0.26    lima-rancher-desktop   <none>           <none>
++default                         catalog-mysql-0                                                   1/1     Running     0               6m42s   10.42.0.14    lima-rancher-desktop   <none>           <none>
++default                         checkout-564c98cd8d-6jzr4                                         1/1     Running     0               5m45s   10.42.0.25    lima-rancher-desktop   <none>           <none>
++default                         checkout-redis-8485fd4568-wgdfj                                   1/1     Running     0               6m9s    10.42.0.21    lima-rancher-desktop   <none>           <none>
++default                         orders-69d7484bc7-wmsfk                                           1/1     Running     0               5m45s   10.42.0.24    lima-rancher-desktop   <none>           <none>
++default                         orders-postgresql-0                                               1/1     Running     0               6m19s   10.42.0.18    lima-rancher-desktop   <none>           <none>
++default                         orders-rabbitmq-0                                                 1/1     Running     0               6m18s   10.42.0.19    lima-rancher-desktop   <none>           <none>
++default                         ui-5cc4b9f8f8-pdwbf                                               1/1     Running     0               38s     10.42.0.29    lima-rancher-desktop   <none>           <none>
++kube-system                     coredns-b665f9f77-mrh8z                                           1/1     Running     0               45m     10.42.0.228   lima-rancher-desktop   <none>           <none>
++kube-system                     helm-install-gateway-api-crd-wn2pk                                0/1     Completed   0               45m     10.42.0.226   lima-rancher-desktop   <none>           <none>
++kube-system                     helm-install-traefik-crd-vmgn6                                    0/1     Completed   0               45m     10.42.0.225   lima-rancher-desktop   <none>           <none>
++kube-system                     helm-install-traefik-fk68p                                        0/1     Completed   1 (45m ago)     45m     10.42.0.224   lima-rancher-desktop   <none>           <none>
++kube-system                     local-path-provisioner-56c6584955-66dm4                           1/1     Running     0               45m     10.42.0.227   lima-rancher-desktop   <none>           <none>
++kube-system                     metrics-server-7ff696777f-2rj4x                                   1/1     Running     0               45m     10.42.0.229   lima-rancher-desktop   <none>           <none>
++kube-system                     svclb-traefik-8392bf56-vpkqp                                      2/2     Running     0               45m     10.42.0.230   lima-rancher-desktop   <none>           <none>
++kube-system                     traefik-587fc9b5d6-r7sxm                                          1/1     Running     0               45m     10.42.0.231   lima-rancher-desktop   <none>           <none>
++load-generator                  load-generator                                                    1/1     Running     1 (8m29s ago)   18m     10.42.0.5     lima-rancher-desktop   <none>           <none>
++opentelemetry-operator-system   kube-state-metrics-75d6fbc8cc-l6hpc                               1/1     Running     0               35m     10.42.0.246   lima-rancher-desktop   <none>           <none>
++opentelemetry-operator-system   opentelemetry-kube-stack-cluster-collector-d944cb94c-vw5n5        1/1     Running     0               22m     10.42.0.253   lima-rancher-desktop   <none>           <none>
++opentelemetry-operator-system   opentelemetry-kube-stack-daemon-collector-w8sqp                   1/1     Running     0               22m     10.42.0.254   lima-rancher-desktop   <none>           <none>
++opentelemetry-operator-system   opentelemetry-kube-stack-opentelemetry-operator-799768c59c69m8j   1/1     Running     0               35m     10.42.0.247   lima-rancher-desktop   <none>           <none>

@@ -1,0 +1,421 @@
+diff --git a/README.md b/README.md
+index 39df8fd..afb8425 100644
+--- a/README.md
++++ b/README.md
+@@ -130,6 +130,28 @@ To remove the application use `kubectl` again:
+ kubectl delete -f https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/kubernetes.yaml
+ ```
+ 
++#### OpenTelemetry with Datadog
++
++The Helm charts of the components turn on the upstream OpenTelemetry SDKs of the application when
++`opentelemetry.enabled` is `true`. They then reference an `Instrumentation` custom resource of the OpenTelemetry
++Operator, with the `instrumentation.opentelemetry.io/inject-sdk` annotation, and export OTLP to the OpenTelemetry
++Collector that this `Instrumentation` points to.
++
++To send the traces, metrics, and logs to Datadog with upstream OpenTelemetry components only, without the Datadog Agent:
++
++1. Install the OpenTelemetry Kube Stack Helm chart, with the OpenTelemetry Operator and the OpenTelemetry Collector
++   Contrib, as the [Datadog guide](https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/INSTALL.md)
++   describes. It creates the `Instrumentation` `opentelemetry-operator-system/opentelemetry-kube-stack`.
++2. Deploy the application with `helmfile`, and name this `Instrumentation`:
++
++   ```
++   cd src/app
++   OPENTELEMETRY_INSTRUMENTATION=opentelemetry-operator-system/opentelemetry-kube-stack helmfile apply
++   ```
++
++Without `OPENTELEMETRY_INSTRUMENTATION`, the charts leave the OpenTelemetry SDKs off. To roll back, deploy again without
++the variable, or revert the commits of this change.
++
+ ### Terraform
+ 
+ The following options are available to deploy the application using Terraform:
+diff --git a/src/app/templates/components.yaml.gotmpl b/src/app/templates/components.yaml.gotmpl
+index 0002d5f..d696488 100644
+--- a/src/app/templates/components.yaml.gotmpl
++++ b/src/app/templates/components.yaml.gotmpl
+@@ -5,4 +5,12 @@ image:
+   {{if env "IMAGE_REPOSITORY" }}
+   repository: {{ env "IMAGE_REPOSITORY" }}
+   {{end}}
+-  dummy: dummy
+\ No newline at end of file
++  dummy: dummy
++{{- if env "OPENTELEMETRY_INSTRUMENTATION" }}
++# Turns on the OpenTelemetry SDKs, with the Instrumentation of the OpenTelemetry Kube Stack Helm chart, such as
++# opentelemetry-operator-system/opentelemetry-kube-stack. See "OpenTelemetry with Datadog" in README.md
++opentelemetry:
++  enabled: true
++  instrumentation: {{ env "OPENTELEMETRY_INSTRUMENTATION" }}
++{{- end }}
++
+diff --git a/src/cart/chart/templates/deployment.yaml b/src/cart/chart/templates/deployment.yaml
+index 228ad14..118cb86 100644
+--- a/src/cart/chart/templates/deployment.yaml
++++ b/src/cart/chart/templates/deployment.yaml
+@@ -43,6 +43,11 @@ spec:
+           env:
+             - name: JAVA_OPTS
+               value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
++            {{- if .Values.opentelemetry.enabled }}
++            {{- with .Values.opentelemetry.env }}
++            {{- toYaml . | nindent 12 }}
++            {{- end }}
++            {{- end }}
+           envFrom:
+             - configMapRef:
+                 name: {{ include "carts.configMapName" . }}
+diff --git a/src/cart/chart/values.yaml b/src/cart/chart/values.yaml
+index 07b3c7e..f0c1399 100644
+--- a/src/cart/chart/values.yaml
++++ b/src/cart/chart/values.yaml
+@@ -22,7 +22,10 @@ serviceAccount:
+   # If not set and create is true, a name is generated using the fullname template
+   name: ""
+ 
+-podAnnotations: {}
++# Selects the Datadog log integration pipeline of the logs that the OpenTelemetry Collector tails (C-03 of
++# ADAPT-EXISTING-CONFIG.md in DataDog/opentelemetry-examples)
++podAnnotations:
++  resource.opentelemetry.io/datadog.log.source: java
+ 
+ podSecurityContext:
+   fsGroup: 1000
+@@ -91,7 +94,12 @@ dynamodb:
+     type: ClusterIP
+     port: 8000
+ 
+-  podAnnotations: {}
++  # The middleware pods have the app.kubernetes.io/name label of the application: without these annotations, their
++  # logs show under the application's service (C-03 of ADAPT-EXISTING-CONFIG.md)
++  # DynamoDB Local runs on Java, and Datadog has no DynamoDB Local log pipeline
++  podAnnotations:
++    resource.opentelemetry.io/service.name: carts-dynamodb
++    resource.opentelemetry.io/datadog.log.source: java
+ 
+   nodeSelector: {}
+ 
+@@ -102,6 +110,31 @@ dynamodb:
+ opentelemetry:
+   enabled: false
+   instrumentation: ""
++  # Environment variables of the upstream OpenTelemetry SDK in the application, set in the container when
++  # opentelemetry.enabled is true. The instrumentation.opentelemetry.io/inject-sdk annotation only injects the spec.env
++  # of the Instrumentation, not its language sections, so these variables go in the container (S-14 of
++  # https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md).
++  env:
++    # application.yml sets otel.sdk.disabled: true. The Instrumentation of terraform/eks/default/opentelemetry.tf sets
++    # these variables on EKS
++    - name: OTEL_SDK_DISABLED
++      value: "false"
++    - name: OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED
++      value: "true"
++    # The Instrumentation's endpoint is the OTLP/HTTP port 4318, and the Spring Boot starter exports over gRPC by
++    # default (S-03). terraform/eks/default/opentelemetry.tf sets it too
++    - name: OTEL_EXPORTER_OTLP_PROTOCOL
++      value: http/protobuf
++    # The SDK leaves host.name unset in containers: the OpenTelemetry Collector sets the host (S-14)
++    - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
++      value: io.opentelemetry.instrumentation.resources.HostResourceProvider
++    # The daemon OpenTelemetry Collector tails the container logs: don't also export the Logback logs over OTLP (S-10)
++    - name: OTEL_LOGS_EXPORTER
++      value: none
++    # JSON log lines with the trace_id and span_id of the MDC, to link the tailed logs to their traces (S-14). The
++    # Datadog Java log pipeline maps the Logstash format, and not the ECS format yet (OTEL-3528)
++    - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
++      value: logstash
+ 
+ podDisruptionBudget:
+   enabled: false
+diff --git a/src/catalog/chart/templates/deployment.yaml b/src/catalog/chart/templates/deployment.yaml
+index 4a8c730..f3acf11 100644
+--- a/src/catalog/chart/templates/deployment.yaml
++++ b/src/catalog/chart/templates/deployment.yaml
+@@ -40,6 +40,10 @@ spec:
+         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+       containers:
+         - name: {{ "catalog" }}
++          {{- if and .Values.opentelemetry.enabled .Values.opentelemetry.env }}
++          env:
++            {{- toYaml .Values.opentelemetry.env | nindent 12 }}
++          {{- end }}
+           envFrom:
+             - configMapRef:
+                 name: {{ include "catalog.configMapName" . }}
+diff --git a/src/catalog/chart/values.yaml b/src/catalog/chart/values.yaml
+index 132c1b2..1ca492d 100644
+--- a/src/catalog/chart/values.yaml
++++ b/src/catalog/chart/values.yaml
+@@ -22,7 +22,10 @@ serviceAccount:
+   # If not set and create is true, a name is generated using the fullname template
+   name: ""
+ 
+-podAnnotations: {}
++# Selects the Datadog log integration pipeline of the logs that the OpenTelemetry Collector tails (C-03 of
++# ADAPT-EXISTING-CONFIG.md in DataDog/opentelemetry-examples)
++podAnnotations:
++  resource.opentelemetry.io/datadog.log.source: go
+ 
+ podSecurityContext:
+   fsGroup: 1000
+@@ -104,7 +107,11 @@ mysql:
+     type: ClusterIP
+     port: 3306
+ 
+-  podAnnotations: {}
++  # The middleware pods have the app.kubernetes.io/name label of the application: without these annotations, their
++  # logs show under the application's service (C-03 of ADAPT-EXISTING-CONFIG.md)
++  podAnnotations:
++    resource.opentelemetry.io/service.name: catalog-mysql
++    resource.opentelemetry.io/datadog.log.source: mysql
+ 
+   nodeSelector: {}
+ 
+@@ -132,7 +139,11 @@ opensearch:
+     type: ClusterIP
+     port: 9200
+ 
+-  podAnnotations: {}
++  # The middleware pods have the app.kubernetes.io/name label of the application: without these annotations, their
++  # logs show under the application's service (C-03 of ADAPT-EXISTING-CONFIG.md)
++  podAnnotations:
++    resource.opentelemetry.io/service.name: catalog-opensearch
++    resource.opentelemetry.io/datadog.log.source: opensearch
+ 
+   nodeSelector: {}
+ 
+@@ -156,6 +167,13 @@ securityGroups:
+ opentelemetry:
+   enabled: false
+   instrumentation: ""
++  # Environment variables of the upstream OpenTelemetry SDK in the application, set in the container when
++  # opentelemetry.enabled is true. The instrumentation.opentelemetry.io/inject-sdk annotation only injects the spec.env
++  # of the Instrumentation, not its language sections, so these variables go in the container (S-14 of
++  # https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md).
++  # The Go SDK is configured in main.go: traces only, turned on by OTEL_SERVICE_NAME, which the OpenTelemetry
++  # Operator injects
++  env: []
+ 
+ podDisruptionBudget:
+   enabled: false
+diff --git a/src/checkout/chart/templates/deployment.yaml b/src/checkout/chart/templates/deployment.yaml
+index 4f9a332..b0a8f9f 100644
+--- a/src/checkout/chart/templates/deployment.yaml
++++ b/src/checkout/chart/templates/deployment.yaml
+@@ -40,6 +40,10 @@ spec:
+         {{- toYaml .Values.podSecurityContext | nindent 8 }}
+       containers:
+         - name: {{ "checkout" }}
++          {{- if and .Values.opentelemetry.enabled .Values.opentelemetry.env }}
++          env:
++            {{- toYaml .Values.opentelemetry.env | nindent 12 }}
++          {{- end }}
+           envFrom:
+             - configMapRef:
+                 name: {{ include "checkout.configMapName" . }}
+diff --git a/src/checkout/chart/values.yaml b/src/checkout/chart/values.yaml
+index cde7f54..7f339f0 100644
+--- a/src/checkout/chart/values.yaml
++++ b/src/checkout/chart/values.yaml
+@@ -22,7 +22,10 @@ serviceAccount:
+   # If not set and create is true, a name is generated using the fullname template
+   name: ''
+ 
+-podAnnotations: {}
++# Selects the Datadog log integration pipeline of the logs that the OpenTelemetry Collector tails (C-03 of
++# ADAPT-EXISTING-CONFIG.md in DataDog/opentelemetry-examples)
++podAnnotations:
++  resource.opentelemetry.io/datadog.log.source: nodejs
+ 
+ podSecurityContext:
+   fsGroup: 1000
+@@ -94,7 +97,11 @@ redis:
+     type: ClusterIP
+     port: 6379
+ 
+-  podAnnotations: {}
++  # The middleware pods have the app.kubernetes.io/name label of the application: without these annotations, their
++  # logs show under the application's service (C-03 of ADAPT-EXISTING-CONFIG.md)
++  podAnnotations:
++    resource.opentelemetry.io/service.name: checkout-redis
++    resource.opentelemetry.io/datadog.log.source: redis
+ 
+   nodeSelector: {}
+ 
+@@ -110,6 +117,21 @@ securityGroups:
+ opentelemetry:
+   enabled: false
+   instrumentation: ''
++  # Environment variables of the upstream OpenTelemetry SDK in the application, set in the container when
++  # opentelemetry.enabled is true. The instrumentation.opentelemetry.io/inject-sdk annotation only injects the spec.env
++  # of the Instrumentation, not its language sections, so these variables go in the container (S-14 of
++  # https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md).
++  env:
++    # The Instrumentation's endpoint is the OTLP/HTTP port 4318 (S-03), as in terraform/eks/default/opentelemetry.tf
++    - name: OTEL_EXPORTER_OTLP_PROTOCOL
++      value: http/protobuf
++    # The SDK leaves host.name unset in containers: the OpenTelemetry Collector sets the host (S-14). env comes last,
++    # so that OTEL_RESOURCE_ATTRIBUTES takes precedence
++    - name: OTEL_NODE_RESOURCE_DETECTORS
++      value: container,process,serviceinstance,env
++    # The daemon OpenTelemetry Collector tails the container logs: don't also export logs over OTLP (S-10)
++    - name: OTEL_LOGS_EXPORTER
++      value: none
+ 
+ podDisruptionBudget:
+   enabled: false
+diff --git a/src/orders/chart/templates/deployment.yaml b/src/orders/chart/templates/deployment.yaml
+index 21e6018..8552393 100644
+--- a/src/orders/chart/templates/deployment.yaml
++++ b/src/orders/chart/templates/deployment.yaml
+@@ -43,6 +43,11 @@ spec:
+           env:
+             - name: JAVA_OPTS
+               value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
++            {{- if .Values.opentelemetry.enabled }}
++            {{- with .Values.opentelemetry.env }}
++            {{- toYaml . | nindent 12 }}
++            {{- end }}
++            {{- end }}
+           envFrom:
+             {{- if (eq "rabbitmq" .Values.app.messaging.provider) }}
+             - secretRef:
+diff --git a/src/orders/chart/values.yaml b/src/orders/chart/values.yaml
+index 159bff5..ce98516 100644
+--- a/src/orders/chart/values.yaml
++++ b/src/orders/chart/values.yaml
+@@ -22,7 +22,10 @@ serviceAccount:
+   # If not set and create is true, a name is generated using the fullname template
+   name: ""
+ 
+-podAnnotations: {}
++# Selects the Datadog log integration pipeline of the logs that the OpenTelemetry Collector tails (C-03 of
++# ADAPT-EXISTING-CONFIG.md in DataDog/opentelemetry-examples)
++podAnnotations:
++  resource.opentelemetry.io/datadog.log.source: java
+ 
+ podSecurityContext:
+   fsGroup: 1000
+@@ -108,7 +111,11 @@ postgresql:
+     type: ClusterIP
+     port: 5432
+ 
+-  podAnnotations: {}
++  # The middleware pods have the app.kubernetes.io/name label of the application: without these annotations, their
++  # logs show under the application's service (C-03 of ADAPT-EXISTING-CONFIG.md)
++  podAnnotations:
++    resource.opentelemetry.io/service.name: orders-postgresql
++    resource.opentelemetry.io/datadog.log.source: postgresql
+ 
+   nodeSelector: {}
+ 
+@@ -140,7 +147,11 @@ rabbitmq:
+     http:
+       port: 15672
+ 
+-  podAnnotations: {}
++  # The middleware pods have the app.kubernetes.io/name label of the application: without these annotations, their
++  # logs show under the application's service (C-03 of ADAPT-EXISTING-CONFIG.md)
++  podAnnotations:
++    resource.opentelemetry.io/service.name: orders-rabbitmq
++    resource.opentelemetry.io/datadog.log.source: rabbitmq
+ 
+   nodeSelector: {}
+ 
+@@ -165,6 +176,31 @@ securityGroups:
+ opentelemetry:
+   enabled: false
+   instrumentation: ""
++  # Environment variables of the upstream OpenTelemetry SDK in the application, set in the container when
++  # opentelemetry.enabled is true. The instrumentation.opentelemetry.io/inject-sdk annotation only injects the spec.env
++  # of the Instrumentation, not its language sections, so these variables go in the container (S-14 of
++  # https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md).
++  env:
++    # application.yml sets otel.sdk.disabled: true. The Instrumentation of terraform/eks/default/opentelemetry.tf sets
++    # these variables on EKS
++    - name: OTEL_SDK_DISABLED
++      value: "false"
++    - name: OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED
++      value: "true"
++    # The Instrumentation's endpoint is the OTLP/HTTP port 4318, and the Spring Boot starter exports over gRPC by
++    # default (S-03). terraform/eks/default/opentelemetry.tf sets it too
++    - name: OTEL_EXPORTER_OTLP_PROTOCOL
++      value: http/protobuf
++    # The SDK leaves host.name unset in containers: the OpenTelemetry Collector sets the host (S-14)
++    - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
++      value: io.opentelemetry.instrumentation.resources.HostResourceProvider
++    # The daemon OpenTelemetry Collector tails the container logs: don't also export the Logback logs over OTLP (S-10)
++    - name: OTEL_LOGS_EXPORTER
++      value: none
++    # JSON log lines with the trace_id and span_id of the MDC, to link the tailed logs to their traces (S-14). The
++    # Datadog Java log pipeline maps the Logstash format, and not the ECS format yet (OTEL-3528)
++    - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
++      value: logstash
+ 
+ podDisruptionBudget:
+   enabled: false
+diff --git a/src/ui/chart/templates/deployment.yaml b/src/ui/chart/templates/deployment.yaml
+index 4cca87d..ba2b175 100644
+--- a/src/ui/chart/templates/deployment.yaml
++++ b/src/ui/chart/templates/deployment.yaml
+@@ -55,6 +55,11 @@ spec:
+               valueFrom:
+                 fieldRef:
+                   fieldPath: spec.nodeName
++            {{- if .Values.opentelemetry.enabled }}
++            {{- with .Values.opentelemetry.env }}
++            {{- toYaml . | nindent 12 }}
++            {{- end }}
++            {{- end }}
+           envFrom:
+             - configMapRef:
+                 name: {{ include "ui.configMapName" . }}
+diff --git a/src/ui/chart/values.yaml b/src/ui/chart/values.yaml
+index b91e3f3..76bc926 100644
+--- a/src/ui/chart/values.yaml
++++ b/src/ui/chart/values.yaml
+@@ -22,7 +22,10 @@ serviceAccount:
+   # If not set and create is true, a name is generated using the fullname template
+   name: ""
+ 
+-podAnnotations: {}
++# Selects the Datadog log integration pipeline of the logs that the OpenTelemetry Collector tails (C-03 of
++# ADAPT-EXISTING-CONFIG.md in DataDog/opentelemetry-examples)
++podAnnotations:
++  resource.opentelemetry.io/datadog.log.source: java
+ 
+ podSecurityContext:
+   fsGroup: 1000
+@@ -137,6 +140,31 @@ istio:
+ opentelemetry:
+   enabled: false
+   instrumentation: ""
++  # Environment variables of the upstream OpenTelemetry SDK in the application, set in the container when
++  # opentelemetry.enabled is true. The instrumentation.opentelemetry.io/inject-sdk annotation only injects the spec.env
++  # of the Instrumentation, not its language sections, so these variables go in the container (S-14 of
++  # https://github.com/DataDog/opentelemetry-examples/blob/main/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md).
++  env:
++    # application.yml sets otel.sdk.disabled: true. The Instrumentation of terraform/eks/default/opentelemetry.tf sets
++    # these variables on EKS
++    - name: OTEL_SDK_DISABLED
++      value: "false"
++    - name: OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED
++      value: "true"
++    # The Instrumentation's endpoint is the OTLP/HTTP port 4318, and the Spring Boot starter exports over gRPC by
++    # default (S-03). terraform/eks/default/opentelemetry.tf sets it too
++    - name: OTEL_EXPORTER_OTLP_PROTOCOL
++      value: http/protobuf
++    # The SDK leaves host.name unset in containers: the OpenTelemetry Collector sets the host (S-14)
++    - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
++      value: io.opentelemetry.instrumentation.resources.HostResourceProvider
++    # The daemon OpenTelemetry Collector tails the container logs: don't also export the Logback logs over OTLP (S-10)
++    - name: OTEL_LOGS_EXPORTER
++      value: none
++    # JSON log lines with the trace_id and span_id of the MDC, to link the tailed logs to their traces (S-14). The
++    # Datadog Java log pipeline maps the Logstash format, and not the ECS format yet (OTEL-3528)
++    - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
++      value: logstash
+ 
+ podDisruptionBudget:
+   enabled: false
