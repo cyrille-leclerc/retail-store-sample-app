@@ -3,6 +3,8 @@
 The dry run tested `ADAPT-EXISTING-CONFIG.md` of DataDog/opentelemetry-examples#622, at `ecf23a04`, with upstream
 components only, on Docker Compose.
 
+OTEL-3548 tracks the upstream rules for Docker Compose that F-01 to F-05 ask for.
+
 | ID | Severity | Finding | Evidence | Suggested fix |
 |---|---|---|---|---|
 | F-01 | Medium | Outside Kubernetes, the guide gives no rules for upstream components: it says to report the migration as blocked and ask the user. The user asked for upstream components. So this dry run adapted the Kubernetes rules: C-15 for the `otlp_http` export to Datadog's OTLP intake, C-16 for the `span_metrics` connector before sampling, and S-14 for the SDKs. It also adapted the guide's Compose log collection (`receiver_creator`, `docker_observer`, `file_log`) and its `docker_stats` and `host_metrics` receivers. | `src/app/otel-collector-config.datadog.yml` | Write the upstream Compose rules: the OpenTelemetry Collector Contrib configuration of `upstream/values.yaml` without the Kubernetes components, plus the Docker receivers. |
