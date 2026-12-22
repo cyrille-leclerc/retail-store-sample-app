@@ -1,0 +1,65 @@
+== ui
+LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash
+OTEL_BSP_SCHEDULE_DELAY=200
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS=io.opentelemetry.instrumentation.resources.HostResourceProvider
+OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED=true
+OTEL_LOGS_EXPORTER=none
+OTEL_METRICS_EXPORTER=none
+OTEL_PROPAGATORS=tracecontext,baggage
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=retail-upstream-compose,service.version=1.6.3
+OTEL_RESOURCE_PROVIDERS_AWS_ENABLED=false
+OTEL_SDK_DISABLED=false
+OTEL_SERVICE_NAME=ui
+== cart
+LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash
+OTEL_BSP_SCHEDULE_DELAY=200
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS=io.opentelemetry.instrumentation.resources.HostResourceProvider
+OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED=true
+OTEL_LOGS_EXPORTER=none
+OTEL_METRICS_EXPORTER=none
+OTEL_PROPAGATORS=tracecontext,baggage
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=retail-upstream-compose,service.version=1.6.3
+OTEL_RESOURCE_PROVIDERS_AWS_ENABLED=false
+OTEL_SDK_DISABLED=false
+OTEL_SERVICE_NAME=cart
+== orders
+LOGGING_STRUCTURED_FORMAT_CONSOLE=logstash
+OTEL_BSP_SCHEDULE_DELAY=200
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS=io.opentelemetry.instrumentation.resources.HostResourceProvider
+OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED=true
+OTEL_LOGS_EXPORTER=none
+OTEL_METRICS_EXPORTER=none
+OTEL_PROPAGATORS=tracecontext,baggage
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=retail-upstream-compose,service.version=1.6.3
+OTEL_RESOURCE_PROVIDERS_AWS_ENABLED=false
+OTEL_SDK_DISABLED=false
+OTEL_SERVICE_NAME=orders
+== checkout
+OTEL_BSP_SCHEDULE_DELAY=200
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_LOGS_EXPORTER=none
+OTEL_METRICS_EXPORTER=none
+OTEL_NODE_RESOURCE_DETECTORS=container,process,serviceinstance,env
+OTEL_PROPAGATORS=tracecontext,baggage
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=retail-upstream-compose,service.version=1.6.3
+OTEL_RESOURCE_PROVIDERS_AWS_ENABLED=false
+OTEL_SDK_DISABLED=false
+OTEL_SERVICE_NAME=checkout
+== catalog
+OTEL_BSP_SCHEDULE_DELAY=200
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+OTEL_LOGS_EXPORTER=none
+OTEL_METRICS_EXPORTER=none
+OTEL_PROPAGATORS=tracecontext,baggage
+OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=retail-upstream-compose,service.version=1.6.3
+OTEL_RESOURCE_PROVIDERS_AWS_ENABLED=false
+OTEL_SDK_DISABLED=false
+OTEL_SERVICE_NAME=catalog

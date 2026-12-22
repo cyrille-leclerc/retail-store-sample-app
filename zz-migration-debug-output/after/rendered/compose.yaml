@@ -1,0 +1,563 @@
+name: retail-upstream
+services:
+  cart:
+    restart: always
+    cap_add:
+      - NET_BIND_SERVICE
+    cap_drop:
+      - all
+    environment:
+      AWS_ACCESS_KEY_ID: key
+      AWS_SECRET_ACCESS_KEY: dummy
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
+      OTEL_LOGS_EXPORTER: none
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+      OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+      OTEL_SDK_DISABLED: "false"
+      OTEL_SERVICE_NAME: cart
+      RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE: "true"
+      RETAIL_CART_PERSISTENCE_DYNAMODB_ENDPOINT: http://carts-db:8000
+      RETAIL_CART_PERSISTENCE_PROVIDER: dynamodb
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+    hostname: carts
+    image: public.ecr.aws/aws-containers/retail-store-sample-cart:1.6.3
+    labels:
+      com.datadoghq.tags.env: local
+      com.datadoghq.tags.service: cart
+      com.datadoghq.tags.version: 1.6.3
+      resource.opentelemetry.io/datadog.log.source: java
+    networks:
+      default: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid
+    build:
+      context: $HOME/src/aws/retail-store-upstream-compose/src/cart
+      dockerfile: Dockerfile
+    depends_on:
+      carts-db:
+        condition: service_healthy
+        required: true
+      otel-collector:
+        condition: service_started
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:8080/actuator/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 3
+      start_period: 15s
+  carts-db:
+    restart: always
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    cap_drop:
+      - all
+    hostname: carts-db
+    image: amazon/dynamodb-local:1.20.0
+    networks:
+      default: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - exit 0
+      timeout: 15s
+      interval: 5s
+      retries: 3
+  catalog:
+    develop:
+      watch:
+        - path: $HOME/src/aws/retail-store-upstream-compose/src/catalog
+          action: rebuild
+    restart: always
+    cap_drop:
+      - all
+    environment:
+      GIN_MODE: release
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_LOGS_EXPORTER: none
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+      OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+      OTEL_SDK_DISABLED: "false"
+      OTEL_SERVICE_NAME: catalog
+      RETAIL_CATALOG_PERSISTENCE_ENDPOINT: catalog-db:3306
+      RETAIL_CATALOG_PERSISTENCE_PASSWORD: <redacted>
+      RETAIL_CATALOG_PERSISTENCE_PROVIDER: mysql
+      RETAIL_CATALOG_SEARCH_ENABLED: "false"
+      RETAIL_CATALOG_SEARCH_OS_ENDPOINT: http://opensearch:9200
+      RETAIL_CATALOG_SEARCH_OS_INDEX: products
+      RETAIL_CATALOG_SEARCH_OS_TLS_SKIP_VERIFY: "true"
+      reschedule: on-node-failure
+    hostname: catalog
+    image: public.ecr.aws/aws-containers/retail-store-sample-catalog:1.6.3
+    labels:
+      com.datadoghq.tags.env: local
+      com.datadoghq.tags.service: catalog
+      com.datadoghq.tags.version: 1.6.3
+      resource.opentelemetry.io/datadog.log.source: go
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+    build:
+      context: $HOME/src/aws/retail-store-upstream-compose/src/catalog
+      dockerfile: Dockerfile
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+        restart: true
+        required: true
+      opensearch:
+        condition: service_healthy
+        restart: true
+        required: true
+      otel-collector:
+        condition: service_started
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:8080/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 3
+  catalog-db:
+    restart: always
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "true"
+      MYSQL_DATABASE: catalogdb
+      MYSQL_PASSWORD: <redacted>
+      MYSQL_ROOT_PASSWORD: <redacted>
+      MYSQL_USER: catalog_user
+      reschedule: on-node-failure
+    hostname: catalog-db
+    image: mariadb:10.9
+    labels:
+      resource.opentelemetry.io/datadog.log.source: mysql
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - mysqladmin
+        - ping
+        - -h
+        - localhost
+        - -u
+        - catalog_user
+        - -p<redacted>
+      timeout: 5s
+      interval: 10s
+      retries: 3
+      start_period: 30s
+  checkout:
+    develop:
+      watch:
+        - path: $HOME/src/aws/retail-store-upstream-compose/src/checkout/src
+          action: rebuild
+        - path: $HOME/src/aws/retail-store-upstream-compose/src/checkout/package.json
+          action: rebuild
+    restart: always
+    cap_add:
+      - NET_BIND_SERVICE
+    cap_drop:
+      - all
+    environment:
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_LOGS_EXPORTER: none
+      OTEL_METRICS_EXPORTER: none
+      OTEL_NODE_RESOURCE_DETECTORS: container,process,serviceinstance,env
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+      OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+      OTEL_SDK_DISABLED: "false"
+      OTEL_SERVICE_NAME: checkout
+      RETAIL_CHECKOUT_ENDPOINTS_ORDERS: http://orders:8080
+      RETAIL_CHECKOUT_PERSISTENCE_PROVIDER: redis
+      RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL: redis://checkout-redis:6379
+    hostname: checkout
+    image: public.ecr.aws/aws-containers/retail-store-sample-checkout:1.6.3
+    labels:
+      com.datadoghq.tags.env: local
+      com.datadoghq.tags.service: checkout
+      com.datadoghq.tags.version: 1.6.3
+      resource.opentelemetry.io/datadog.log.source: nodejs
+    networks:
+      default: null
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid
+    build:
+      context: $HOME/src/aws/retail-store-upstream-compose/src/checkout
+      dockerfile: Dockerfile
+    depends_on:
+      checkout-redis:
+        condition: service_healthy
+        required: true
+      otel-collector:
+        condition: service_started
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:8080/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 3
+  checkout-redis:
+    restart: always
+    hostname: checkout-redis
+    image: redis:6.0-alpine
+    labels:
+      resource.opentelemetry.io/datadog.log.source: redis
+    networks:
+      default: null
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      timeout: 3s
+      interval: 1s
+      retries: 30
+  jaeger:
+    restart: unless-stopped
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    hostname: jaeger
+    image: jaegertracing/all-in-one:1.57
+    networks:
+      default: null
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --spider
+        - -q
+        - http://localhost:16686/
+      timeout: 5s
+      interval: 5s
+      retries: 10
+      start_period: 10s
+    ports:
+      - mode: ingress
+        target: 16686
+        published: "16686"
+        protocol: tcp
+  opensearch:
+    restart: always
+    environment:
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+      discovery.type: single-node
+      plugins.security.disabled: "true"
+    hostname: opensearch
+    image: opensearchproject/opensearch:3.5.0
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: opensearch-data
+        target: /usr/share/opensearch/data
+        volume: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:9200/_cluster/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 5
+      start_period: 1m0s
+    ports:
+      - mode: ingress
+        target: 9200
+        published: "9200"
+        protocol: tcp
+      - mode: ingress
+        target: 9600
+        published: "9600"
+        protocol: tcp
+  orders:
+    develop:
+      watch:
+        - path: $HOME/src/aws/retail-store-upstream-compose/src/orders/src
+          action: rebuild
+        - path: $HOME/src/aws/retail-store-upstream-compose/src/orders/pom.xml
+          action: rebuild
+    restart: always
+    cap_add:
+      - NET_BIND_SERVICE
+    cap_drop:
+      - all
+    environment:
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
+      OTEL_LOGS_EXPORTER: none
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+      OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+      OTEL_SDK_DISABLED: "false"
+      OTEL_SERVICE_NAME: orders
+      RETAIL_ORDERS_MESSAGING_PROVIDER: rabbitmq
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES: rabbitmq:5672
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_PASSWORD: <redacted>
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_USERNAME: rabbitmq
+      RETAIL_ORDERS_PERSISTENCE_ENDPOINT: orders-db:5432
+      RETAIL_ORDERS_PERSISTENCE_NAME: orders
+      RETAIL_ORDERS_PERSISTENCE_PASSWORD: <redacted>
+      RETAIL_ORDERS_PERSISTENCE_PROVIDER: postgres
+      RETAIL_ORDERS_PERSISTENCE_USERNAME: orders_user
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+      reschedule: on-node-failure
+    hostname: orders
+    image: public.ecr.aws/aws-containers/retail-store-sample-orders:1.6.3
+    labels:
+      com.datadoghq.tags.env: local
+      com.datadoghq.tags.service: orders
+      com.datadoghq.tags.version: 1.6.3
+      resource.opentelemetry.io/datadog.log.source: java
+    networks:
+      default: null
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid
+    build:
+      context: $HOME/src/aws/retail-store-upstream-compose/src/orders
+      dockerfile: Dockerfile
+    depends_on:
+      orders-db:
+        condition: service_healthy
+        restart: true
+        required: true
+      otel-collector:
+        condition: service_started
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -f http://localhost:8080/actuator/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 3
+      start_period: 15s
+  orders-db:
+    restart: always
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_PASSWORD: <redacted>
+      POSTGRES_USER: orders_user
+      reschedule: on-node-failure
+    hostname: orders-db
+    image: postgres:16.1
+    labels:
+      resource.opentelemetry.io/datadog.log.source: postgresql
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -d orders -U orders_user
+      timeout: 5s
+      interval: 10s
+      retries: 30
+  otel-collector:
+    restart: unless-stopped
+    command:
+      - --config=/etc/otel-collector-config.datadog.yml
+    environment:
+      DATADOG_HOST_NAME: retail-store-compose
+      DD_API_KEY: <redacted>
+      DD_SITE: datadoghq.com
+      DEPLOYMENT_ENVIRONMENT_NAME: local
+    hostname: otel-collector
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    networks:
+      default: null
+    user: '0:0'
+    volumes:
+      - type: bind
+        source: $HOME/src/aws/retail-store-upstream-compose/src/app/otel-collector-config.yml
+        target: /etc/otel-collector-config.yml
+        bind: {}
+      - type: bind
+        source: $HOME/src/aws/retail-store-upstream-compose/src/app/otel-collector-config.datadog.yml
+        target: /etc/otel-collector-config.datadog.yml
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /var/lib/docker/containers
+        target: /var/lib/docker/containers
+        read_only: true
+        bind: {}
+      - type: bind
+        source: /
+        target: /hostfs
+        read_only: true
+        bind: {}
+      - type: volume
+        source: otel-collector-storage
+        target: /var/lib/otelcol/file_storage
+        volume: {}
+    depends_on:
+      jaeger:
+        condition: service_healthy
+        required: true
+    ports:
+      - mode: ingress
+        target: 4318
+        published: "4318"
+        protocol: tcp
+  rabbitmq:
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_PASS: <redacted>
+      RABBITMQ_DEFAULT_USER: rabbitmq
+    hostname: rabbitmq
+    image: rabbitmq:3-management
+    labels:
+      resource.opentelemetry.io/datadog.log.source: rabbitmq
+    networks:
+      default: null
+    security_opt:
+      - no-new-privileges:true
+  ui:
+    develop:
+      watch:
+        - path: $HOME/src/aws/retail-store-upstream-compose/src/ui/src
+          action: rebuild
+        - path: $HOME/src/aws/retail-store-upstream-compose/src/ui/pom.xml
+          action: rebuild
+    restart: always
+    cap_drop:
+      - ALL
+    environment:
+      JAVA_OPTS: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+      OTEL_BSP_SCHEDULE_DELAY: "200"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+      OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+      OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
+      OTEL_LOGS_EXPORTER: none
+      OTEL_METRICS_EXPORTER: none
+      OTEL_PROPAGATORS: tracecontext,baggage
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+      OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+      OTEL_SDK_DISABLED: "false"
+      OTEL_SERVICE_NAME: ui
+      RETAIL_UI_ENDPOINTS_CARTS: http://carts:8080
+      RETAIL_UI_ENDPOINTS_CATALOG: http://catalog:8080
+      RETAIL_UI_ENDPOINTS_CHECKOUT: http://checkout:8080
+      RETAIL_UI_ENDPOINTS_ORDERS: http://orders:8080
+      RETAIL_UI_SEARCH_ENABLED: "false"
+      SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+    hostname: ui
+    image: public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3
+    labels:
+      com.datadoghq.tags.env: local
+      com.datadoghq.tags.service: ui
+      com.datadoghq.tags.version: 1.6.3
+      resource.opentelemetry.io/datadog.log.source: java
+    mem_limit: "536870912"
+    networks:
+      default: null
+    build:
+      context: $HOME/src/aws/retail-store-upstream-compose/src/ui
+      dockerfile: Dockerfile
+    depends_on:
+      cart:
+        condition: service_healthy
+        restart: true
+        required: true
+      catalog:
+        condition: service_healthy
+        restart: true
+        required: true
+      checkout:
+        condition: service_healthy
+        restart: true
+        required: true
+      orders:
+        condition: service_healthy
+        restart: true
+        required: true
+      otel-collector:
+        condition: service_started
+        required: true
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - curl -s -f http://localhost:8080/actuator/health || exit 1
+      timeout: 10s
+      interval: 10s
+      retries: 3
+      start_period: 15s
+    ports:
+      - mode: ingress
+        target: 8080
+        published: "8890"
+        protocol: tcp
+networks:
+  default:
+    name: retail-upstream_default
+volumes:
+  opensearch-data:
+    name: retail-upstream_opensearch-data
+  otel-collector-storage:
+    name: retail-upstream_otel-collector-storage
+x-otel-env:
+  OTEL_BSP_SCHEDULE_DELAY: "200"
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
+  OTEL_LOGS_EXPORTER: none
+  OTEL_METRICS_EXPORTER: none
+  OTEL_PROPAGATORS: tracecontext,baggage
+  OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+  OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+  OTEL_SDK_DISABLED: "false"
+x-otel-java-env:
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+  OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+x-otel-labels:
+  com.datadoghq.tags.env: local
+  com.datadoghq.tags.version: 1.6.3

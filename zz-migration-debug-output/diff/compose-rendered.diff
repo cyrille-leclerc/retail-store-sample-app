@@ -1,0 +1,293 @@
+--- /Users/cyrille.leclerc/src/aws/retail-store-upstream-compose/zz-migration-debug-output/before/rendered/compose.yaml	2026-12-22 22:39:52
++++ /Users/cyrille.leclerc/src/aws/retail-store-upstream-compose/zz-migration-debug-output/after/rendered/compose.yaml	2026-12-22 22:39:52
+@@ -9,12 +9,16 @@
+     environment:
+       AWS_ACCESS_KEY_ID: key
+       AWS_SECRET_ACCESS_KEY: dummy
++      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+       OTEL_BSP_SCHEDULE_DELAY: "200"
+       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
++      OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+       OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
++      OTEL_LOGS_EXPORTER: none
+       OTEL_METRICS_EXPORTER: none
+       OTEL_PROPAGATORS: tracecontext,baggage
++      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+       OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+       OTEL_SDK_DISABLED: "false"
+       OTEL_SERVICE_NAME: cart
+@@ -24,6 +28,11 @@
+       SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+     hostname: carts
+     image: public.ecr.aws/aws-containers/retail-store-sample-cart:1.6.3
++    labels:
++      com.datadoghq.tags.env: local
++      com.datadoghq.tags.service: cart
++      com.datadoghq.tags.version: 1.6.3
++      resource.opentelemetry.io/datadog.log.source: java
+     networks:
+       default: null
+     read_only: true
+@@ -38,6 +47,9 @@
+       carts-db:
+         condition: service_healthy
+         required: true
++      otel-collector:
++        condition: service_started
++        required: true
+     healthcheck:
+       test:
+         - CMD-SHELL
+@@ -83,8 +95,10 @@
+       OTEL_BSP_SCHEDULE_DELAY: "200"
+       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
++      OTEL_LOGS_EXPORTER: none
+       OTEL_METRICS_EXPORTER: none
+       OTEL_PROPAGATORS: tracecontext,baggage
++      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+       OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+       OTEL_SDK_DISABLED: "false"
+       OTEL_SERVICE_NAME: catalog
+@@ -98,6 +112,11 @@
+       reschedule: on-node-failure
+     hostname: catalog
+     image: public.ecr.aws/aws-containers/retail-store-sample-catalog:1.6.3
++    labels:
++      com.datadoghq.tags.env: local
++      com.datadoghq.tags.service: catalog
++      com.datadoghq.tags.version: 1.6.3
++      resource.opentelemetry.io/datadog.log.source: go
+     networks:
+       default: null
+     security_opt:
+@@ -114,6 +133,9 @@
+         condition: service_healthy
+         restart: true
+         required: true
++      otel-collector:
++        condition: service_started
++        required: true
+     healthcheck:
+       test:
+         - CMD-SHELL
+@@ -132,6 +154,8 @@
+       reschedule: on-node-failure
+     hostname: catalog-db
+     image: mariadb:10.9
++    labels:
++      resource.opentelemetry.io/datadog.log.source: mysql
+     networks:
+       default: null
+     security_opt:
+@@ -166,8 +190,11 @@
+       OTEL_BSP_SCHEDULE_DELAY: "200"
+       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
++      OTEL_LOGS_EXPORTER: none
+       OTEL_METRICS_EXPORTER: none
++      OTEL_NODE_RESOURCE_DETECTORS: container,process,serviceinstance,env
+       OTEL_PROPAGATORS: tracecontext,baggage
++      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+       OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+       OTEL_SDK_DISABLED: "false"
+       OTEL_SERVICE_NAME: checkout
+@@ -176,6 +203,11 @@
+       RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL: redis://checkout-redis:6379
+     hostname: checkout
+     image: public.ecr.aws/aws-containers/retail-store-sample-checkout:1.6.3
++    labels:
++      com.datadoghq.tags.env: local
++      com.datadoghq.tags.service: checkout
++      com.datadoghq.tags.version: 1.6.3
++      resource.opentelemetry.io/datadog.log.source: nodejs
+     networks:
+       default: null
+     read_only: true
+@@ -188,6 +220,9 @@
+       checkout-redis:
+         condition: service_healthy
+         required: true
++      otel-collector:
++        condition: service_started
++        required: true
+     healthcheck:
+       test:
+         - CMD-SHELL
+@@ -199,6 +234,8 @@
+     restart: always
+     hostname: checkout-redis
+     image: redis:6.0-alpine
++    labels:
++      resource.opentelemetry.io/datadog.log.source: redis
+     networks:
+       default: null
+     healthcheck:
+@@ -279,12 +316,16 @@
+     cap_drop:
+       - all
+     environment:
++      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+       OTEL_BSP_SCHEDULE_DELAY: "200"
+       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
++      OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+       OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
++      OTEL_LOGS_EXPORTER: none
+       OTEL_METRICS_EXPORTER: none
+       OTEL_PROPAGATORS: tracecontext,baggage
++      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+       OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+       OTEL_SDK_DISABLED: "false"
+       OTEL_SERVICE_NAME: orders
+@@ -301,6 +342,11 @@
+       reschedule: on-node-failure
+     hostname: orders
+     image: public.ecr.aws/aws-containers/retail-store-sample-orders:1.6.3
++    labels:
++      com.datadoghq.tags.env: local
++      com.datadoghq.tags.service: orders
++      com.datadoghq.tags.version: 1.6.3
++      resource.opentelemetry.io/datadog.log.source: java
+     networks:
+       default: null
+     read_only: true
+@@ -316,6 +362,9 @@
+         condition: service_healthy
+         restart: true
+         required: true
++      otel-collector:
++        condition: service_started
++        required: true
+     healthcheck:
+       test:
+         - CMD-SHELL
+@@ -333,6 +382,8 @@
+       reschedule: on-node-failure
+     hostname: orders-db
+     image: postgres:16.1
++    labels:
++      resource.opentelemetry.io/datadog.log.source: postgresql
+     networks:
+       default: null
+     security_opt:
+@@ -347,16 +398,46 @@
+   otel-collector:
+     restart: unless-stopped
+     command:
+-      - --config=/etc/otel-collector-config.yml
++      - --config=/etc/otel-collector-config.datadog.yml
++    environment:
++      DATADOG_HOST_NAME: retail-store-compose
++      DD_API_KEY: <redacted>
++      DD_SITE: datadoghq.com
++      DEPLOYMENT_ENVIRONMENT_NAME: local
+     hostname: otel-collector
+-    image: otel/opentelemetry-collector-contrib:0.102.0
++    image: otel/opentelemetry-collector-contrib:0.166.0
+     networks:
+       default: null
++    user: '0:0'
+     volumes:
+       - type: bind
+         source: $HOME/src/aws/retail-store-upstream-compose/src/app/otel-collector-config.yml
+         target: /etc/otel-collector-config.yml
+         bind: {}
++      - type: bind
++        source: $HOME/src/aws/retail-store-upstream-compose/src/app/otel-collector-config.datadog.yml
++        target: /etc/otel-collector-config.datadog.yml
++        read_only: true
++        bind: {}
++      - type: bind
++        source: /var/run/docker.sock
++        target: /var/run/docker.sock
++        read_only: true
++        bind: {}
++      - type: bind
++        source: /var/lib/docker/containers
++        target: /var/lib/docker/containers
++        read_only: true
++        bind: {}
++      - type: bind
++        source: /
++        target: /hostfs
++        read_only: true
++        bind: {}
++      - type: volume
++        source: otel-collector-storage
++        target: /var/lib/otelcol/file_storage
++        volume: {}
+     depends_on:
+       jaeger:
+         condition: service_healthy
+@@ -373,6 +454,8 @@
+       RABBITMQ_DEFAULT_USER: rabbitmq
+     hostname: rabbitmq
+     image: rabbitmq:3-management
++    labels:
++      resource.opentelemetry.io/datadog.log.source: rabbitmq
+     networks:
+       default: null
+     security_opt:
+@@ -389,12 +472,16 @@
+       - ALL
+     environment:
+       JAVA_OPTS: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
++      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+       OTEL_BSP_SCHEDULE_DELAY: "200"
+       OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+       OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
++      OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+       OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED: "true"
++      OTEL_LOGS_EXPORTER: none
+       OTEL_METRICS_EXPORTER: none
+       OTEL_PROPAGATORS: tracecontext,baggage
++      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+       OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+       OTEL_SDK_DISABLED: "false"
+       OTEL_SERVICE_NAME: ui
+@@ -406,6 +493,11 @@
+       SERVER_TOMCAT_ACCESSLOG_ENABLED: "true"
+     hostname: ui
+     image: public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3
++    labels:
++      com.datadoghq.tags.env: local
++      com.datadoghq.tags.service: ui
++      com.datadoghq.tags.version: 1.6.3
++      resource.opentelemetry.io/datadog.log.source: java
+     mem_limit: "536870912"
+     networks:
+       default: null
+@@ -429,6 +521,9 @@
+         condition: service_healthy
+         restart: true
+         required: true
++      otel-collector:
++        condition: service_started
++        required: true
+     healthcheck:
+       test:
+         - CMD-SHELL
+@@ -448,11 +543,21 @@
+ volumes:
+   opensearch-data:
+     name: retail-upstream_opensearch-data
++  otel-collector-storage:
++    name: retail-upstream_otel-collector-storage
+ x-otel-env:
+   OTEL_BSP_SCHEDULE_DELAY: "200"
+   OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+   OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
++  OTEL_LOGS_EXPORTER: none
+   OTEL_METRICS_EXPORTER: none
+   OTEL_PROPAGATORS: tracecontext,baggage
++  OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local,service.version=1.6.3
+   OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+   OTEL_SDK_DISABLED: "false"
++x-otel-java-env:
++  LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
++  OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
++x-otel-labels:
++  com.datadoghq.tags.env: local
++  com.datadoghq.tags.version: 1.6.3
